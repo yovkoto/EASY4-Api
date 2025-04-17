@@ -24,12 +24,12 @@
         [JsonIgnore]
         public DateTime? InternalTransDateTime { get; set; }
 
-        public string TransDateTime => this.InternalTransDateTime.ToDateTimeKotlynString();
+        public string TransDateTime => this.InternalTransDateTime.ToDateTimeKotlinString();
 
         [JsonIgnore]
         public DateTime? InternalLastUpdateDateTime { get; set; }
 
-        public string LastUpdateDateTime => this.InternalLastUpdateDateTime.ToDateTimeKotlynString();
+        public string LastUpdateDateTime => this.InternalLastUpdateDateTime.ToDateTimeKotlinString();
 
         public string? ContractId { get; set; }
 
@@ -148,7 +148,7 @@
         [JsonIgnore]
         public DateTime? InternalChanged { get; set; }
 
-        public string Changed => this.InternalChanged.ToDateTimeKotlynString();
+        public string Changed => this.InternalChanged.ToDateTimeKotlinString();
 
         public string? Msisdn { get; set; }
 
@@ -184,7 +184,7 @@
         [JsonIgnore]
         public DateTime? InternalDateTime { get; set; }
 
-        public string DateTime => this.InternalDateTime.ToDateTimeKotlynString();
+        public string DateTime => this.InternalDateTime.ToDateTimeKotlinString();
 
         public string? InitiateId { get; set; }
 

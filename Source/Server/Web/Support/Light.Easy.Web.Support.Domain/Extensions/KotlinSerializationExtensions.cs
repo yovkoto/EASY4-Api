@@ -4,12 +4,12 @@
     using System.Globalization;
     using System.Runtime.CompilerServices;
 
-    public static class KotlynSerializationExtensions
+    public static class KotlinSerializationExtensions
     {
         private const string CustomFormat = "yyyy-MM-dd'T'HH:mm:ss.fff";
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static string ToDateTimeKotlynString(this DateTime? dateToFormat)
+        public static string ToDateTimeKotlinString(this DateTime? dateToFormat)
         {
             var formattedDate = dateToFormat.HasValue
                 ? dateToFormat.Value.ToString(CustomFormat, CultureInfo.InvariantCulture)
@@ -28,9 +28,9 @@
                     return normalDateTime;
                 }
 
-                if (DateTime.TryParseExact(strDateTme, CustomFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var kotlynDateTime))
+                if (DateTime.TryParseExact(strDateTme, CustomFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var kotlinDateTime))
                 {
-                    return kotlynDateTime;
+                    return kotlinDateTime;
                 }
             }
 
