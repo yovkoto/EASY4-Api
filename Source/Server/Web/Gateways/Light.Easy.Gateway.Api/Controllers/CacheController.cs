@@ -64,7 +64,7 @@ namespace Light.Easy.Gateway.Api.Controllers
         [HttpDelete("[action]")]
         public async Task<IActionResult> RemoveBatch([FromBody] List<string> cacheKeys)
         {
-            return this.Ok(await this.cache.RemoveBatch(cacheKeyPatterns));
+            return this.Ok(await this.cache.RemoveBatch(cacheKeys));
         }
     }
 }
