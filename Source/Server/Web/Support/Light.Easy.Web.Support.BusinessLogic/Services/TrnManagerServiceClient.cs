@@ -3,9 +3,12 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Runtime.CompilerServices;
+    using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Am.Abstractions;
@@ -28,7 +31,11 @@
         private readonly TrnManagerHelper trnManagerHelper;
         private readonly ILogger<TrnManagerServiceClient> logger;
         private readonly IHttpContextAccessor httpContext;
-        private readonly string? authToken;
+
+        private string? authToken => this.httpContext.HttpContext?.Request.Headers["Authorization"]
+                .FirstOrDefault()?.Split(" ").Last();
+
+        private string? voId => this.httpContext.HttpContext.User.Identity.Name;
 
         public TrnManagerServiceClient(
             IBrandApiService brandApiService,
@@ -41,18 +48,50 @@
             this.trnManagerHelper = trnManagerHelper ?? throw new ArgumentNullException(nameof(trnManagerHelper));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.httpContext = httpContext ?? throw new ArgumentNullException(nameof(httpContext));
+        }
 
-            this.authToken = this.httpContext.HttpContext?.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private TransactionResponse<T> HandleFailedRequest<T>(IApiResponse<T> response, string logMessage, string errorMessage, OrderDTO orderDto = null)
+            where T : class, new()
+        {
 
-            if (string.IsNullOrEmpty(this.authToken))
+            var sb = new StringBuilder(logMessage);
+            sb.AppendLine();
+            sb.AppendLine($"Container: {ContainerContext.Current?.Configuration?.AppKey}");
+            sb.AppendLine($"Error: {response.Error.Status}");
+            sb.AppendLine($"Response: {response.Result.Raw}");
+            sb.AppendLine($"Status: {response.Result.Status}");
+
+            if (orderDto != null)
             {
-                this.logger.LogWarning("Authorization token is missing.");
+                sb.AppendLine("Order DTO:");
+                sb.AppendLine(JsonConvert.SerializeObject(orderDto, Formatting.Indented));
             }
+
+            sb.AppendLine($"Request:");
+            sb.AppendLine($"{response.Result?.Request?.SerializeData()}");
+            sb.AppendLine("Stack trace:");
+            sb.AppendLine(Environment.StackTrace);
+
+            this.logger.LogError(sb.ToString());
+
+            return new TransactionResponse<T>
+            {
+                Success = false,
+                ErrorMessage = errorMessage
+            };
+        }
+
+        private TransactionModel GetTransactionModel(string processId, OrderDTO order)
+        {
+            order.Creator = this.voId;
+
+            return this.trnManagerHelper.MapToTransactionModel(processId, order);
         }
 
         public async Task<IApiResponse<TransactionModel>> AddNewTransaction(string processId, OrderDTO order)
         {
-            var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
+            var transaction = this.GetTransactionModel(processId, order);
 
             // string json = Newtonsoft.Json.JsonConvert.SerializeObject(transaction, Formatting.Indented); // for tests purpose, do not delete
 
@@ -71,14 +110,7 @@
             }
             else
             {
-                this.logger.LogError(
-                    "Transaction processing failed.\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-                return new TransactionResponse<TransactionModel>
-                {
-                    Success = false,
-                    ErrorMessage = $"Transaction processing failed. Please try again later."
-                };
+                return this.HandleFailedRequest(response, "Transaction processing failed.", "Transaction processing failed. Please try again later.", order);
             }
         }
 
@@ -90,7 +122,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction found for OrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction found for OrderId: {orderId}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -99,21 +131,14 @@
             }
             else
             {
-                this.logger.LogWarning(
-                    "Transaction not found. \nOrderId: {OrderId},\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-
-                return new TransactionResponse<TransactionModel>
-                {
-                    Success = false,
-                    ErrorMessage = $"Transaction not found. Please try again later."
-                };
+                var logError = $"Transaction not found. \nOrderId: {orderId}";
+                return this.HandleFailedRequest(response, logError, "Transaction not found. Please try again later.");
             }
         }
 
         public async Task<IApiResponse<TransactionModel>> UpdateExistingTransaction(string processId, OrderDTO order)
         {
-            var transaction = this.trnManagerHelper.MapToTransactionModel(processId, order);
+            var transaction = this.GetTransactionModel(processId, order);
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
@@ -121,7 +146,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction updated successfully.\nOrderId: {OrderId}", transaction.Id.ToString());
+                this.logger.LogInformation($"Transaction updated successfully.\nOrderId: {transaction.Id.ToString()}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -130,15 +155,8 @@
             }
             else
             {
-                this.logger.LogError(
-                    "Transaction update failed.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    transaction.Id.ToString(), response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-
-                return new TransactionResponse<TransactionModel>
-                {
-                    Success = false,
-                    ErrorMessage = $"Transaction update failed. Please try again later."
-                };
+                var logError = $"Transaction update failed.\nOrderId: {transaction.Id.ToString()}";
+                return this.HandleFailedRequest(response, logError, "Transaction update failed. Please try again later.", order);
             }
         }
 
@@ -150,7 +168,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction deleted successfully.\nOrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction deleted successfully.\nOrderId: {orderId}");
                 return new TransactionResponse<TransactionModel>()
                 {
                     Success = true,
@@ -159,15 +177,8 @@
             }
             else
             {
-                this.logger.LogWarning(
-                    "Transaction deletion failed.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-
-                return new TransactionResponse<TransactionModel>
-                {
-                    Success = false,
-                    ErrorMessage = "Transaction deletion failed. Please try again later."
-                };
+                var logError = $"Transaction deletion failed.\nOrderId: {orderId}";
+                return this.HandleFailedRequest(response, logError, "Transaction deletion failed. Please try again later.");
             }
         }
 
@@ -179,7 +190,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction file added.\nOrderId: {OrderId},\nFile ID: {FileId}", orderId, file.Id);
+                this.logger.LogInformation($"Transaction file added.\nOrderId: {orderId},\nFile ID: {file.Id}");
                 return new TransactionResponse<FileModel>
                 {
                     Success = true,
@@ -188,15 +199,9 @@
             }
             else
             {
-                this.logger.LogError(
-                    "Failed to add transaction file.\nOrderId: {OrderId}, \nFile ID: {FileId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, file.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
+                var logError = $"Failed to add transaction file.\nOrderId: {orderId}, \nFile ID: {file.Id}";
 
-                return new TransactionResponse<FileModel>
-                {
-                    Success = false,
-                    ErrorMessage = $"Failed to add transaction file. Please try again later."
-                };
+                return this.HandleFailedRequest(response, logError, "Failed to add transaction file. Please try again later.");
             }
         }
 
@@ -208,7 +213,7 @@
 
             if (response.Ok && response.Data != null)
             {
-                this.logger.LogInformation("Transaction history found for OrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction history found for OrderId: {orderId}");
                 return new TransactionResponse<List<TransactionHistoryModel>>
                 {
                     Success = true,
@@ -217,28 +222,34 @@
             }
             else
             {
-                this.logger.LogWarning(
-                    "Transaction history not found.\nOrderId: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-
-                return new TransactionResponse<List<TransactionHistoryModel>>
-                {
-                    Success = false,
-                    ErrorMessage = "Transaction history not found for this order."
-                };
+                var logError = $"Transaction history not found.\nOrderId: {orderId}";
+                return this.HandleFailedRequest(response, logError, "Transaction history not found for this order.");
             }
         }
 
-
-        public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory)
+        public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory, string token = "")
         {
+            if (string.IsNullOrEmpty(token))
+            {
+                this.logger.LogInformation("Attempting to extract token from HTTP Headers.");
+                token = this.authToken;
+            }
+            else
+            {
+                const int maxTokenLoggedLen = 10;
+                var tokenLen = token.Length;
+                var logToken = tokenLen > maxTokenLoggedLen ? token.Substring(0, maxTokenLoggedLen) : token;
+
+                this.logger.LogInformation($"Explicit token supplied: \"{logToken}\"");
+            }
+
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new AddTransactionHistoryByIdRequest(orderId, transactionHistory, ConfigHelper.ApiBaseUrl), this.authToken));
+                    this.PrepareRequest(new AddTransactionHistoryByIdRequest(orderId, transactionHistory, ConfigHelper.ApiBaseUrl), token));
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction history added successfully.\nOrderId: {OrderId},\nHistory ID: {HistoryId}", orderId, transactionHistory.Id);
+                this.logger.LogInformation($"Transaction history added successfully.\nOrderId: {orderId},\nHistory ID: {transactionHistory.Id}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -247,15 +258,8 @@
             }
             else
             {
-                this.logger.LogError(
-                    "Failed to add transaction history.\nOrderId: {OrderId}, \nHistory ID: {HistoryId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, transactionHistory.Id, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-
-                return new TransactionResponse<TransactionModel>
-                {
-                    Success = false,
-                    ErrorMessage = $"Failed to add transaction history. Please try again later."
-                };
+                var logError = $"Failed to add transaction history.\nOrderId: {orderId}, \nHistory ID: {transactionHistory.Id}";
+                return this.HandleFailedRequest(response, logError, "Failed to add transaction history. Please try again later.");
             }
         }
 
@@ -267,7 +271,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation("Transaction file deleted successfully.\nOrderId: {OrderId}", orderId);
+                this.logger.LogInformation($"Transaction file deleted successfully.\nOrderId: {orderId}");
                 return new TransactionResponse<FileModel>()
                 {
                     Success = true,
@@ -276,15 +280,8 @@
             }
             else
             {
-                this.logger.LogWarning(
-                    "Transaction file deletion failed.\nOrder ID: {OrderId}, \nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    orderId, response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-
-                return new TransactionResponse<FileModel>
-                {
-                    Success = false,
-                    ErrorMessage = "Transaction file deletion failed. Please try again later."
-                };
+                var logError = $"Transaction file deletion failed.\nOrder ID: {orderId}";
+                return this.HandleFailedRequest(response, logError, "Transaction file deletion failed. Please try again later.");
             }
         }
 
@@ -305,15 +302,7 @@
             }
             else
             {
-                this.logger.LogWarning(
-                    "The filter application has failed.\nError: {Error}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    response.Error.Status, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-
-                return new TransactionResponse<TransactionsFilterResponseModel>
-                {
-                    Success = false,
-                    ErrorMessage = "The filter application has failed. Please verify the filter criteria and try again."
-                };
+                return this.HandleFailedRequest(response, "The filter application has failed.", "The filter application has failed. Please verify the filter criteria and try again.");
             }
         }
 
@@ -350,14 +339,7 @@
             }
             else
             {
-                this.logger.LogError(
-                    "Transaction list processing failed.\nError: {Error}, \nResponse: {Response}, \nResponse: {Response}, \nStatus: {Status}, \nStatus Code: {StatusCode}",
-                    response.Error.Status, response.Result.Raw, response.Result.Raw, response.Result.Status, response.Result.StatusCode);
-                return new TransactionResponse<List<TransactionModel>>
-                {
-                    Success = false,
-                    ErrorMessage = $"Transaction list processing failed. Please try again later."
-                };
+                return this.HandleFailedRequest(response, "Transaction list processing failed.", "Transaction list processing failed. Please try again later.");
             }
         }
 

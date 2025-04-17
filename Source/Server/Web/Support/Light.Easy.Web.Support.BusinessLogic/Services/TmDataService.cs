@@ -24,14 +24,14 @@
 
         public async Task<OrderDTO> GetOrder(Guid id)
         {
-            var order = await this.bookingService.GetOrderAsync(id);
-            await this.AppendDocumentsSize(order);
+            var order = await bookingService.GetOrderAsync(id);
+            await AppendDocumentsSize(order);
             return order;
         }
 
         private async Task AppendDocumentsSize(OrderDTO order)
         {
-            var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+            var client = bus.CreateRequestClient<IBlobFileDownloadRequest>();
 
             foreach (var document in order.Documents)
             {
