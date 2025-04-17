@@ -28,14 +28,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Extensions;
+    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Web.Support.Domain.Models;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Collections.Generic;
-    using Light.Easy.Booking.DataAccess;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Support.Abstractions;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -443,7 +441,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     Id = resultDocument?.Data?.Id,
                     Path = resultDocument?.Data?.Name,
                     Name = resultDocument?.Data?.Name,
-                    DateTime = resultDocument?.Data?.Date,
+                    InternalDateTime = resultDocument?.Data?.Date.ToDateTime(),
                     InitiateId = string.Empty,
                     ConfirmId = string.Empty,
                     Type = (ETmFileType?)resultDocument?.Data?.Type,
