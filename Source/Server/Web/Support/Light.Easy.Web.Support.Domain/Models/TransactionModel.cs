@@ -24,12 +24,12 @@
         [JsonIgnore]
         public DateTime? InternalTransDateTime { get; set; }
 
-        public string TransDateTime => this.InternalTransDateTime.ToDateTimeString();
+        public string TransDateTime => this.InternalTransDateTime.ToDateTimeKotlynString();
 
         [JsonIgnore]
         public DateTime? InternalLastUpdateDateTime { get; set; }
 
-        public string LastUpdateDateTime => this.InternalLastUpdateDateTime.ToDateTimeString();
+        public string LastUpdateDateTime => this.InternalLastUpdateDateTime.ToDateTimeKotlynString();
 
         public string? ContractId { get; set; }
 
@@ -140,12 +140,15 @@
 
     public class TransactionHistoryModel
     {
-        public string? Id { get; set; }
+        [JsonIgnore]
+        public int? InternalId { get; set; }
+
+        public Guid? Id => this.InternalId.ToGuid();
 
         [JsonIgnore]
         public DateTime? InternalChanged { get; set; }
 
-        public string Changed => this.InternalChanged.ToDateTimeString();
+        public string Changed => this.InternalChanged.ToDateTimeKotlynString();
 
         public string? Msisdn { get; set; }
 
@@ -181,7 +184,7 @@
         [JsonIgnore]
         public DateTime? InternalDateTime { get; set; }
 
-        public string DateTime => this.InternalDateTime.ToDateTimeString();
+        public string DateTime => this.InternalDateTime.ToDateTimeKotlynString();
 
         public string? InitiateId { get; set; }
 

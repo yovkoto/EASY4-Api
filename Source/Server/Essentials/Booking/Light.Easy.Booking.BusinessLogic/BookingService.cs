@@ -419,7 +419,7 @@
         {
             await this.tmService.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
             {
-                Id = orderHistory?.Id.ToString(),
+                InternalId = orderHistory?.Id,
                 InternalChanged = orderHistory?.Changed,
                 Status = ETmStatus.done,
                 Msisdn = string.Empty,

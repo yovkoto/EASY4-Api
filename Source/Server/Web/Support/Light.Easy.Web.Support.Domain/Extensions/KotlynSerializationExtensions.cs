@@ -9,7 +9,7 @@
         private const string CustomFormat = "yyyy-MM-dd'T'HH:mm:ss.fff";
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static string ToDateTimeString(this DateTime? dateToFormat)
+        public static string ToDateTimeKotlynString(this DateTime? dateToFormat)
         {
             var formattedDate = dateToFormat.HasValue
                 ? dateToFormat.Value.ToString(CustomFormat, CultureInfo.InvariantCulture)
@@ -32,6 +32,19 @@
                 {
                     return kotlynDateTime;
                 }
+            }
+
+            return null;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Guid? ToGuid(this int? value)
+        {
+            if (value.HasValue)
+            {
+                byte[] bytes = new byte[16];
+                BitConverter.GetBytes(value.Value).CopyTo(bytes, 0);
+                return new Guid(bytes);
             }
 
             return null;

@@ -109,28 +109,27 @@
         {
             try
             {
-                for (int i = 0; i < order?.History?.Count; i++)
+                var history = order?.History;
+
+                if (history != null && history.Any())
                 {
-                    // Format the order history id int as a 32-character zero-padded string and then convert it as guid
-                    // becouse th KTM expects guid format.
-                    string guidString = order?.History[i]?.Id.ToString("D32");
-                    var orderHistoryIdAsGuid = Guid.Parse(guidString);
+                    var lastItem = history.Last();
 
                     transaction.TransactionHistory = new List<TransactionHistoryModel>
                     {
                         new TransactionHistoryModel
                         {
-                            Id = orderHistoryIdAsGuid.ToString(),
-                            InternalChanged = order?.History[i]?.Changed,
+                            InternalId = lastItem?.Id,
+                            InternalChanged = lastItem?.Changed,
                             Msisdn = order?.Config?.FirstOrDefault().Msisdn,
-                            Text = order?.History[i]?.Text ?? string.Empty,
+                            Text = lastItem?.Text ?? string.Empty,
                             Status = ETmStatus.done
                         }
                     };
 
                     this._logger.LogInformation(
                         "Processed transaction history,\nHistory Id: {HistoryId},\nOrderId: {OrderId}",
-                        orderHistoryIdAsGuid, order?.Id);
+                        lastItem?.Id, order?.Id);
                 }
             }
             catch (Exception ex)
