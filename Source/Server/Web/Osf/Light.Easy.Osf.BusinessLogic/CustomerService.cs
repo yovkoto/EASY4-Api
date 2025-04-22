@@ -130,7 +130,7 @@
 
                 if (needNba && brand == BrandKeys.Vodafone)
                 {
-                    await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
+                   await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
                 }
             }
 
@@ -435,6 +435,11 @@
 
                             var tippData = await this.tippService.GetTippCellcode(result.NBAOfferID);
 
+                            if (tippData == null && vvlData == null)
+                            {
+                                continue;
+                            }
+
                             if (tippData != null)
                             {
                                 CategoryNBA categoryNBA = new CategoryNBA();
@@ -553,9 +558,12 @@
                                 }
 
                                 model.TariffTips.Add(nba);
-                                result.Void = currentDealer.Id;
-                                result.Msisdn = model.Msisdn;
                             }
+
+
+
+                            result.Void = currentDealer.Id;
+                            result.Msisdn = model.Msisdn;
 
                             result.Id = $"{result.Msisdn}-{result.NBAOfferID}";
 
