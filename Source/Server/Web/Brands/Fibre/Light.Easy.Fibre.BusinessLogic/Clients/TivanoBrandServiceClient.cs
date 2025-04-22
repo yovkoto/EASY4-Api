@@ -226,7 +226,7 @@
                 Id = Guid.NewGuid().ToString(),
                 Path = res?.PdfName,
                 Name = res?.PdfName,
-                DateTime = DateTime.UtcNow.ToString(),
+                InternalDateTime = DateTime.UtcNow,
                 InitiateId = string.Empty,
                 ConfirmId = string.Empty,
                 Type = ETmFileType.contract,

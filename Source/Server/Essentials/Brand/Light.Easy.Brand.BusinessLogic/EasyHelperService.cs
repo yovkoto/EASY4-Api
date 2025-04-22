@@ -9,7 +9,6 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
@@ -74,7 +73,7 @@
             }
         });
 
-        public async Task PublishOrderHistory(OrderHistoryDTO item) => await this.bus.Publish<IOrderHistoryRequestResponse>(new { OrderHistory = item });
+        public async Task PublishOrderHistory(OrderHistoryDTO item) => await this.AddOrderHistory(item);
 
         public async Task<IApiResponse<OrderDTO>> AddOrderHistory(OrderHistoryDTO item)
         => await this.apiService.RunAsync<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
