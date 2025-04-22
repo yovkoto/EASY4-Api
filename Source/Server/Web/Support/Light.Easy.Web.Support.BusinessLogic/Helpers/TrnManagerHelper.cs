@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.Globalization;
     using System.Linq;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Domain.Common;
@@ -16,7 +15,7 @@
 
     public class TrnManagerHelper
     {
-        private const string CustomFormat = "yyyy-MM-dd'T'HH:mm:ss.fff";
+
         private readonly IAccountRepository _accountRepository;
         private readonly BookingDbContext _dbContext;
         private readonly ILogger<TrnManagerHelper> _logger;
@@ -37,8 +36,8 @@
                 Imei = order?.Config?.FirstOrDefault()?.Imei ?? string.Empty,
                 MSISDN = order?.Config?.FirstOrDefault()?.Msisdn ?? string.Empty,
                 TransactionTypeName = order != null ? $"{order.BrandId} {order.ActivationType.ToString()}" : string.Empty,
-                TransDateTime = order?.ActivationDate != null ? this.DateTimeParser(order.ActivationDate) : string.Empty,
-                LastUpdateDateTime = this.DateTimeParser(DateTime.Now),
+                InternalTransDateTime = order?.ActivationDate,
+                InternalLastUpdateDateTime = DateTime.Now,
                 ContractId = order?.Contract?.ContractId ?? string.Empty,
                 ConvergedCounter = 0,
                 Activity = order?.ActivityId ?? string.Empty,
@@ -84,7 +83,7 @@
                             Id = document?.Id ?? Guid.NewGuid().ToString(),
                             Path = document?.Name,
                             Name = document?.Name,
-                            DateTime = this.DateTimeParser(document.Created),
+                            InternalDateTime = document.Created,
                             InitiateId = string.Empty,
                             ConfirmId = string.Empty,
                             Type = (ETmFileType?)document?.Type,
@@ -110,34 +109,33 @@
         {
             try
             {
-                for (int i = 0; i < order?.History?.Count; i++)
+                var history = order?.History;
+
+                if (history != null && history.Any())
                 {
-                    // Format the order history id int as a 32-character zero-padded string and then convert it as guid
-                    // becouse th KTM expects guid format.
-                    string guidString = order?.History[i]?.Id.ToString("D32");
-                    var orderHistoryIdAsGuid = Guid.Parse(guidString);
+                    var lastItem = history.Last();
 
                     transaction.TransactionHistory = new List<TransactionHistoryModel>
                     {
                         new TransactionHistoryModel
                         {
-                            Id = orderHistoryIdAsGuid.ToString(),
-                            Changed = this.DateTimeParser((DateTime)order?.History[i]?.Changed),
+                            InternalId = lastItem?.Id,
+                            InternalChanged = lastItem?.Changed,
                             Msisdn = order?.Config?.FirstOrDefault().Msisdn,
-                            Text = order?.History[i]?.Text ?? string.Empty,
+                            Text = lastItem?.Text ?? string.Empty,
                             Status = ETmStatus.done
                         }
                     };
 
                     this._logger.LogInformation(
                         "Processed transaction history,\nHistory Id: {HistoryId},\nOrderId: {OrderId}",
-                        orderHistoryIdAsGuid, order?.Id);
+                        lastItem?.Id, order?.Id);
                 }
             }
             catch (Exception ex)
             {
                 this._logger.LogError(
-                    ex, "Error processing transaction histtory for order {OrderId}",
+                    ex, "Error processing transaction history for order {OrderId}",
                     order?.Id);
                 throw;
             }
@@ -176,13 +174,6 @@
                     order?.Id);
                 throw;
             }
-        }
-
-        private string DateTimeParser(DateTime dateToFormat)
-        {
-            string formattedDate = dateToFormat.ToString(CustomFormat, CultureInfo.InvariantCulture);
-
-            return formattedDate;
         }
 
         private async void SetTransactionDealer(TransactionModel transaction, OrderDTO order)

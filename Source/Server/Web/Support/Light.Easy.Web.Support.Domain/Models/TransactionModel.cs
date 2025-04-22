@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Web.Support.Domain.Extensions;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
@@ -20,9 +21,15 @@
 
         public string? TransactionTypeName { get; set; }
 
-        public string? TransDateTime { get; set; }
+        [JsonIgnore]
+        public DateTime? InternalTransDateTime { get; set; }
 
-        public string? LastUpdateDateTime { get; set; }
+        public string TransDateTime => this.InternalTransDateTime.ToDateTimeKotlinString();
+
+        [JsonIgnore]
+        public DateTime? InternalLastUpdateDateTime { get; set; }
+
+        public string LastUpdateDateTime => this.InternalLastUpdateDateTime.ToDateTimeKotlinString();
 
         public string? ContractId { get; set; }
 
@@ -133,9 +140,15 @@
 
     public class TransactionHistoryModel
     {
-        public string? Id { get; set; }
+        [JsonIgnore]
+        public int? InternalId { get; set; }
 
-        public string? Changed { get; set; }
+        public Guid? Id => this.InternalId.ToGuid();
+
+        [JsonIgnore]
+        public DateTime? InternalChanged { get; set; }
+
+        public string Changed => this.InternalChanged.ToDateTimeKotlinString();
 
         public string? Msisdn { get; set; }
 
@@ -168,7 +181,10 @@
 
         public string? Name { get; set; }
 
-        public string? DateTime { get; set; }
+        [JsonIgnore]
+        public DateTime? InternalDateTime { get; set; }
+
+        public string DateTime => this.InternalDateTime.ToDateTimeKotlinString();
 
         public string? InitiateId { get; set; }
 
