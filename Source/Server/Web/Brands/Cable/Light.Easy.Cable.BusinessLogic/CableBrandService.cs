@@ -212,27 +212,13 @@
                     Id = Guid.NewGuid().ToString(),
                     Path = file?.Filename,
                     Name = file?.Filename,
-                    DateTime = DateTime.UtcNow.ToString(),
+                    InternalDateTime = DateTime.UtcNow,
                     InitiateId = string.Empty,
                     ConfirmId = string.Empty,
                     Type = CableOrderHelper.GetTypeFromFileName(file?.Filename),
                     Status = ETmStatus.done,
                 });
             }
-        }
-
-        private void ValidateProcess(
-            ProcessDTO process,
-            EasyPrincipal user)
-        {
-            process.Created = DateTime.Now;
-            process.Creator = user.Identity.Name;
-
-            process.Orders?.ForEach(x =>
-            {
-                x.Created = DateTime.Now;
-                x.Creator = user.Identity.Name;
-            });
         }
 
         private void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
