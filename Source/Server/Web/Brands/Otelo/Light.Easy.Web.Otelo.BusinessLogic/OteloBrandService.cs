@@ -436,17 +436,17 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 });
 
                 // add transaction file to Transaction Manager
-                await this.trnManagerService.AddTransactionFile(process.Current.Id.ToString(), new FileModel()
-                {
-                    Id = resultDocument?.Data?.Id,
-                    Path = resultDocument?.Data?.Name,
-                    Name = resultDocument?.Data?.Name,
-                    InternalDateTime = resultDocument?.Data?.Date.ToDateTime(),
-                    InitiateId = string.Empty,
-                    ConfirmId = string.Empty,
-                    Type = (ETmFileType?)resultDocument?.Data?.Type,
-                    Status = (ETmStatus?)process?.Current?.Documents?.Where(d => d.Id == resultDocument.Data.Id).FirstOrDefault().State,
-                });
+                //await this.trnManagerService.AddTransactionFile(process.Current.Id.ToString(), new FileModel()
+                //{
+                //    Id = resultDocument?.Data?.Id,
+                //    Path = resultDocument?.Data?.Name,
+                //    Name = resultDocument?.Data?.Name,
+                //    InternalDateTime = resultDocument?.Data?.Date.ToDateTime(),
+                //    InitiateId = string.Empty,
+                //    ConfirmId = string.Empty,
+                //    Type = (ETmFileType?)resultDocument?.Data?.Type,
+                //    Status = (ETmStatus?)process?.Current?.Documents?.Where(d => d.Id == resultDocument.Data.Id).FirstOrDefault().State,
+                //});
 
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
