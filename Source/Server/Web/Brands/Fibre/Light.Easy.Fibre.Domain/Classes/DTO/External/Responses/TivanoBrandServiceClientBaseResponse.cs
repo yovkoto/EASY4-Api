@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.Response
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Responses
 {
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common.Models;

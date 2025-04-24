@@ -10,7 +10,6 @@
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.20.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,6 +21,8 @@
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\..\Gateways\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
     <ProjectReference Include="..\..\..\Store\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj" />
+    <ProjectReference Include="..\..\..\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Support\Light.Easy.Web.Support.BusinessLogic\Light.Easy.Web.Support.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj" />
   </ItemGroup>
 </Project>

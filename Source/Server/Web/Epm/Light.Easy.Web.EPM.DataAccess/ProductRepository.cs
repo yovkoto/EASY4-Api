@@ -12,7 +12,6 @@
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
-    using MongoDB.Driver.Linq;
 
     public class ProductRepository : BaseKeyableActiveRedisReadWriteRepo<Product, string, DbContext>, IProductRepository
     {

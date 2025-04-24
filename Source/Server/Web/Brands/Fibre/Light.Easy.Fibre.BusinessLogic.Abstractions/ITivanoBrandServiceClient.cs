@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.BusinessLogic.Abstractions
+﻿namespace Light.Easy.Fibre.BusinessLogic.Abstractions
 {
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;

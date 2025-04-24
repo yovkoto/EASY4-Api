@@ -1,0 +1,18 @@
+﻿namespace Light.Easy.Web.Support.Domain.Requests
+{
+    public class AddTransactionListRequest : TrnManagerBaseRequest
+    {
+        public AddTransactionListRequest(string transactions, string url)
+        {
+            this.Url = $"{url}/tm/api/transaction/list";
+
+            this.NoBrandRelatedRequest = true;
+
+            this.Method = System.Net.Http.HttpMethod.Post;
+
+            this.AuthRequired = true;
+
+            this.Model = transactions;
+        }
+    }
+}

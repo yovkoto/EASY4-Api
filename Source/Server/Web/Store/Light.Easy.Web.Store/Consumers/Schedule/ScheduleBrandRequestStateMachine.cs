@@ -4,7 +4,7 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using MassTransit;
 
-    public class ScheduleBrandRequestStateMachine : MassTransitStateMachine<ScheduleBrandRequest>
+    public class ScheduleBrandRequestStateMachine : MassTransitStateMachine<ScheduleBrandRequestState>
     {
         public ScheduleBrandRequestStateMachine()
         {
@@ -14,9 +14,11 @@
 
             this.Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-            this.Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
-
-            this.Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromSeconds(5));
+            this.Schedule(() => this.BrandRequestExpired, saga => saga.ExpirationTokenId, s =>
+            {
+                s.Delay = TimeSpan.FromMilliseconds(Domain.Messaging.Defaults.TimeoutSaga);
+                s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
+            });
 
             this.Initially(
                 this.When(this.StartScheduling)
@@ -30,20 +32,18 @@
                         this.BrandRequestExpired,
                         context => context.Init<IRequestExpired>(new
                         {
-                            ScheduleId = context.Saga.CorrelationId,
-                            context.Message.RequestId,
-                            context.Message.RequestListenerId
+                            CorrelationId = context.Saga.CorrelationId,
                         }))
                     .TransitionTo(this.Scheduling));
 
             this.During(
                 this.Scheduling,
-                this.When(this.RequestExpired)
+                this.When(this.BrandRequestExpired.Received)
                     .PublishAsync(x => x.Init<IExipireRequestInListener>(new
                     {
                         ScheduleId = x.Saga.CorrelationId,
-                        x.Message.RequestId,
-                        x.Message.RequestListenerId
+                        RequestId = x.Saga.RequestId,
+                        RequestListenerId = x.Saga.RequestListenerId
                     }))
                     .Finalize(),
                 this.When(this.EndScheduling).Finalize());
@@ -57,8 +57,6 @@
 
         public Event<IEndScheduleRequest> EndScheduling { get; }
 
-        public Event<IRequestExpired> RequestExpired { get; }
-
-        public Schedule<ScheduleBrandRequest, IRequestExpired> BrandRequestExpired { get; }
+        public Schedule<ScheduleBrandRequestState, IRequestExpired> BrandRequestExpired { get; }
     }
 }

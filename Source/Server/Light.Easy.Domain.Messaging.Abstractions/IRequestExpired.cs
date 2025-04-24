@@ -4,10 +4,6 @@
 
     public interface IRequestExpired
     {
-        Guid ScheduleId { get; }
-
-        Guid RequestId { get; }
-
-        Guid RequestListenerId { get; }
+        Guid CorrelationId { get; }
     }
 }

@@ -10,6 +10,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
@@ -366,6 +367,11 @@
 
             return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
+
+        public string SerializeData()
+        {
+            return this.Data == null ? string.Empty : JsonHelper.Serialize(this.Data, JsonHelper.LogReduced);
+        }
     }
 
     public class NetCredentials
@@ -402,9 +408,9 @@
 
         public DateTime Ended { get; set; }
 
-        public NetRequest Request { get; set; }
+        public NetRequest? Request { get; set; }
 
-        public string Raw { get; set; }
+        public string? Raw { get; set; }
 
         public byte[] ResponseAsBytes { get; set; }
 

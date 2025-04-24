@@ -15,14 +15,14 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Requests;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses.ValidateOrderConstraints;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Tivano.BusinessLogic.Abstractions;
-    using Light.Easy.Tivano.Domain.Response;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -37,8 +37,10 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
-        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
+        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITrnManagerServiceClient trnManagerService)
+
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -47,6 +49,7 @@
             this.bookingService = bookingService;
             this.bus = bus;
             journalService = new JournalBusService(this.bus);
+            this.trnManagerService = trnManagerService;
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
@@ -215,6 +218,19 @@
             {
                 Name = res.PdfName,
                 Content = Convert.ToBase64String(res.Pdf)
+            });
+
+            // add transaction file to Transaction Manager
+            await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
+            {
+                Id = Guid.NewGuid().ToString(),
+                Path = res?.PdfName,
+                Name = res?.PdfName,
+                InternalDateTime = DateTime.UtcNow,
+                InitiateId = string.Empty,
+                ConfirmId = string.Empty,
+                Type = ETmFileType.contract,
+                Status = ETmStatus.done,
             });
         }
 

@@ -12,6 +12,11 @@ using Light.Easy.Fibre.BusinessLogic.Abstractions;
 using Light.Easy.Fibre.BusinessLogic.Clients;
 using Light.Easy.Fibre.BusinessLogic.Profiles;
 using Light.Easy.Store.Web;
+using Light.Easy.Web.Am.Abstractions;
+using Light.Easy.Web.Am.DataAccess;
+using Light.Easy.Web.Support.Abstractions;
+using Light.Easy.Web.Support.BusinessLogic.Helpers;
+using Light.Easy.Web.Support.BusinessLogic.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -51,5 +56,7 @@ public class Startup : EasyStartupBase
         services.AddScoped<IPaymentRepository, PaymentRepository>()
             .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
             .AddSqlServerDb<BookingDbContext, BookingDbContext>();
+
+        TrnManagerServiceClient.InjectDependencies(services);
     }
 }

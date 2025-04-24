@@ -142,12 +142,13 @@
                         }
                     });
                 })
-                .UseSerilog((ctx, config) =>
+                .UseSerilog(
+                    (ctx, config) =>
                 {
                     config.ReadFrom.Configuration(ctx.Configuration)
                         .Enrich.WithProperty("EnvName", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"))
                         .Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName);
-                });
+                }, preserveStaticLogger: true);
 
             return host;
         }

@@ -16,6 +16,9 @@
     using Light.Easy.Osf.DataAccess;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Web.Log.Abstractions;
+    using Light.Easy.Web.Log.BusinessLogic;
+    using Light.Easy.Web.Log.DataAccess;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -38,6 +41,7 @@
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
             services.AddSqlServerDb<OsfDbContext, OsfDbContext>()
+                    .AddSqlServerDb<LogDbContext, LogDbContext>()
                     .AddScoped<IContractSummaryRepository, ContractSummaryRepository>()
                     .AddScoped<ILigService, LigService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
@@ -56,7 +60,9 @@
                     .AddScoped<ITippService, TippService>()
                     .AddScoped<IDealerCache, DealerCache>()
                     .AddScoped<ILeadService, LeadService>()
-                    .AddScoped<ILeadRepository, LeadRepository>();
+                    .AddScoped<ILeadRepository, LeadRepository>()
+                    .AddScoped<IMonitoringRepository, MonitoringRepository>()
+                    .AddScoped<IMonitoringService, MonitoringService>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
 

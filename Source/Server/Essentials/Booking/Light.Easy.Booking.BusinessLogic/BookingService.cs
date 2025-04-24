@@ -1,5 +1,12 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.IO.Compression;
+    using System.Linq;
+    using System.Reflection;
+    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
@@ -24,20 +31,14 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
-    using Microsoft.AspNetCore.Mvc.ViewFeatures;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using OfficeOpenXml;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.IO.Compression;
-    using System.Linq;
-    using System.Reflection;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BookingService : IBookingService
@@ -59,6 +60,7 @@
         private readonly IMongoService mongoService;
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
+        private readonly ITrnManagerServiceClient tmService;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -75,7 +77,8 @@
             IMongoService mongoService,
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
-            IBus bus)
+            IBus bus,
+            ITrnManagerServiceClient tmService)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -95,6 +98,7 @@
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
+            this.tmService = tmService;
         }
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
@@ -124,6 +128,19 @@
                 }
 
                 p = await this.bookingReposiotry.Add(p);
+
+                // Add orders to TM
+                // to do experiment: get processId from p.Id
+                // to do experiment: get creator from p.Creator
+                foreach (var order in process.Orders)
+                {
+                    //var processId = order.ProcessId.ToString();
+                    //var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                    var processId = process.Id.ToString();
+                    var transaction = order;
+
+                    await this.tmService.AddNewTransaction(processId, transaction);
+                }
             }
             else
             {
@@ -138,6 +155,14 @@
                 this.PrepareProcessWithChilds(existing);
 
                 await this.bookingReposiotry.Update(existing);
+
+                // Update orders in TM
+                foreach (var order in process.Orders)
+                {
+                    var processId = process.Id.ToString();
+                    var transaction = order;
+                    await this.tmService.UpdateExistingTransaction(processId, transaction);
+                }
 
                 if (postDelete.Count > 0)
                 {
@@ -390,8 +415,20 @@
             }
         }
 
-        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory) =>
-            MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string token = "")
+        {
+            await this.tmService.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+            {
+                InternalId = orderHistory?.Id,
+                InternalChanged = orderHistory?.Changed,
+                Status = ETmStatus.done,
+                Msisdn = string.Empty,
+                Text = orderHistory?.Text
+            },
+            token);
+
+            return MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+        }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
@@ -635,7 +672,8 @@
                 };
             }
 
-            if (model.BrandId == BrandKeys.Vodafone)
+            // 2025-04-04 sm: added vfb for the auto DS confirm.
+            if (model.BrandId == BrandKeys.Vodafone || model.BrandId == BrandKeys.VodafoneBusiness)
             {
                 foreach (var c in model.Config)
                 {
@@ -699,16 +737,20 @@
             model.Needle ??= string.Empty;
 
             var query = this.digitalSignArchiveRepository
-                .Query()
-                .Where(x =>
-                        x.OrderId.ToString().Contains(model.Needle ?? string.Empty) &&
-                        x.Creator.Contains(model.Creator ?? string.Empty) &&
-                        (model.ActivationType == null || x.ActivationType == model.ActivationType) &&
-                        (model.BusinessCase == null || x.BusinessCase == model.BusinessCase) &&
-                        (model.Brand == null || x.Brand == model.Brand) &&
-                        (model.Status == null || x.StatusId == model.Status) &&
-                        (model.CreateDateDate == null || x.CreateDate.Date == model.CreateDateDate.Value.Date))
-                .OrderBy(o => o.Id);
+                 .Query()
+                 .Where(x =>
+                     (
+                         string.IsNullOrEmpty(model.Needle) ||
+                         x.Creator.Contains(model.Needle) ||
+                         x.RemoteOrderId.Contains(model.Needle) ||
+                         x.Msisdn.Contains(model.Needle)) &&
+                     x.Creator.Contains(model.Creator ?? string.Empty) &&
+                     (model.ActivationType == null || x.ActivationType == model.ActivationType) &&
+                     (model.BusinessCase == null || x.BusinessCase == model.BusinessCase) &&
+                     (model.Brand == null || x.Brand == model.Brand) &&
+                     (model.Status == null || x.StatusId == model.Status) &&
+                     (model.CreateDateDate == null || x.CreateDate.Date == model.CreateDateDate.Value.Date))
+                 .OrderBy(o => o.Id);
 
             var archives = await query
                             .Skip(model.Paging.Start - 1)
