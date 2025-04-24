@@ -40,6 +40,8 @@
             this.brandService = brandService;
             this.productService = productService;
             this.cache = cache;
+
+            this.logger.LogInformation($"Current connection: {this.brandService.GetConnection()}");
         }
 
         [HttpGet("list")]

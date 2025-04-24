@@ -10,5 +10,7 @@
     {
         // Task<dynamic> Export(string key);
         Task<List<BrandEPM>> Export();
+
+        string GetConnection();
     }
 }

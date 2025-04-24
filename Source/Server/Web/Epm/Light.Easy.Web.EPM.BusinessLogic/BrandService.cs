@@ -32,6 +32,8 @@
             this.containerCache = new ContainerCache(this, cache);
         }
 
+        public string GetConnection() => this.dbContext.ConnectionString;
+
         public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
 
         public Task<IEnumerable<Brand>> AddRange(IEnumerable<Brand> entities) => throw new NotSupportedException();

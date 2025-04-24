@@ -10,6 +10,7 @@
     using Light.Easy.Web.EPM.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class LoadBasketConsumer : IConsumer<ILoadBasketRequest>
     {
@@ -33,7 +34,7 @@
         public async Task Consume(ConsumeContext<ILoadBasketRequest> context)
         {
             var selection = context.Message.Context.Selection;
-            this.logger.LogInformation($"LoadBasket MessageId: {context.MessageId}");
+            this.logger.LogInformation($"LoadBasket MessageId: {context.MessageId} {JsonConvert.SerializeObject(selection)}");
             List<ProductDTO> products = new List<ProductDTO>();
             var keyNotFound = string.Empty;
             try
