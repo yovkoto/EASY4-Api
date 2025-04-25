@@ -44,6 +44,11 @@
         /// <summary>
         /// If set the pdf conjtracts will be encrypted on the way to the customer.
         /// </summary>
-        EncryptPdf = 64
+        EncryptPdf = 64,
+
+        /// <summary>
+        /// If set the allowed to can use stage environment for some voids only
+        /// </summary>
+        StagingAllowed = 128
     }
 }
