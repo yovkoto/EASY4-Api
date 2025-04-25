@@ -17,18 +17,21 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.AM.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Web.Am.Domain;
-    using System.ComponentModel.DataAnnotations;
-    using Light.Easy.Web.AM.Domain.DTO;
-    using Light.Easy.Web.Am.DataAccess.ModelsConfiguration;
+    using Microsoft.Extensions.Hosting;
+    using static System.Runtime.InteropServices.JavaScript.JSType;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Domain.Common.Extensions;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -39,18 +42,24 @@
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
         private readonly IElearningService elearningService;
+        private readonly IWebHostEnvironment env;
+        private readonly IAccountService accountService;
 
         public UserController(
             ILogger<UserController> logger,
             IUserService userService,
             IUserTanService userTanService,
-            IElearningService elearningService)
+            IElearningService elearningService,
+            IWebHostEnvironment env,
+            IAccountService accountService)
             : base()
         {
             this.logger = logger;
             this.userService = userService;
             this.userTanService = userTanService;
             this.elearningService = elearningService;
+            this.env = env;
+            this.accountService = accountService;
         }
 
         // If no username is provided in the request we just create a new user using the info in UserInfo property
@@ -435,9 +444,28 @@
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(
                 async () =>
             {
-                var loginDto = await this.userService.Login(model);
-                this.logger.LogInformation($"User: {model.Username} logged in successfully");
-                return loginDto;
+                if (this.env.IsStaging())
+                {
+                    var user = await this.userService.GetByUsername(model.Username);
+                    var accountProperties = await this.accountService.GetProperties(user.Void);
+
+                    if ((accountProperties.ConfigRules & 128) != 0) // EConfigRules.StagingAllowed is 128 
+                    {
+                        var loginDto = await this.userService.Login(model);
+                        this.logger.LogInformation($"User: {model.Username} logged in successfully");
+                        return loginDto;
+                    }
+                    else
+                    {
+                        throw new EasyException(ErrorCodes.Container.Am.ConfigRulesIsNotAllowedForVoid, "You don't have access to this application, for more details contact support.");
+                    }
+                }
+                else
+                {
+                    var loginDto = await this.userService.Login(model);
+                    this.logger.LogInformation($"User: {model.Username} logged in successfully");
+                    return loginDto;
+                }
             },
                 null, null);
         }
