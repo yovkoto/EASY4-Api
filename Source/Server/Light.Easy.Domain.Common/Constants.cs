@@ -337,6 +337,8 @@
                     public const string UserHasPenalty = "7x0900049-403";
                     public const string ElearningNotFound = "7x0900050-500";
                     public const string ActivationCodeHasConflicted = "7x0900051-409";
+                    public const string ConfigRulesIsNotAllowedForVoid = "7x0900052-401";
+
                 }
             }
 
