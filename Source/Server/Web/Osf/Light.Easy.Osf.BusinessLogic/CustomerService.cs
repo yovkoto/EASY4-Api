@@ -567,6 +567,8 @@
 
                             result.Id = $"{result.Msisdn}-{result.NBAOfferID}";
 
+                            this.logger.LogInformation($"Attempting to upsert NBA result with Id: {result.Id}, Msisdn: {result.Msisdn}, OfferId: {result.NBAOfferID}, Void: {result.Void}");
+
                             var mongoFilter = Builders<RankedResult>.Filter.Eq("_id", result.Id) &
                                  Builders<RankedResult>.Filter.Eq(nameof(RankedResult.NBAOfferID), result.NBAOfferID) &
                                  Builders<RankedResult>.Filter.Eq(nameof(RankedResult.Msisdn), result.Msisdn) &
