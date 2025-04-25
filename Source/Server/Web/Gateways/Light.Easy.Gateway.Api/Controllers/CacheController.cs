@@ -1,9 +1,11 @@
 namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Mvc;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [Route("[controller]")]
@@ -57,6 +59,12 @@ namespace Light.Easy.Gateway.Api.Controllers
             }
 
             return this.NoContent();
+        }
+
+        [HttpDelete("[action]")]
+        public async Task<IActionResult> RemoveBatch([FromBody] List<string> cacheKeys)
+        {
+            return this.Ok(await this.cache.RemoveBatch(cacheKeys));
         }
     }
 }

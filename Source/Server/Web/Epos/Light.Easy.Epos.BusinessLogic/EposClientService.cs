@@ -9,7 +9,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    using Ionic.Zip;
+    //using Ionic.Zip;
     using Light.Easy.Domain.Common;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain;
@@ -20,6 +20,7 @@
     using Newtonsoft.Json;
     using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
     using Light.Easy.Domain.Common.Extensions;
+    using ICSharpCode.SharpZipLib.Zip;
 
     public class EposClientService : IEposClientService
     {
@@ -387,19 +388,20 @@
 
             byte[] data = new byte[BufferSize];
 
+            // TODO: kp use here SharpZipLib instead the vulnerable and depricated: DotNetZip
             if (this.settings.Compressed)
             {
-                var zip = new ZipOutputStream(networkStream, true);
+                var zip = new ZipOutputStream(networkStream);
 
-                var entry = zip.PutNextEntry(fileName);
-                entry.CompressionMethod = CompressionMethod.Deflate;
+                zip.PutNextEntry(new ZipEntry(fileName) { CompressionMethod = CompressionMethod.Deflated });
+
                 int count;
                 while ((count = await fileContents.ReadAsync(data, 0, BufferSize)) != 0)
                 {
                     await zip.WriteAsync(data, 0, count);
                 }
 
-                zip.PutNextEntry("end");
+                zip.PutNextEntry(new ZipEntry("end") { CompressionMethod = CompressionMethod.Deflated });
             }
             else
             {

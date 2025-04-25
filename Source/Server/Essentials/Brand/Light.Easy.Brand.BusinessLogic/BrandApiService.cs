@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.IO;
     using System.Linq;
     using System.Net;
@@ -10,6 +11,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic.Helper;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
@@ -82,6 +84,22 @@
                 return this.Run<T, D>(request);
             });
 
+            if (!t.Ok)
+            {
+                var sb = new StringBuilder($"External API failure, callstack: ");
+                sb.AppendLine();
+
+                var stackTrace = new StackTrace(0, true);
+                var stackFrames = stackTrace.GetFrames();
+
+                foreach (var stackFrame in stackFrames)
+                {
+                    sb.AppendLine(stackFrame.ToString());
+                }
+
+                this.logger.LogError(sb.ToString());
+            }
+
             return t;
         }
 
@@ -90,6 +108,7 @@
             where D : class, new()
         {
             this.logger?.LogDebug($"Will call {request.Url}");
+            this.logger.LogInformation("Calling request URL.\n RequestId: {RequestId}", request.RequestId);
 
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
@@ -500,6 +519,7 @@
                 }
             }
 
+            this.logger.LogInformation("Request prepared successfuly.\n RequestId: {RequestId}", request.RequestId);
             return nr;
         }
 
@@ -508,9 +528,7 @@
             where D : class, new()
         {
             var response = new T();
-
-            // result.StatusCode = System.Net.HttpStatusCode.OK;
-            // result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
+            var wrappedJson = string.Empty;
 
             try
             {
@@ -521,7 +539,10 @@
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
-                            response = JsonConvert.DeserializeObject<T>(result.Raw);
+                            // Wraps a JSON array inside an object with a "Data" property.
+                            // If the input JSON is already an object, it is returned unchanged.
+                            wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
+                            response = JsonConvert.DeserializeObject<T>(wrappedJson);
                         }
                     }
 
@@ -537,7 +558,7 @@
                     {
                         if (response.Data == null)
                         {
-                            // ins some cases the response for a api is not the same and is being worked in ApplyAfter
+                            // in some cases the response for a api is not the same and is being worked in ApplyAfter
                             try
                             {
                                 if (typeof(IDynamicFieldResponse).IsAssignableFrom(typeof(T)))
@@ -548,12 +569,14 @@
                                 }
                                 else
                                 {
-                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                    wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
+                                    response.Data = JsonConvert.DeserializeObject<D>(wrappedJson);
                                 }
                             }
                             catch (Exception ex)
                             {
                                 System.Diagnostics.Trace.WriteLine(ex);
+                                this.logger.LogError(ex, ex.Message);
                             }
                         }
 

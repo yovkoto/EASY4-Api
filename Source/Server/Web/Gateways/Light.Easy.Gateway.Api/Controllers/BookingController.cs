@@ -99,27 +99,33 @@
         {
             return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync(
             async () =>
-        {
-            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
-
-            OrderHistoryDTO contextModel = context.GetModel();
-
-            this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
-
-            var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
-
-            using (var request = client.Create(new
             {
-                OrderHistory = context.GetModel(),
-            }))
-            {
-                var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                return response.Message.OrderHistory;
-            }
-        },
-        context,
-        null);
+                OrderHistoryDTO contextModel = context.GetModel();
+
+                this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
+
+                var dto = context.GetModel();
+
+                return await this.bookingService.AddOrderHistoryAsync(dto);
+
+                //MS 15.04.2025 - temporary bypass the MassTransit
+
+                //var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
+
+                //using (var request = client.Create(new
+                //{
+                //    OrderHistory = context.GetModel(),
+                //}))
+                //{
+                //    var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+
+                //    return response.Message.OrderHistory;
+                //}
+            },
+            context,
+            null);
         }
 
         [HttpGet]

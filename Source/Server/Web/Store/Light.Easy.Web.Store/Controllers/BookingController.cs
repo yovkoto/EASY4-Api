@@ -50,7 +50,7 @@
         [HttpPost]
         public async Task<IActionResult> Index()
         {
-            var r = await PortfolioBusRequest.Start(this.publisher, new EasyMicroserviceOperation(this.User));
+            var r = await PortfolioBusReqState.Start(this.publisher, new EasyMicroserviceOperation(this.User));
 
             return this.Ok(r);
         }

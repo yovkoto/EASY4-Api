@@ -1,0 +1,16 @@
+﻿namespace Light.Easy.Web.Support.Domain.Requests
+{
+    public class GetTransactionByIdRequest : TrnManagerBaseRequest
+    {
+        public GetTransactionByIdRequest(string transactionId, string url)
+        {
+            this.Url = $"{url}/tm/api/transaction/{transactionId}";
+
+            this.NoBrandRelatedRequest = true;
+
+            this.Method = System.Net.Http.HttpMethod.Get;
+
+            this.AuthRequired = true;
+        }
+    }
+}

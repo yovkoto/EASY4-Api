@@ -6,11 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Controllers\BookingController.cs~RF15112bfa.TMP" />
-  </ItemGroup>
-
-  <ItemGroup>
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.5">
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.4">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
@@ -18,9 +14,7 @@
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.20.1" />
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.2" />
-    <PackageReference Include="System.Net.Http.Json" Version="8.0.0" />
+    <PackageReference Include="System.Net.Http.Json" Version="9.0.4" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,6 +29,8 @@
     <ProjectReference Include="..\..\..\Tester\DemoData\DemoData.csproj" />
     <ProjectReference Include="..\..\Brands\Cable\Light.Easy.Cable.Domain\Light.Easy.Cable.Domain.csproj" />
     <ProjectReference Include="..\..\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
+    <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.BusinessLogic\Light.Easy.Web.Support.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
   </ItemGroup>

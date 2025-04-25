@@ -10,15 +10,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Essentials\Booking\Light.Easy.Booking.BusinessLogic\Light.Easy.Booking.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\..\Essentials\Shop\Light.Easy.Shop.DataAccess\Light.Easy.Shop.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
-    <ProjectReference Include="..\..\Tivano\Light.Easy.Tivano.BusinessLogic\Light.Easy.Tivano.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Support\Light.Easy.Web.Support.BusinessLogic\Light.Easy.Web.Support.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Fibre.BusinessLogic.Abstractions\Light.Easy.Fibre.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Fibre.BusinessLogic\Light.Easy.Fibre.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Fibre.Domain\Light.Easy.Fibre.Domain.csproj" />

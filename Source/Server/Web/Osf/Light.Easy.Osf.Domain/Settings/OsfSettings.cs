@@ -35,6 +35,8 @@
 
         public string SCCassification { get; set; }
 
+        public string StagingCallbackUrl { get; set; }
+
         public string ContainerName { get; set; }
 
         public APIsSettings GetNBA { get; set; }

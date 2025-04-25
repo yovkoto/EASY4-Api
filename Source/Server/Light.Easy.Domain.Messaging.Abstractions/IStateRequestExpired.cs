@@ -4,8 +4,6 @@
 
     public interface IStateRequestExpired
     {
-        Guid ListenerId { get; }
-
-        Guid ExpirationTokenId { get; }
+        Guid CorrelationId { get; set; }
     }
 }
