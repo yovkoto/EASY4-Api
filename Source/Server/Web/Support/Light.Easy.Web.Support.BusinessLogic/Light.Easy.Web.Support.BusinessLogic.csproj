@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\Am\Light.Easy.Web.AM.Abstractions\Light.Easy.Web.AM.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Brands\Cable\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>

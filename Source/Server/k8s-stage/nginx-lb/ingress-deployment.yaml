@@ -1861,6 +1861,7 @@ spec:
   tls:
     - hosts:
         - easy4stage-ms.vf-easy.de
+        # - easy4stage-sso.vf-easy.de
         - basestage.vf-easy.de
         - bo-stage.vf-easy.de
       secretName: easy4-cert
