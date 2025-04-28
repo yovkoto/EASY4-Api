@@ -346,10 +346,11 @@
         public static void InjectDependencies(IServiceCollection services)
         {
             services.AddTransient<ITrnManagerServiceClient, TrnManagerServiceClient>()
-                   .AddTransient<TrnManagerHelper>()
-                   .AddTransient<BaseClient>()
-                   .AddTransient<IAccountRepository, AccountRepository>()
-                   .AddSqlServerDb<AmDbContext, AmDbContext>();
+                    .AddTransient<ITmFacade, TmFacade>()
+                    .AddTransient<TrnManagerHelper>()
+                    .AddTransient<BaseClient>()
+                    .AddTransient<IAccountRepository, AccountRepository>()
+                    .AddSqlServerDb<AmDbContext, AmDbContext>();
         }
     }
 }

@@ -1,0 +1,140 @@
+﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
+{
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Cable.BusinessLogic;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Extensions;
+    using Light.Easy.Web.Support.Domain.Models;
+    using Microsoft.Extensions.Logging;
+    using CableModel = Light.Easy.Cable.Domain.Model;
+    using OteloModel = Light.Easy.Web.Otelo.Domain.Model;
+
+    public class TmFacade : ITmFacade
+    {
+        private readonly ITrnManagerServiceClient tmServiceClient;
+        private readonly ILogger<TmFacade> logger;
+
+        public TmFacade(ITrnManagerServiceClient tmServiceClient, ILogger<TmFacade> logger)
+        {
+            this.tmServiceClient = tmServiceClient;
+            this.logger = logger;
+        }
+
+        private async Task UnsafeAddTransactionFileAsync(Guid transactionId, FileModel fileModel)
+        {
+           await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
+        }
+
+        public void AddTransactionsForProcess(ProcessDTO processDto)
+        {
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            {
+                // Add orders to TM
+                // to do experiment: get processId from p.Id
+                // to do experiment: get creator from p.Creator
+                foreach (var order in processDto.Orders)
+                {
+                    //var processId = order.ProcessId.ToString();
+                    //var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
+                    var processId = processDto.Id.ToString();
+                    var transaction = order;
+
+                    await this.tmServiceClient.AddNewTransaction(processId, transaction);
+                }
+            });
+        }
+
+        public void UpdateTransactionsForProcess(ProcessDTO processDto)
+        {
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            {
+                // Update orders in TM
+                foreach (var order in processDto.Orders)
+                {
+                    var processId = processDto.Id.ToString();
+                    var transaction = order;
+                    await this.tmServiceClient.UpdateExistingTransaction(processId, transaction);
+                }
+            });
+        }
+
+        public void AddOrderHistory(OrderHistoryDTO orderHistory, string token = "")
+        {
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            {
+                await this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+                {
+                    InternalId = orderHistory?.Id,
+                    InternalChanged = orderHistory?.Changed,
+                    Status = ETmStatus.done,
+                    Msisdn = string.Empty,
+                    Text = orderHistory?.Text
+                },
+                token);
+
+            });
+        }
+
+        public void AddFile(ProcessDTO processDto, IApiResponse<OteloModel.Document.Document> apiDocumentResponse)
+        {
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            {
+                return;
+
+                await this.tmServiceClient.AddTransactionFile(processDto.Current.Id.ToString(), new FileModel()
+                {
+                    Id = apiDocumentResponse?.Data?.Id,
+                    Path = apiDocumentResponse?.Data?.Name,
+                    Name = apiDocumentResponse?.Data?.Name,
+                    InternalDateTime = apiDocumentResponse?.Data?.Date.ToDateTime(),
+                    InitiateId = string.Empty,
+                    ConfirmId = string.Empty,
+                    Type = (ETmFileType?)apiDocumentResponse?.Data?.Type,
+                    Status = (ETmStatus?)processDto?.Current?.Documents?.Where(d => d.Id == apiDocumentResponse.Data.Id).FirstOrDefault().State,
+                });
+            });
+        }
+
+        public void AddFile(OrderDTO order, CableModel.Document document)
+        {
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            {
+                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Path = document?.Filename,
+                    Name = document?.Filename,
+                    InternalDateTime = DateTime.UtcNow,
+                    InitiateId = string.Empty,
+                    ConfirmId = string.Empty,
+                    Type = CableOrderHelper.GetTypeFromFileName(document?.Filename),
+                    Status = ETmStatus.done,
+                });
+            });
+        }
+
+        public void AddFile(OrderDTO order, ActivationOrderPrintResponseRaw activationOrderPrintResponseRaw)
+        {
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            {
+                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                {
+                    Id = Guid.NewGuid().ToString(),
+                    Path = activationOrderPrintResponseRaw?.PdfName,
+                    Name = activationOrderPrintResponseRaw?.PdfName,
+                    InternalDateTime = DateTime.UtcNow,
+                    InitiateId = string.Empty,
+                    ConfirmId = string.Empty,
+                    Type = ETmFileType.contract,
+                    Status = ETmStatus.done,
+                });
+            });
+        }
+    }
+}
