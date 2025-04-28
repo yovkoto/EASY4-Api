@@ -22,7 +22,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -37,9 +36,9 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
-        private readonly ITrnManagerServiceClient trnManagerService;
+        private readonly ITmFacade tmFacade;
 
-        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITrnManagerServiceClient trnManagerService)
+        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITmFacade tmFacade)
 
         {
             this.brandApiService = brandApiService;
@@ -49,7 +48,7 @@
             this.bookingService = bookingService;
             this.bus = bus;
             journalService = new JournalBusService(this.bus);
-            this.trnManagerService = trnManagerService;
+            this.tmFacade = tmFacade;
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
@@ -220,18 +219,9 @@
                 Content = Convert.ToBase64String(res.Pdf)
             });
 
-            // add transaction file to Transaction Manager
-            await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
-            {
-                Id = Guid.NewGuid().ToString(),
-                Path = res?.PdfName,
-                Name = res?.PdfName,
-                InternalDateTime = DateTime.UtcNow,
-                InitiateId = string.Empty,
-                ConfirmId = string.Empty,
-                Type = ETmFileType.contract,
-                Status = ETmStatus.done,
-            });
+            // Transaction Manager Entry Point add transaction file to Transaction Manager
+
+            this.tmFacade.AddFile(target, res);
         }
 
         public Task PublishJournalAsync(
