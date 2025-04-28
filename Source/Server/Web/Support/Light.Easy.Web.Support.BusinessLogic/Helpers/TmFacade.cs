@@ -28,7 +28,8 @@
 
         private async Task UnsafeAddTransactionFileAsync(Guid transactionId, FileModel fileModel)
         {
-           await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
+            return;
+            await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
         }
 
         public void AddTransactionsForProcess(ProcessDTO processDto)
