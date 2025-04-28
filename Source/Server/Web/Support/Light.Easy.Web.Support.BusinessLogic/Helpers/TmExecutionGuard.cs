@@ -7,6 +7,8 @@
     {
         public static void GuardedExecute(ILogger<TmFacade> logger, Action action)
         {
+            return;
+
             try
             {
                 action();
