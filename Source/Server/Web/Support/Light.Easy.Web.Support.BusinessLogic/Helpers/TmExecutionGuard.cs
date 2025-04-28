@@ -8,6 +8,8 @@
     {
         public static void GuardedExecute(ILogger logger, Action action)
         {
+            return;
+
             try
             {
                 action();
