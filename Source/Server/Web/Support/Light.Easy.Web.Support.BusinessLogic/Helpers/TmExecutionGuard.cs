@@ -8,28 +8,23 @@
     {
         public static void GuardedExecute(ILogger logger, Action action)
         {
-            var task = new Task(() =>
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
             {
                 try
                 {
-                    action();
+                    if (logger != null)
+                    {
+                        logger.LogError(ex, $"{nameof(TmExecutionGuard)}: Intercepted exception:");
+                    }
                 }
-                catch (Exception ex)
+                catch
                 {
-                    try
-                    {
-                        if (logger != null)
-                        {
-                            logger.LogError(ex, $"{nameof(TmExecutionGuard)}: Intercepted exception:");
-                        }
-                    }
-                    catch
-                    {
-                    }
                 }
-            });
-
-            task.Start();
+            }
         }
     }
 }

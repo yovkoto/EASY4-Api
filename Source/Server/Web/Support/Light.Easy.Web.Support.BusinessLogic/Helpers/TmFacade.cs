@@ -2,6 +2,7 @@
 {
     using System;
     using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Data.DTO;
@@ -25,14 +26,14 @@
             this.logger = logger;
         }
 
-        private void UnsafeAddTransactionFile(Guid transactionId, FileModel fileModel)
+        private async Task UnsafeAddTransactionFileAsync(Guid transactionId, FileModel fileModel)
         {
-            this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
+           await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
         }
 
         public void AddTransactionsForProcess(ProcessDTO processDto)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, () =>
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
             {
                 // Add orders to TM
                 // to do experiment: get processId from p.Id
@@ -44,30 +45,30 @@
                     var processId = processDto.Id.ToString();
                     var transaction = order;
 
-                    this.tmServiceClient.AddNewTransaction(processId, transaction);
+                    await this.tmServiceClient.AddNewTransaction(processId, transaction);
                 }
             });
         }
 
         public void UpdateTransactionsForProcess(ProcessDTO processDto)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, () =>
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
             {
                 // Update orders in TM
                 foreach (var order in processDto.Orders)
                 {
                     var processId = processDto.Id.ToString();
                     var transaction = order;
-                    this.tmServiceClient.UpdateExistingTransaction(processId, transaction);
+                    await this.tmServiceClient.UpdateExistingTransaction(processId, transaction);
                 }
             });
         }
 
         public void AddOrderHistory(OrderHistoryDTO orderHistory, string token = "")
         {
-            TmExecutionGuard.GuardedExecute(this.logger, () =>
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
             {
-                this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+                await this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
                 {
                     InternalId = orderHistory?.Id,
                     InternalChanged = orderHistory?.Changed,
@@ -82,11 +83,11 @@
 
         public void AddFile(ProcessDTO processDto, IApiResponse<OteloModel.Document.Document> apiDocumentResponse)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, () =>
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
             {
                 return;
 
-                this.tmServiceClient.AddTransactionFile(processDto.Current.Id.ToString(), new FileModel()
+                await this.tmServiceClient.AddTransactionFile(processDto.Current.Id.ToString(), new FileModel()
                 {
                     Id = apiDocumentResponse?.Data?.Id,
                     Path = apiDocumentResponse?.Data?.Name,
@@ -102,9 +103,9 @@
 
         public void AddFile(OrderDTO order, CableModel.Document document)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, () =>
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
             {
-                this.UnsafeAddTransactionFile(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
                 {
                     Id = Guid.NewGuid().ToString(),
                     Path = document?.Filename,
@@ -120,9 +121,9 @@
 
         public void AddFile(OrderDTO order, ActivationOrderPrintResponseRaw activationOrderPrintResponseRaw)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, () =>
+            TmExecutionGuard.GuardedExecute(this.logger, async () =>
             {
-                this.UnsafeAddTransactionFile(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
                 {
                     Id = Guid.NewGuid().ToString(),
                     Path = activationOrderPrintResponseRaw?.PdfName,
