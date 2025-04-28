@@ -67,6 +67,8 @@
 
         public void AddOrderHistory(OrderHistoryDTO orderHistory, string token = "")
         {
+            return;
+
             TmExecutionGuard.GuardedExecute(this.logger, async () =>
             {
                 await this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
@@ -78,7 +80,6 @@
                     Text = orderHistory?.Text
                 },
                 token);
-
             });
         }
 
