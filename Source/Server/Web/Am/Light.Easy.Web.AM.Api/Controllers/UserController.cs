@@ -444,7 +444,7 @@
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(
                 async () =>
             {
-                if (this.env.IsEnvironment("Test"))
+                if (this.env.IsStaging())
                 {
                     var user = await this.userService.GetByUsername(model.Username);
                     var accountProperties = await this.accountService.GetProperties(user.Void);
