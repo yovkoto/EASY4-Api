@@ -539,10 +539,7 @@
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
-                            // Wraps a JSON array inside an object with a "Data" property.
-                            // If the input JSON is already an object, it is returned unchanged.
-                            wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
-                            response = JsonConvert.DeserializeObject<T>(wrappedJson);
+                            response = JsonConvert.DeserializeObject<T>(result.Raw);
                         }
                     }
 
@@ -569,8 +566,7 @@
                                 }
                                 else
                                 {
-                                    wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
-                                    response.Data = JsonConvert.DeserializeObject<D>(wrappedJson);
+                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
                                 }
                             }
                             catch (Exception ex)
