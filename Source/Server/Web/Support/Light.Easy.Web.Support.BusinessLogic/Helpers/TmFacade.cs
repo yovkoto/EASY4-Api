@@ -13,6 +13,7 @@
     using Light.Easy.Web.Support.Domain.Extensions;
     using Light.Easy.Web.Support.Domain.Models;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using CableModel = Light.Easy.Cable.Domain.Model;
     using OteloModel = Light.Easy.Web.Otelo.Domain.Model;
 
@@ -99,17 +100,43 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFile(processDto.Current.Id, new FileModel()
+                if (processDto == null)
                 {
-                    Id = apiDocumentResponse?.Data?.Id,
-                    Path = apiDocumentResponse?.Data?.Name,
-                    Name = apiDocumentResponse?.Data?.Name,
-                    InternalDateTime = apiDocumentResponse?.Data?.Date.ToDateTime(),
-                    InitiateId = string.Empty,
-                    ConfirmId = string.Empty,
-                    Type = (ETmFileType?)apiDocumentResponse?.Data?.Type,
-                    Status = (ETmStatus?)processDto?.Current?.Documents?.Where(d => d.Id == apiDocumentResponse.Data.Id).FirstOrDefault().State,
-                });
+                    this.logger.LogError("Can not add file, Process DTO is null.");
+                    return;
+                }
+
+                if (apiDocumentResponse == null)
+                {
+                    this.logger.LogError("Can not add file, API response is null.");
+                    return;
+                }
+
+                var data = apiDocumentResponse.Data;
+
+                if (data == null)
+                {
+                    this.logger.LogError($"Response data is null,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
+                }
+
+                try
+                {
+                    await this.UnsafeAddTransactionFile(processDto.Current.Id, new FileModel()
+                    {
+                        Id = apiDocumentResponse?.Data?.Id,
+                        Path = apiDocumentResponse?.Data?.Name,
+                        Name = apiDocumentResponse?.Data?.Name,
+                        InternalDateTime = apiDocumentResponse?.Data?.Date.ToDateTime(),
+                        InitiateId = string.Empty,
+                        ConfirmId = string.Empty,
+                        Type = (ETmFileType?)apiDocumentResponse?.Data?.Type,
+                        Status = (ETmStatus?)processDto?.Current?.Documents?.Where(d => d.Id == apiDocumentResponse.Data.Id).FirstOrDefault().State,
+                    });
+                }
+                catch (Exception ex)
+                {
+                    this.logger.LogError(ex, $"Exception adding transaction file,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
+                }
             });
         }
 
