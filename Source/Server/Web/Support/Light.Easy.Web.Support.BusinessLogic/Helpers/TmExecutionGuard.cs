@@ -9,13 +9,13 @@
     {
         public static void GuardedExecute(ILogger<TmFacade> logger, Func<Task> action)
         {
-            if (ConfigHelper.BypassKTM)
-            {
-                return;
-            }
-
             try
             {
+                if (ConfigHelper.BypassKTM)
+                {
+                    return;
+                }
+
                 action.Invoke().Wait();
             }
             catch (Exception ex)
