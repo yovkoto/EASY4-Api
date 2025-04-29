@@ -226,7 +226,7 @@
             }
         }
 
-        public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory, string token = "")
+        public async Task<IApiResponse<TransactionModel>> AddTransactionHistory(Guid orderId, TransactionHistoryModel transactionHistory, string token = "")
         {
             if (string.IsNullOrEmpty(token))
             {

@@ -1,11 +1,12 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
+    using System;
     using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Models;
 
     public class AddTransactionHistoryByIdRequest : TrnManagerBaseRequest
     {
-        public AddTransactionHistoryByIdRequest(string transactionId, TransactionHistoryModel transactionHistory)
+        public AddTransactionHistoryByIdRequest(Guid transactionId, TransactionHistoryModel transactionHistory)
         {
             this.Url = $"{ConfigHelper.ApiBaseUrl}/api/history/{transactionId}";
 

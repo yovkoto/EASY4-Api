@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
 {
     using System;
-    using System.Linq;
     using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -13,6 +12,7 @@
     using Light.Easy.Web.Support.Domain.Extensions;
     using Light.Easy.Web.Support.Domain.Models;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using CableModel = Light.Easy.Cable.Domain.Model;
     using OteloModel = Light.Easy.Web.Otelo.Domain.Model;
 
@@ -33,9 +33,8 @@
             TmExecutionGuard.GuardedExecute(this.logger, action);
         }
 
-        private async Task UnsafeAddTransactionFileAsync(Guid transactionId, FileModel fileModel)
+        private async Task UnsafeAddTransactionFile(Guid transactionId, FileModel fileModel)
         {
-            return;
             await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
         }
 
@@ -76,15 +75,23 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+                if (orderHistory == null)
                 {
-                    InternalId = orderHistory?.Id,
-                    InternalChanged = orderHistory?.Changed,
-                    Status = ETmStatus.done,
-                    Msisdn = string.Empty,
-                    Text = orderHistory?.Text
-                },
-                token);
+                    this.logger.LogError("Null order history, ignoring.");
+                }
+                else
+                {
+                    var dto = new TransactionHistoryModel()
+                    {
+                        InternalId = orderHistory.Id,
+                        InternalChanged = orderHistory.Changed ?? DateTime.UtcNow,
+                        Status = ETmStatus.done,
+                        Msisdn = string.Empty,
+                        Text = orderHistory.Text
+                    };
+
+                    await this.tmServiceClient.AddTransactionHistory(orderHistory.OrderId, dto, token);
+                }
             });
         }
 
@@ -92,27 +99,64 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(processDto.Current.Id, new FileModel()
+                if (processDto == null)
                 {
-                    Id = apiDocumentResponse?.Data?.Id,
-                    Path = apiDocumentResponse?.Data?.Name,
-                    Name = apiDocumentResponse?.Data?.Name,
-                    InternalDateTime = apiDocumentResponse?.Data?.Date.ToDateTime(),
-                    InitiateId = string.Empty,
-                    ConfirmId = string.Empty,
-                    Type = (ETmFileType?)apiDocumentResponse?.Data?.Type,
-                    Status = (ETmStatus?)processDto?.Current?.Documents?.Where(d => d.Id == apiDocumentResponse.Data.Id).FirstOrDefault().State,
-                });
+                    this.logger.LogError("Can not add file, Process DTO is null.");
+                    return;
+                }
+
+                if (apiDocumentResponse == null)
+                {
+                    this.logger.LogError("Can not add file, API response is null.");
+                    return;
+                }
+
+                var data = apiDocumentResponse.Data;
+
+                if (data == null)
+                {
+                    this.logger.LogError($"Response data is null,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
+                    return;
+                }
+
+                try
+                {
+                    var dataDate = data.Date.ToDateTime();
+
+                    var date = dataDate.HasValue
+                                ? dataDate.Value
+                                : DateTime.UtcNow;
+
+                    var fileModel = new FileModel()
+                    {
+                        Id = data.Id.ToGuid(),
+                        Path = data.Name,
+                        Name = data.Name,
+                        InternalDateTime = date,
+                        InitiateId = string.Empty,
+                        ConfirmId = string.Empty,
+                        Type = (ETmFileType?)data.Type,
+                        Status = ETmStatus.done //Not sure if the status has a significant value
+                    };
+
+                    await this.UnsafeAddTransactionFile(processDto.Current.Id, fileModel);
+                }
+                catch (Exception ex)
+                {
+                    this.logger.LogError(ex, $"Exception adding transaction file,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
+                }
             });
         }
 
         public void AddFile(OrderDTO order, CableModel.Document document)
         {
+            return;
+
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = Guid.NewGuid(),
                     Path = document?.Filename,
                     Name = document?.Filename,
                     InternalDateTime = DateTime.UtcNow,
@@ -128,9 +172,9 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = Guid.NewGuid(),
                     Path = activationOrderPrintResponseRaw?.PdfName,
                     Name = activationOrderPrintResponseRaw?.PdfName,
                     InternalDateTime = DateTime.UtcNow,

@@ -1,12 +1,14 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
 {
     using System;
+    using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
     using Light.Easy.Web.Support.Domain.Config;
     using Microsoft.Extensions.Logging;
 
     public static class TmExecutionGuard
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void GuardedExecute(ILogger<TmFacade> logger, Func<Task> action)
         {
             try
