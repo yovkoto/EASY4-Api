@@ -33,7 +33,7 @@
             TmExecutionGuard.GuardedExecute(this.logger, action);
         }
 
-        private async Task UnsafeAddTransactionFileAsync(Guid transactionId, FileModel fileModel)
+        private async Task UnsafeAddTransactionFile(Guid transactionId, FileModel fileModel)
         {
             return;
             await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
@@ -92,7 +92,7 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(processDto.Current.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(processDto.Current.Id, new FileModel()
                 {
                     Id = apiDocumentResponse?.Data?.Id,
                     Path = apiDocumentResponse?.Data?.Name,
@@ -110,7 +110,7 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
                     Id = Guid.NewGuid().ToString(),
                     Path = document?.Filename,
@@ -128,7 +128,7 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
                     Id = Guid.NewGuid().ToString(),
                     Path = activationOrderPrintResponseRaw?.PdfName,
