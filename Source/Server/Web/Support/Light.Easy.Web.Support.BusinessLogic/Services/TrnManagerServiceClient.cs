@@ -70,8 +70,8 @@
 
             sb.AppendLine($"Request:");
             sb.AppendLine($"{response.Result?.Request?.SerializeData()}");
-            sb.AppendLine("Stack trace:");
-            sb.AppendLine(Environment.StackTrace);
+            //sb.AppendLine("Stack trace:");
+            //sb.AppendLine(Environment.StackTrace);
 
             this.logger.LogError(sb.ToString());
 
