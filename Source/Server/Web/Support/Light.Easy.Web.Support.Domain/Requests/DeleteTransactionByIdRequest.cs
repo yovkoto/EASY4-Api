@@ -1,10 +1,12 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
+    using Light.Easy.Web.Support.Domain.Config;
+
     public class DeleteTransactionByIdRequest : TrnManagerBaseRequest
     {
-        public DeleteTransactionByIdRequest(string transactionId, string url)
+        public DeleteTransactionByIdRequest(string transactionId)
         {
-            this.Url = $"{url}/tm/api/transaction/{transactionId}";
+            this.Url = $"{ConfigHelper.ApiBaseUrl}/api/transaction/{transactionId}";
 
             this.NoBrandRelatedRequest = true;
 
