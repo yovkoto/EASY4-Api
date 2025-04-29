@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
 {
     using System;
-    using System.Linq;
     using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -117,16 +116,23 @@
                 if (data == null)
                 {
                     this.logger.LogError($"Response data is null,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
+                    return;
                 }
 
                 try
                 {
+                    var dataDate = data.Date.ToDateTime();
+
+                    var date = dataDate.HasValue
+                                ? dataDate.Value
+                                : DateTime.UtcNow;
+
                     var fileModel = new FileModel()
                     {
-                        Id = data.Id,
+                        Id = data.Id.ToGuid(),
                         Path = data.Name,
                         Name = data.Name,
-                        InternalDateTime = data.Date.ToDateTime(),
+                        InternalDateTime = date,
                         InitiateId = string.Empty,
                         ConfirmId = string.Empty,
                         Type = (ETmFileType?)data.Type,
@@ -150,7 +156,7 @@
             {
                 await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = Guid.NewGuid(),
                     Path = document?.Filename,
                     Name = document?.Filename,
                     InternalDateTime = DateTime.UtcNow,
@@ -168,7 +174,7 @@
             {
                 await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
-                    Id = Guid.NewGuid().ToString(),
+                    Id = Guid.NewGuid(),
                     Path = activationOrderPrintResponseRaw?.PdfName,
                     Name = activationOrderPrintResponseRaw?.PdfName,
                     InternalDateTime = DateTime.UtcNow,
