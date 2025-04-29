@@ -1,43 +1,41 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Config
 {
     using System;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
 
     public class ConfigHelper
     {
         private static readonly object lockObj = new object();
-        private static string apiBaseUrl = null;
 
-        public static string ApiBaseUrl
+        private static TransactionManagerConfiguration transactionManagerConfiguration = null;
+
+        private static TransactionManagerConfiguration Configuration
         {
             get
             {
-                if (apiBaseUrl == null)
+                if (transactionManagerConfiguration == null)
                 {
                     lock (lockObj)
                     {
-                        if (apiBaseUrl == null)
+                        if (transactionManagerConfiguration == null)
                         {
-                            var config = ContainerContext.Current.Configuration.Global.TransactionManager;
+                            transactionManagerConfiguration = ContainerContext.Current.Configuration.Global.TransactionManager;
 
-                            if (config == null)
+                            if (transactionManagerConfiguration == null)
                             {
                                 throw new NullReferenceException("Configuration section for Transaction Manager is missing.");
                             }
-
-                            var url = config.ApiBaseUrl;
-                            if (string.IsNullOrWhiteSpace(url))
-                            {
-                                throw new Exception("Api URL for Transaction Manager is not set in config.");
-                            }
-
-                            apiBaseUrl = url;
                         }
                     }
                 }
 
-                return apiBaseUrl;
+                return transactionManagerConfiguration;
             }
         }
+
+        public static string ApiBaseUrl => Configuration.ApiBaseUrl;
+
+        public static bool BypassKTM => Configuration.BypassKTM;
     }
 }

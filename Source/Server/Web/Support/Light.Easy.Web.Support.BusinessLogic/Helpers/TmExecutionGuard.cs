@@ -2,12 +2,18 @@
 {
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Web.Support.Domain.Config;
     using Microsoft.Extensions.Logging;
 
     public static class TmExecutionGuard
     {
         public static void GuardedExecute(ILogger<TmFacade> logger, Func<Task> action)
         {
+            if (ConfigHelper.BypassKTM)
+            {
+                return;
+            }
+
             try
             {
                 action.Invoke().Wait();
