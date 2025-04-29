@@ -35,7 +35,6 @@
 
         private async Task UnsafeAddTransactionFile(Guid transactionId, FileModel fileModel)
         {
-            return;
             await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
         }
 
