@@ -121,17 +121,19 @@
 
                 try
                 {
-                    await this.UnsafeAddTransactionFile(processDto.Current.Id, new FileModel()
+                    var fileModel = new FileModel()
                     {
-                        Id = apiDocumentResponse?.Data?.Id,
-                        Path = apiDocumentResponse?.Data?.Name,
-                        Name = apiDocumentResponse?.Data?.Name,
-                        InternalDateTime = apiDocumentResponse?.Data?.Date.ToDateTime(),
+                        Id = data.Id,
+                        Path = data.Name,
+                        Name = data.Name,
+                        InternalDateTime = data.Date.ToDateTime(),
                         InitiateId = string.Empty,
                         ConfirmId = string.Empty,
-                        Type = (ETmFileType?)apiDocumentResponse?.Data?.Type,
-                        Status = (ETmStatus?)processDto?.Current?.Documents?.Where(d => d.Id == apiDocumentResponse.Data.Id).FirstOrDefault().State,
-                    });
+                        Type = (ETmFileType?)data.Type,
+                        Status = ETmStatus.done //Not sure if the status has a significant value
+                    };
+
+                    await this.UnsafeAddTransactionFile(processDto.Current.Id, fileModel);
                 }
                 catch (Exception ex)
                 {
@@ -142,6 +144,8 @@
 
         public void AddFile(OrderDTO order, CableModel.Document document)
         {
+            return;
+
             this.GuardedExecute(async () =>
             {
                 await this.UnsafeAddTransactionFile(order.Id, new FileModel()
