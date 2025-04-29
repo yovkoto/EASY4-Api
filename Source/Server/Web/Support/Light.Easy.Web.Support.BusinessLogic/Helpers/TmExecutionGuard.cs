@@ -2,6 +2,7 @@
 {
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Web.Support.Domain.Config;
     using Microsoft.Extensions.Logging;
 
     public static class TmExecutionGuard
@@ -10,6 +11,11 @@
         {
             try
             {
+                if (ConfigHelper.BypassKTM)
+                {
+                    return;
+                }
+
                 action.Invoke().Wait();
             }
             catch (Exception ex)
