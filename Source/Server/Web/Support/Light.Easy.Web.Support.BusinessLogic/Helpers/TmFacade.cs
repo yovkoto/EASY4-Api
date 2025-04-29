@@ -33,7 +33,7 @@
             TmExecutionGuard.GuardedExecute(this.logger, action);
         }
 
-        private async Task UnsafeAddTransactionFileAsync(Guid transactionId, FileModel fileModel)
+        private async Task UnsafeAddTransactionFile(Guid transactionId, FileModel fileModel)
         {
             return;
             await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
@@ -76,15 +76,23 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+                if (orderHistory == null)
                 {
-                    InternalId = orderHistory?.Id,
-                    InternalChanged = orderHistory?.Changed,
-                    Status = ETmStatus.done,
-                    Msisdn = string.Empty,
-                    Text = orderHistory?.Text
-                },
-                token);
+                    this.logger.LogError("Null order history, ignoring.");
+                }
+                else
+                {
+                    var dto = new TransactionHistoryModel()
+                    {
+                        InternalId = orderHistory.Id,
+                        InternalChanged = orderHistory.Changed ?? DateTime.UtcNow,
+                        Status = ETmStatus.done,
+                        Msisdn = string.Empty,
+                        Text = orderHistory.Text
+                    };
+
+                    await this.tmServiceClient.AddTransactionHistory(orderHistory.OrderId, dto, token);
+                }
             });
         }
 
@@ -92,7 +100,7 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(processDto.Current.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(processDto.Current.Id, new FileModel()
                 {
                     Id = apiDocumentResponse?.Data?.Id,
                     Path = apiDocumentResponse?.Data?.Name,
@@ -110,7 +118,7 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
                     Id = Guid.NewGuid().ToString(),
                     Path = document?.Filename,
@@ -128,7 +136,7 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
+                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                 {
                     Id = Guid.NewGuid().ToString(),
                     Path = activationOrderPrintResponseRaw?.PdfName,
