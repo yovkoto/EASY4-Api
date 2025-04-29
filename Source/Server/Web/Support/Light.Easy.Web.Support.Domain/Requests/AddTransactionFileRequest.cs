@@ -1,12 +1,13 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
+    using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Models;
 
     public class AddTransactionFileRequest : TrnManagerBaseRequest
     {
-        public AddTransactionFileRequest(string transactionId, FileModel file, string url)
+        public AddTransactionFileRequest(string transactionId, FileModel file)
         {
-            this.Url = $"{url}/tm/api/transaction/{transactionId}/file";
+            this.Url = $"{ConfigHelper.ApiBaseUrl}/api/transaction/{transactionId}/file";
 
             this.NoBrandRelatedRequest = true;
 
