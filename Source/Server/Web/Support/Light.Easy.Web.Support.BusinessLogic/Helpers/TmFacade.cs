@@ -2,6 +2,7 @@
 {
     using System;
     using System.Linq;
+    using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
@@ -26,6 +27,12 @@
             this.logger = logger;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void GuardedExecute(Func<Task> action)
+        {
+            TmExecutionGuard.GuardedExecute(this.logger, action);
+        }
+
         private async Task UnsafeAddTransactionFileAsync(Guid transactionId, FileModel fileModel)
         {
             return;
@@ -34,7 +41,7 @@
 
         public void AddTransactionsForProcess(ProcessDTO processDto)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            this.GuardedExecute(async () =>
             {
                 // Add orders to TM
                 // to do experiment: get processId from p.Id
@@ -53,7 +60,7 @@
 
         public void UpdateTransactionsForProcess(ProcessDTO processDto)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            this.GuardedExecute(async () =>
             {
                 // Update orders in TM
                 foreach (var order in processDto.Orders)
@@ -67,9 +74,7 @@
 
         public void AddOrderHistory(OrderHistoryDTO orderHistory, string token = "")
         {
-            return;
-
-            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            this.GuardedExecute(async () =>
             {
                 await this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
                 {
@@ -85,11 +90,9 @@
 
         public void AddFile(ProcessDTO processDto, IApiResponse<OteloModel.Document.Document> apiDocumentResponse)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            this.GuardedExecute(async () =>
             {
-                return;
-
-                await this.tmServiceClient.AddTransactionFile(processDto.Current.Id.ToString(), new FileModel()
+                await this.UnsafeAddTransactionFileAsync(processDto.Current.Id, new FileModel()
                 {
                     Id = apiDocumentResponse?.Data?.Id,
                     Path = apiDocumentResponse?.Data?.Name,
@@ -105,7 +108,7 @@
 
         public void AddFile(OrderDTO order, CableModel.Document document)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            this.GuardedExecute(async () =>
             {
                 await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
                 {
@@ -123,7 +126,7 @@
 
         public void AddFile(OrderDTO order, ActivationOrderPrintResponseRaw activationOrderPrintResponseRaw)
         {
-            TmExecutionGuard.GuardedExecute(this.logger, async () =>
+            this.GuardedExecute(async () =>
             {
                 await this.UnsafeAddTransactionFileAsync(order.Id, new FileModel()
                 {
