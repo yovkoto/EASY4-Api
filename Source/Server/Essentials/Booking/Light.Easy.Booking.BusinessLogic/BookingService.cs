@@ -402,10 +402,12 @@
 
         public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string token = "")
         {
-            // Transaction Manager Entry Point
-            this.tmFacade.AddOrderHistory(orderHistory, token);
+            var result = MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
 
-            return MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+            // Transaction Manager Entry Point
+            this.tmFacade.AddOrderHistory(result, token);
+
+            return result;
         }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)

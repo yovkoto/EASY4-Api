@@ -76,15 +76,23 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.tmServiceClient.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
+                if (orderHistory == null)
                 {
-                    InternalId = orderHistory?.Id,
-                    InternalChanged = orderHistory?.Changed,
-                    Status = ETmStatus.done,
-                    Msisdn = string.Empty,
-                    Text = orderHistory?.Text
-                },
-                token);
+                    this.logger.LogError("Null order history, ignoring.");
+                }
+                else
+                {
+                    var dto = new TransactionHistoryModel()
+                    {
+                        InternalId = orderHistory.Id,
+                        InternalChanged = orderHistory.Changed ?? DateTime.UtcNow,
+                        Status = ETmStatus.done,
+                        Msisdn = string.Empty,
+                        Text = orderHistory.Text
+                    };
+
+                    await this.tmServiceClient.AddTransactionHistory(orderHistory.OrderId, dto, token);
+                }
             });
         }
 
