@@ -50,7 +50,9 @@
                     //var processId = order.ProcessId.ToString();
                     //var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
                     var processId = processDto.Id.ToString();
+                    var customer = processDto.Customer;
                     var transaction = order;
+                    transaction.Customer = customer;
 
                     await this.tmServiceClient.AddNewTransaction(processId, transaction);
                 }
@@ -183,8 +185,8 @@
                     await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                     {
                         Id = Guid.NewGuid(),
-                        Path = activationOrderPrintResponseRaw?.PdfName,
-                        Name = activationOrderPrintResponseRaw?.PdfName,
+                        Path = activationOrderPrintResponseRaw?.PdfName ?? "",
+                        Name = activationOrderPrintResponseRaw?.PdfName ?? "",
                         InternalDateTime = DateTime.UtcNow,
                         InitiateId = string.Empty,
                         ConfirmId = string.Empty,
