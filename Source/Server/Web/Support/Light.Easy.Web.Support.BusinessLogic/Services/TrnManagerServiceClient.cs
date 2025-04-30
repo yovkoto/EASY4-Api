@@ -10,7 +10,6 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
@@ -102,6 +101,9 @@
             if (response.Ok)
             {
                 this.logger.LogInformation("Transaction processed successfully.");
+                // log customer test
+                this.logger.LogInformation($"Raw Order:\n{JsonConvert.SerializeObject(order)}");
+                this.logger.LogInformation($"Raw Order Customer:\n{JsonConvert.SerializeObject(order.Customer)}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
