@@ -10,6 +10,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
@@ -198,7 +199,8 @@
             }
             else
             {
-                var logError = $"Failed to add transaction file.\nOrderId: {orderId}, \nFile ID: {file.Id}";
+                //throw new Exception($"Failed to add transaction file.\\nOrderId: {orderId}, \\nFile ID: {file.Id}, \\r\\n Raw response:\\r\\n {JsonConvert.SerializeObject(file)}");
+                var logError = $"Failed to add transaction file.\nOrderId: {orderId}, \nFile ID: {file.Id}, \r\n Raw response:\r\n {JsonConvert.SerializeObject(file)}";
 
                 return this.HandleFailedRequest(response, logError, "Failed to add transaction file. Please try again later.");
             }
