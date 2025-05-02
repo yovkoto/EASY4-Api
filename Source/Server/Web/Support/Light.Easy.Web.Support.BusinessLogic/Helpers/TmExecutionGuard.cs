@@ -18,6 +18,16 @@
                     return;
                 }
 
+                if (action == null)
+                {
+                    if (logger != null)
+                    {
+                        logger.LogError($"GuardedExecute called with a NULL action, call stack:\r\n {Environment.StackTrace}");
+                    }
+
+                    return;
+                }
+
                 action.Invoke().Wait();
             }
             catch (Exception ex)
