@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic.Helper
 {
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
@@ -8,25 +9,61 @@
     /// </summary>
     public static class JsonTransformationHelper
     {
+        private static ILogger _logger;
+
+        // Optional: Initialize logger externally (e.g., via dependency injection)
+        public static void InitializeLogger(ILogger logger)
+        {
+            _logger = logger;
+        }
+
         /// <summary>
         /// Wraps a JSON array inside an object with a "Data" property.
-        /// If the input JSON is already an object, it is returned unchanged.
+        /// If the input JSON is empty, it wraps an empty array into "Data".
+        /// If the input is already an object, it is returned unchanged.
         /// </summary>
-        public static string WrapArrayInObject<T>(string json)
+        public static string WrapArrayInObject(string json)
         {
-            var token = JToken.Parse(json);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                _logger?.LogWarning("Input JSON was null, empty, or whitespace. Wrapping an empty array inside an object.");
+
+                var wrappedEmptyObject = new JObject
+                {
+                    ["Data"] = new JArray()
+                };
+
+                return wrappedEmptyObject.ToString(Formatting.None);
+            }
+
+            JToken token;
+            try
+            {
+                token = JToken.Parse(json);
+            }
+            catch (JsonReaderException ex)
+            {
+                _logger?.LogError(ex.Message, $"Invalid JSON input. Wrapping an empty array inside an object.\nJson content: {json.ToString()}");
+
+                var wrappedEmptyObject = new JObject
+                {
+                    ["Data"] = new JArray()
+                };
+
+                return wrappedEmptyObject.ToString(Formatting.None);
+            }
 
             if (token.Type == JTokenType.Array)
             {
                 var wrappedObject = new JObject
                 {
-                    ["Data"] = token // Wrap the array inside "Data"
+                    ["Data"] = token
                 };
 
-                return wrappedObject.ToString(Formatting.None); // Return formatted JSON
+                return wrappedObject.ToString(Formatting.None);
             }
 
-            return json; // If it's not an array, return it as is
+            return token.ToString(Formatting.None); // Normalize formatting even if input was already an object
         }
     }
 }

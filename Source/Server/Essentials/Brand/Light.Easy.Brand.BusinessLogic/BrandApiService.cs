@@ -3,7 +3,6 @@
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
-    using System.Diagnostics;
     using System.IO;
     using System.Linq;
     using System.Net;
@@ -11,7 +10,6 @@
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic.Helper;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
@@ -83,22 +81,6 @@
             {
                 return this.Run<T, D>(request);
             });
-
-            if (!t.Ok)
-            {
-                var sb = new StringBuilder($"External API failure, callstack: ");
-                sb.AppendLine();
-
-                var stackTrace = new StackTrace(0, true);
-                var stackFrames = stackTrace.GetFrames();
-
-                foreach (var stackFrame in stackFrames)
-                {
-                    sb.AppendLine(stackFrame.ToString());
-                }
-
-                this.logger.LogError(sb.ToString());
-            }
 
             return t;
         }
@@ -457,7 +439,7 @@
 
             if (s.Length < Defaults.MaxMessageBusSize)
             {
-               this.bus.Publish<LogWebRequest>(log);
+                this.bus.Publish<LogWebRequest>(log);
             }
 
             return result;
@@ -539,10 +521,7 @@
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
-                            // Wraps a JSON array inside an object with a "Data" property.
-                            // If the input JSON is already an object, it is returned unchanged.
-                            wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
-                            response = JsonConvert.DeserializeObject<T>(wrappedJson);
+                            response = JsonConvert.DeserializeObject<T>(result.Raw);
                         }
                     }
 
@@ -569,8 +548,7 @@
                                 }
                                 else
                                 {
-                                    wrappedJson = JsonTransformationHelper.WrapArrayInObject<T>(result.Raw);
-                                    response.Data = JsonConvert.DeserializeObject<D>(wrappedJson);
+                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
                                 }
                             }
                             catch (Exception ex)
@@ -651,7 +629,13 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError(ex.ToString());
+                var requestStr = request != null
+                                ? JsonHelper.Serialize(request.Model, JsonHelper.LogReduced)
+                                : "NULL";
+
+                this.logger.LogError(
+                                        ex,
+                                        $"Exception occured when trying to process response\r\nRequest:{requestStr}\r\nResult:\r\n {result?.Raw}");
             }
 
             response.Headers = result.Headers;
