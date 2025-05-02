@@ -692,6 +692,11 @@
             OperationContextTyped<CsProcess> context,
             ConfirmSummaryRequestModel confirm = null)
         {
+            if (kommunikationsKonfiguration.archiv && this.hostingEnv.IsStaging())
+            {
+                throw new EasyException(ErrorCodes.Container.Osf.OsfContractSummaryConfirmationNotAllowedOnStage);
+            }
+
             LigDataModel inner = new LigDataModel();
 
             Task<SendDocumentResponse1> task;
