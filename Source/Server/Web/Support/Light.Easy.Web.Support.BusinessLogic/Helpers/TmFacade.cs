@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
 {
     using System;
+    using System.Linq;
     using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -42,6 +43,27 @@
         {
             this.GuardedExecute(async () =>
             {
+                if (processDto == null)
+                {
+                    this.logger.LogError("Can't add transaction for process, the process is NULL");
+
+                    return;
+                }
+
+                if (processDto.Orders == null)
+                {
+                    this.logger.LogError($"Orders NULL for process DTO, process Id: {processDto.Id}");
+
+                    return;
+                }
+
+                if (!processDto.Orders.Any())
+                {
+                    this.logger.LogError($"No orders found in process DTO, process Id: {processDto.Id}");
+
+                    return;
+                }
+
                 // Add orders to TM
                 // to do experiment: get processId from p.Id
                 // to do experiment: get creator from p.Creator
