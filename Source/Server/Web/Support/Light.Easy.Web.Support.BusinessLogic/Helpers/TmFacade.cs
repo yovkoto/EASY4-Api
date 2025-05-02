@@ -39,28 +39,41 @@
             await this.tmServiceClient.AddTransactionFile(transactionId.ToString(), fileModel);
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void LogProcessingTerminationError(string source, string message)
+        {
+            this.logger.LogError($"Transaction processing interrupted: {source} : {message}");
+        }
+
+        private bool IsProcessValid(string source, ProcessDTO processDto)
+        {
+            if (processDto == null)
+            {
+                this.LogProcessingTerminationError(source, "The process is NULL.");
+                return false;
+            }
+
+            if (processDto.Orders == null)
+            {
+                this.LogProcessingTerminationError(source, $"Orders NULL for process DTO, process Id: {processDto.Id}");
+                return false;
+            }
+
+            if (!processDto.Orders.Any())
+            {
+                this.LogProcessingTerminationError(source, $"No orders found in process DTO, process Id: {processDto.Id}");
+                return false;
+            }
+
+            return true;
+        }
+
         public void AddTransactionsForProcess(ProcessDTO processDto)
         {
             this.GuardedExecute(async () =>
             {
-                if (processDto == null)
+                if (!this.IsProcessValid(nameof(this.AddTransactionsForProcess), processDto))
                 {
-                    this.logger.LogError("Can't add transaction for process, the process is NULL");
-
-                    return;
-                }
-
-                if (processDto.Orders == null)
-                {
-                    this.logger.LogError($"Orders NULL for process DTO, process Id: {processDto.Id}");
-
-                    return;
-                }
-
-                if (!processDto.Orders.Any())
-                {
-                    this.logger.LogError($"No orders found in process DTO, process Id: {processDto.Id}");
-
                     return;
                 }
 
@@ -85,6 +98,11 @@
         {
             this.GuardedExecute(async () =>
             {
+                if (!this.IsProcessValid(nameof(this.UpdateTransactionsForProcess), processDto))
+                {
+                    return;
+                }
+
                 // Update orders in TM
                 foreach (var order in processDto.Orders)
                 {
@@ -101,7 +119,7 @@
             {
                 if (orderHistory == null)
                 {
-                    this.logger.LogError("Null order history, ignoring.");
+                    this.LogProcessingTerminationError(nameof(this.AddOrderHistory), "NULL order history, ignoring.");
                 }
                 else
                 {
@@ -121,17 +139,19 @@
 
         public void AddFile(ProcessDTO processDto, IApiResponse<OteloModel.Document.Document> apiDocumentResponse)
         {
+            const string sourceOtelo = $"{nameof(this.AddFile)} for Otelo";
+
             this.GuardedExecute(async () =>
             {
                 if (processDto == null)
                 {
-                    this.logger.LogError("Can not add file, Process DTO is null.");
+                    this.LogProcessingTerminationError(sourceOtelo, "Will not add file, Process DTO is NULL.");
                     return;
                 }
 
                 if (apiDocumentResponse == null)
                 {
-                    this.logger.LogError("Can not add file, API response is null.");
+                    this.LogProcessingTerminationError(sourceOtelo, "Will not add file, API response is NULL.");
                     return;
                 }
 
@@ -139,7 +159,7 @@
 
                 if (data == null)
                 {
-                    this.logger.LogError($"Response data is null,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
+                    this.LogProcessingTerminationError(sourceOtelo, $"Will not add file, Data is NULL,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
                     return;
                 }
 
@@ -167,48 +187,75 @@
                 }
                 catch (Exception ex)
                 {
-                    this.logger.LogError(ex, $"Exception adding transaction file,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
+                    this.logger.LogError(ex, $"Failed to add transaction file for Otelo,\r\n Raw response:\r\n {JsonConvert.SerializeObject(apiDocumentResponse)}");
                 }
             });
         }
 
         public void AddFile(OrderDTO order, CableModel.Document document)
         {
+            const string sourceCable = $"{nameof(this.AddFile)} for Cabel";
+
             this.GuardedExecute(async () =>
             {
+                if (order == null)
+                {
+                    this.LogProcessingTerminationError(sourceCable, "Order is NULL.");
+                    return;
+                }
+
+                if (document == null)
+                {
+                    this.LogProcessingTerminationError(sourceCable, "Document is NULL.");
+                    return;
+                }
+
                 try
                 {
                     await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                     {
                         Id = Guid.NewGuid(),
-                        Path = document?.Filename,
-                        Name = document?.Filename,
+                        Path = document.Filename,
+                        Name = document.Filename,
                         InternalDateTime = DateTime.UtcNow,
                         InitiateId = string.Empty,
                         ConfirmId = string.Empty,
-                        Type = CableOrderHelper.GetTypeFromFileName(document?.Filename),
+                        Type = CableOrderHelper.GetTypeFromFileName(document.Filename),
                         Status = ETmStatus.done,
                     });
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    this.logger.LogError($"Failed to add transaction file.\r\n Raw response:\r\n {JsonConvert.SerializeObject(document)}");
-                    throw;
+                    this.logger.LogError(ex, $"Failed to add transaction file for Cable.\r\n Raw response:\r\n {JsonConvert.SerializeObject(document)}");
                 }
             });
         }
 
         public void AddFile(OrderDTO order, ActivationOrderPrintResponseRaw activationOrderPrintResponseRaw)
         {
+            const string sourceFibre = $"{nameof(this.AddFile)} for Fibre";
+
             this.GuardedExecute(async () =>
             {
+                if (order == null)
+                {
+                    this.LogProcessingTerminationError(sourceFibre, "Order is NULL.");
+                    return;
+                }
+
+                if (activationOrderPrintResponseRaw == null)
+                {
+                    this.LogProcessingTerminationError(sourceFibre, $"{nameof(activationOrderPrintResponseRaw)} is NULL.");
+                    return;
+                }
+
                 try
                 {
                     await this.UnsafeAddTransactionFile(order.Id, new FileModel()
                     {
                         Id = Guid.NewGuid(),
-                        Path = activationOrderPrintResponseRaw?.PdfName ?? "",
-                        Name = activationOrderPrintResponseRaw?.PdfName ?? "",
+                        Path = activationOrderPrintResponseRaw.PdfName ?? "",
+                        Name = activationOrderPrintResponseRaw.PdfName ?? "",
                         InternalDateTime = DateTime.UtcNow,
                         InitiateId = string.Empty,
                         ConfirmId = string.Empty,
@@ -216,10 +263,9 @@
                         Status = ETmStatus.done,
                     });
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    this.logger.LogError($"Failed to add transaction file.\r\n Raw response:\r\n {JsonConvert.SerializeObject(activationOrderPrintResponseRaw)}");
-                    throw;
+                    this.logger.LogError(ex, $"Failed to add transaction file for Fibre.\r\n Raw response:\r\n {JsonConvert.SerializeObject(activationOrderPrintResponseRaw)}");
                 }
             });
         }

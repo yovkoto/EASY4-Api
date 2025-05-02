@@ -101,9 +101,7 @@
             if (response.Ok)
             {
                 this.logger.LogInformation("Transaction processed successfully.");
-                // log customer test
-                this.logger.LogInformation($"Raw Order:\n{JsonConvert.SerializeObject(order)}");
-                this.logger.LogInformation($"Raw Order Customer:\n{JsonConvert.SerializeObject(order.Customer)}");
+
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
