@@ -635,7 +635,7 @@
 
                 this.logger.LogError(
                                         ex,
-                                        $"Exception occured when trying to process response\r\nRequest:{}\r\nResult:\r\n {result?.Raw}");
+                                        $"Exception occured when trying to process response\r\nRequest:{requestStr}\r\nResult:\r\n {result?.Raw}");
             }
 
             response.Headers = result.Headers;
