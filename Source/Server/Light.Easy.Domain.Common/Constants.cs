@@ -208,6 +208,7 @@
                     public const string ArchiveZipFailed = "7x1600013-500";
                     public const string DsConfigurationError = "7x1600014-500";
                     public const string DSArchiveFileCleaningError = "7x1600015-500";
+                    public const string NoArchiveOnStage = "7x1600016-403";
                 }
 
                 public static class Tivano
