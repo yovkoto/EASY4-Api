@@ -43,6 +43,8 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -62,6 +64,7 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly DsSettings options;
         private readonly HttpClient httpClient;
         private readonly EasyContainer gate;
+        private readonly IWebHostEnvironment env;
         private readonly GlobalEpmCache epmCache;
         private readonly IPDFService pdfService;
         private SignStartResponse errorResponse = new SignStartResponse
@@ -87,7 +90,8 @@ namespace Light.Easy.Ds.BusinessLogic
             IEasyHelperService easyService,
             IBrandApiService apiService,
             IDigitalSignArchiveRepository repo,
-            IPDFService pdfService)
+            IPDFService pdfService,
+            IWebHostEnvironment env)
         {
             this.logger = logger;
             this.options = options.Value;
@@ -101,6 +105,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.httpClient = new HttpClient();
             this.epmCache = new GlobalEpmCache(this.cache);
             this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
+            this.env = env;
 
             this.logger.LogDebug("Options: " + JsonConvert.SerializeObject(this.options));
 
@@ -364,6 +369,11 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
+            if (this.env.IsStaging())
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.NoArchiveOnStage);
+            }
+
             var entity = await this.LoadArchive(config.OrderId);
 
             if (entity.ConfirmDate.HasValue)
