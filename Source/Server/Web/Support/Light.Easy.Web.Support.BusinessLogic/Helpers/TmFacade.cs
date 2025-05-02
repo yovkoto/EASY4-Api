@@ -50,7 +50,9 @@
                     //var processId = order.ProcessId.ToString();
                     //var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
                     var processId = processDto.Id.ToString();
+                    var customer = processDto.Customer;
                     var transaction = order;
+                    transaction.Customer = customer;
 
                     await this.tmServiceClient.AddNewTransaction(processId, transaction);
                 }
@@ -150,21 +152,27 @@
 
         public void AddFile(OrderDTO order, CableModel.Document document)
         {
-            return;
-
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
+                try
                 {
-                    Id = Guid.NewGuid(),
-                    Path = document?.Filename,
-                    Name = document?.Filename,
-                    InternalDateTime = DateTime.UtcNow,
-                    InitiateId = string.Empty,
-                    ConfirmId = string.Empty,
-                    Type = CableOrderHelper.GetTypeFromFileName(document?.Filename),
-                    Status = ETmStatus.done,
-                });
+                    await this.UnsafeAddTransactionFile(order.Id, new FileModel()
+                    {
+                        Id = Guid.NewGuid(),
+                        Path = document?.Filename,
+                        Name = document?.Filename,
+                        InternalDateTime = DateTime.UtcNow,
+                        InitiateId = string.Empty,
+                        ConfirmId = string.Empty,
+                        Type = CableOrderHelper.GetTypeFromFileName(document?.Filename),
+                        Status = ETmStatus.done,
+                    });
+                }
+                catch (Exception)
+                {
+                    this.logger.LogError($"Failed to add transaction file.\r\n Raw response:\r\n {JsonConvert.SerializeObject(document)}");
+                    throw;
+                }
             });
         }
 
@@ -172,17 +180,25 @@
         {
             this.GuardedExecute(async () =>
             {
-                await this.UnsafeAddTransactionFile(order.Id, new FileModel()
+                try
                 {
-                    Id = Guid.NewGuid(),
-                    Path = activationOrderPrintResponseRaw?.PdfName,
-                    Name = activationOrderPrintResponseRaw?.PdfName,
-                    InternalDateTime = DateTime.UtcNow,
-                    InitiateId = string.Empty,
-                    ConfirmId = string.Empty,
-                    Type = ETmFileType.contract,
-                    Status = ETmStatus.done,
-                });
+                    await this.UnsafeAddTransactionFile(order.Id, new FileModel()
+                    {
+                        Id = Guid.NewGuid(),
+                        Path = activationOrderPrintResponseRaw?.PdfName ?? "",
+                        Name = activationOrderPrintResponseRaw?.PdfName ?? "",
+                        InternalDateTime = DateTime.UtcNow,
+                        InitiateId = string.Empty,
+                        ConfirmId = string.Empty,
+                        Type = ETmFileType.contract,
+                        Status = ETmStatus.done,
+                    });
+                }
+                catch (Exception)
+                {
+                    this.logger.LogError($"Failed to add transaction file.\r\n Raw response:\r\n {JsonConvert.SerializeObject(activationOrderPrintResponseRaw)}");
+                    throw;
+                }
             });
         }
     }

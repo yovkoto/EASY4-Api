@@ -189,6 +189,8 @@
                     public const string CreateLeadRequestError = "7x0600035-400";
                     public const string UpdateLeadRequestError = "7x0600036-400";
                     public const string RvnIdMissing = "7x0600037-400";
+
+                    public const string OsfContractSummaryConfirmationNotAllowedOnStage = "7x0600038-403";
                 }
 
                 public static class Ds
@@ -208,6 +210,7 @@
                     public const string ArchiveZipFailed = "7x1600013-500";
                     public const string DsConfigurationError = "7x1600014-500";
                     public const string DSArchiveFileCleaningError = "7x1600015-500";
+                    public const string NoArchiveOnStage = "7x1600016-403";
                 }
 
                 public static class Tivano
