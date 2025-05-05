@@ -194,7 +194,7 @@
 
         public void AddFile(OrderDTO order, CableModel.Document document)
         {
-            const string sourceCable = $"{nameof(this.AddFile)} for Cabel";
+            const string sourceCable = $"{nameof(this.AddFile)} for Cable";
 
             this.GuardedExecute(async () =>
             {
