@@ -101,6 +101,7 @@
             if (response.Ok)
             {
                 this.logger.LogInformation("Transaction processed successfully.");
+
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -198,7 +199,8 @@
             }
             else
             {
-                var logError = $"Failed to add transaction file.\nOrderId: {orderId}, \nFile ID: {file.Id}";
+                //throw new Exception($"Failed to add transaction file.\\nOrderId: {orderId}, \\nFile ID: {file.Id}, \\r\\n Raw response:\\r\\n {JsonConvert.SerializeObject(file)}");
+                var logError = $"Failed to add transaction file.\nOrderId: {orderId}, \nFile ID: {file.Id}, \r\n Raw response:\r\n {JsonConvert.SerializeObject(file)}";
 
                 return this.HandleFailedRequest(response, logError, "Failed to add transaction file. Please try again later.");
             }

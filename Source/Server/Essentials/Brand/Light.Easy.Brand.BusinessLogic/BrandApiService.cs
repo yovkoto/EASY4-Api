@@ -629,7 +629,13 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError(ex.ToString());
+                var requestStr = request != null
+                                ? JsonHelper.Serialize(request.Model, JsonHelper.LogReduced)
+                                : "NULL";
+
+                this.logger.LogError(
+                                        ex,
+                                        $"Exception occured when trying to process response\r\nRequest:{requestStr}\r\nResult:\r\n {result?.Raw}");
             }
 
             response.Headers = result.Headers;
