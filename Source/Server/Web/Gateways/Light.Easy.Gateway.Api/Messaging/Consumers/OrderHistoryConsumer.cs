@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequestResponse>
     {
@@ -25,8 +26,17 @@
             try
             {
                 var message = context.Message;
+                var ktmToken = message.KTMToken;
 
-                var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, message.KTMToken);
+                if (string.IsNullOrWhiteSpace(ktmToken))
+                {
+                    var payloadDump = JsonConvert.SerializeObject(message);
+                    this.logger.LogError($"Missing KTM token in payload: {payloadDump}");
+
+                    throw new Exception($"KTMToken not provided for {nameof(OrderHistoryConsumer)}.");
+                }
+
+                var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, ktmToken);
 
                 await context.RespondAsync<IOrderHistoryRequestResponse>(new
                 {

@@ -110,11 +110,15 @@
 
                 this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
 
+                var ktmToken = EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor);
+
+                this.logger.LogInformation($"Booking Controller: Publishing order history on bus, KTM token of sufficient length: {ktmToken.Length > 20}");
+
                 var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
 
                 using (var request = client.Create(new
                 {
-                    KTMToken = EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor),
+                    KTMToken = ktmToken,
                     OrderHistory = context.GetModel()
                 }))
                 {
