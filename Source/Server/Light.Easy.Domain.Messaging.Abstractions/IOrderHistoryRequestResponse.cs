@@ -4,8 +4,6 @@
 
     public interface IOrderHistoryRequestResponse
     {
-        string KTMToken { get; }
-
         OrderHistoryDTO OrderHistory { get; }
     }
 }

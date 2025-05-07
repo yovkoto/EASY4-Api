@@ -5,10 +5,12 @@
     using System.IdentityModel.Tokens.Jwt;
     using System.IO;
     using System.Linq;
+    using System.Runtime.Serialization;
     using System.Security.Claims;
     using System.Security.Principal;
     using System.Text;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
@@ -238,35 +240,11 @@
             return tokenHandler.CreateToken(tokenDescriptor);
         }
 
-        public static string GetAuthorizationHeaderValue(HttpContext context)
-        {
-            return context.Request.Headers[Security.Token].ToString();
-        }
-
-        public static string GetTokenValueFromContextAccessor(IHttpContextAccessor contextAccessor)
-        {
-            var context = contextAccessor?.HttpContext;
-
-            if (context == null)
-            {
-                return string.Empty;
-            }
-
-            var authHeaderValue = GetAuthorizationHeaderValue(context);
-
-            if (string.IsNullOrWhiteSpace(authHeaderValue))
-            {
-                return string.Empty;
-            }
-
-            return JwtToken.GetCode(authHeaderValue);
-        }
-
         public static EasyPrincipal FromContext(HttpContext context)
         {
             if (context != null && context.Request.Headers.ContainsKey(Security.Token))
             {
-                return FromToken(GetAuthorizationHeaderValue(context));
+                return FromToken(context.Request.Headers[Security.Token].ToString());
             }
             else
             {
@@ -312,7 +290,7 @@
         public Dictionary<string, string> DecodeJwtToken(string jwtToken)
         {
             JsonWebTokenHandler handler = new JsonWebTokenHandler();
-
+            
             JsonWebToken jsonToken = handler.ReadToken(jwtToken) as JsonWebToken ?? throw new InvalidOperationException("Invalid JWT token.");
 
             return jsonToken.Claims.ToDictionary(claim => claim.Type, claim => claim.Value);
