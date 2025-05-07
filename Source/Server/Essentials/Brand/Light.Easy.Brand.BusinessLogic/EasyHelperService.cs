@@ -78,7 +78,7 @@
 
         public async Task PublishOrderHistory(OrderHistoryDTO item)
         {
-            var ktmToken = EasyPrincipal.GetToken(this.httpContextAccessor);
+            var ktmToken = EasyPrincipal.GetTokenFromContext(this.httpContextAccessor);
 
             await this.bus.Publish<IOrderHistoryRequestResponse>(new { KTMToken = ktmToken, OrderHistory = item });
         }
