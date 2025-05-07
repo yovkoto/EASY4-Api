@@ -5,12 +5,10 @@
     using System.IdentityModel.Tokens.Jwt;
     using System.IO;
     using System.Linq;
-    using System.Runtime.Serialization;
     using System.Security.Claims;
     using System.Security.Principal;
     using System.Text;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
@@ -238,6 +236,14 @@
             var tokenHandler = new JsonWebTokenHandler();
 
             return tokenHandler.CreateToken(tokenDescriptor);
+        }
+
+        public static string GetToken(HttpContextAccessor contextAccessor)
+        {
+            var context = contextAccessor.HttpContext;
+            var principal = FromContext(context);
+
+            return GetToken(principal);
         }
 
         public static EasyPrincipal FromContext(HttpContext context)

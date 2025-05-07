@@ -400,12 +400,12 @@
             }
         }
 
-        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string token = "")
+        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string ktmToken = "")
         {
             var result = MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
 
             // Transaction Manager Entry Point
-            this.tmFacade.AddOrderHistory(result, token);
+            this.tmFacade.AddOrderHistory(result, ktmToken);
 
             return result;
         }
