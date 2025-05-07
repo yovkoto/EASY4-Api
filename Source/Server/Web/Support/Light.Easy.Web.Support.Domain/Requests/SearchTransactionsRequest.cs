@@ -1,12 +1,13 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
+    using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Filter;
 
     public class SearchTransactionsRequest : TrnManagerBaseRequest
     {
-        public SearchTransactionsRequest(TransactionsFilterModel filter, string url)
+        public SearchTransactionsRequest(TransactionsFilterModel filter)
         {
-            this.Url = $"{url}/tm/api/transaction/filter";
+            this.Url = $"{ConfigHelper.ApiBaseUrl}/api/transaction/filter";
 
             this.NoBrandRelatedRequest = true;
 

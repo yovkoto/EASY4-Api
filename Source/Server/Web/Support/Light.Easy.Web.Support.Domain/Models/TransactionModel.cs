@@ -175,7 +175,7 @@
 
     public class FileModel
     {
-        public string? Id { get; set; }
+        public Guid Id { get; set; }
 
         public string? Path { get; set; }
 

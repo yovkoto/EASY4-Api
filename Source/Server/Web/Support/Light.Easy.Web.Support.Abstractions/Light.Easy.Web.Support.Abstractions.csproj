@@ -14,6 +14,9 @@
     <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\Brands\Cable\Light.Easy.Cable.Domain\Light.Easy.Cable.Domain.csproj" />
+    <ProjectReference Include="..\..\Brands\Fibre\Light.Easy.Fibre.Domain\Light.Easy.Fibre.Domain.csproj" />
+    <ProjectReference Include="..\..\Brands\Otelo\Light.Easy.Web.Otelo.Domain\Light.Easy.Web.Otelo.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.Support.Domain\Light.Easy.Web.Support.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>

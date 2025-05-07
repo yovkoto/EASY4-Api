@@ -49,5 +49,16 @@
 
             return null;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Guid ToGuid(this string value)
+        {
+            if (string.IsNullOrWhiteSpace(value) || !Guid.TryParse(value, out var result))
+            {
+                return Guid.NewGuid();
+            }
+
+            return result;
+        }
     }
 }

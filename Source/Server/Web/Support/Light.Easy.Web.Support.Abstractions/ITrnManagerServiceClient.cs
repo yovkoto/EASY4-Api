@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Support.Abstractions
 {
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -21,7 +22,7 @@
 
         Task<IApiResponse<List<TransactionHistoryModel>>> GetTransactionHistoryById(string transactionId);
 
-        Task<IApiResponse<TransactionModel>> AddTransactionHistory(string transactionId, TransactionHistoryModel orderHistory, string token = "");
+        Task<IApiResponse<TransactionModel>> AddTransactionHistory(Guid transactionId, TransactionHistoryModel orderHistory, string token = "");
 
         Task<IApiResponse<FileModel>> DeleteTransactionFileById(string transactionId, string fileId);
 

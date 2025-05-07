@@ -60,7 +60,7 @@
         private readonly IMongoService mongoService;
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
-        private readonly ITrnManagerServiceClient tmService;
+        private readonly ITmFacade tmFacade;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -78,7 +78,7 @@
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
             IBus bus,
-            ITrnManagerServiceClient tmService)
+            ITmFacade tmFacade)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -98,7 +98,7 @@
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
             this.mapper = mapper;
             this.bookingDbContext = bookingDbContext;
-            this.tmService = tmService;
+            this.tmFacade = tmFacade;
         }
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
@@ -129,18 +129,8 @@
 
                 p = await this.bookingReposiotry.Add(p);
 
-                // Add orders to TM
-                // to do experiment: get processId from p.Id
-                // to do experiment: get creator from p.Creator
-                foreach (var order in process.Orders)
-                {
-                    //var processId = order.ProcessId.ToString();
-                    //var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
-                    var processId = process.Id.ToString();
-                    var transaction = order;
-
-                    await this.tmService.AddNewTransaction(processId, transaction);
-                }
+                // Transaction Manager Entry Point
+                this.tmFacade.AddTransactionsForProcess(process);
             }
             else
             {
@@ -156,13 +146,8 @@
 
                 await this.bookingReposiotry.Update(existing);
 
-                // Update orders in TM
-                foreach (var order in process.Orders)
-                {
-                    var processId = process.Id.ToString();
-                    var transaction = order;
-                    await this.tmService.UpdateExistingTransaction(processId, transaction);
-                }
+                // Transaction Manager Entry Point
+                this.tmFacade.UpdateTransactionsForProcess(process);
 
                 if (postDelete.Count > 0)
                 {
@@ -417,17 +402,12 @@
 
         public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string token = "")
         {
-            await this.tmService.AddTransactionHistory(orderHistory?.OrderId.ToString(), new TransactionHistoryModel
-            {
-                InternalId = orderHistory?.Id,
-                InternalChanged = orderHistory?.Changed,
-                Status = ETmStatus.done,
-                Msisdn = string.Empty,
-                Text = orderHistory?.Text
-            },
-            token);
+            var result = MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
 
-            return MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+            // Transaction Manager Entry Point
+            this.tmFacade.AddOrderHistory(result, token);
+
+            return result;
         }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)

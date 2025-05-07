@@ -24,7 +24,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
@@ -40,7 +39,7 @@
         private readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
         private readonly CableCache brandCache;
-        private readonly ITrnManagerServiceClient trnManagerService;
+        private readonly ITmFacade tmFacade;
 
         public CableBrandService(
             IBrandApiService brandApiService,
@@ -49,7 +48,7 @@
             IBookingService bookingService,
             ICache cache,
             ILogger<CableBrandService> logger,
-            ITrnManagerServiceClient trnManagerService)
+            ITmFacade tmFacade)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -59,7 +58,7 @@
             this.logger = logger;
             this.journalService = new JournalBusService(this.bus);
             this.brandCache = new CableCache(this.brandApiService, this.cache);
-            this.trnManagerService = trnManagerService;
+            this.tmFacade = tmFacade;
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -206,18 +205,8 @@
                     Content = file.Data
                 });
 
-                // add transaction file to Transaction Manager
-                await this.trnManagerService.AddTransactionFile(target.Id.ToString(), new FileModel()
-                {
-                    Id = Guid.NewGuid().ToString(),
-                    Path = file?.Filename,
-                    Name = file?.Filename,
-                    InternalDateTime = DateTime.UtcNow,
-                    InitiateId = string.Empty,
-                    ConfirmId = string.Empty,
-                    Type = CableOrderHelper.GetTypeFromFileName(file?.Filename),
-                    Status = ETmStatus.done,
-                });
+                // Transaction Manager Entry Point add transaction file to Transaction Manager
+                this.tmFacade.AddFile(target, file);
             }
         }
 

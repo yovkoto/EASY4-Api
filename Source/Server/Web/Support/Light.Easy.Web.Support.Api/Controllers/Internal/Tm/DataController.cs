@@ -3,10 +3,8 @@
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.Domain.Config;
@@ -119,7 +117,7 @@
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> AddTransactionHistory(string orderId, TransactionHistoryModel transactionHistory) =>
+        public async Task<IActionResult> AddTransactionHistory(Guid orderId, TransactionHistoryModel transactionHistory) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
                 {
