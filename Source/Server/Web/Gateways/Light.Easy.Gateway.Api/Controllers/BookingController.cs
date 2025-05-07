@@ -114,7 +114,7 @@
 
                 using (var request = client.Create(new
                 {
-                    KTMToken = EasyPrincipal.GetTokenFromContext(this.httpContextAccessor),
+                    KTMToken = EasyPrincipal.GetTokenFromContextAccessor(this.httpContextAccessor),
                     OrderHistory = context.GetModel()
                 }))
                 {

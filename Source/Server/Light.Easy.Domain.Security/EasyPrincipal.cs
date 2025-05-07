@@ -238,19 +238,28 @@
             return tokenHandler.CreateToken(tokenDescriptor);
         }
 
-        public static string GetTokenFromContext(IHttpContextAccessor contextAccessor)
+        public static string GetTokenFromContext(HttpContext context)
         {
-            var context = contextAccessor.HttpContext;
-            var principal = FromContext(context);
+            return context.Request.Headers[Security.Token].ToString();
+        }
 
-            return GetToken(principal);
+        public static string GetTokenFromContextAccessor(IHttpContextAccessor contextAccessor)
+        {
+            var context = contextAccessor?.HttpContext;
+
+            if (context == null)
+            {
+                return string.Empty;
+            }
+
+            return GetTokenFromContext(context);
         }
 
         public static EasyPrincipal FromContext(HttpContext context)
         {
             if (context != null && context.Request.Headers.ContainsKey(Security.Token))
             {
-                return FromToken(context.Request.Headers[Security.Token].ToString());
+                return FromToken(GetTokenFromContext(context));
             }
             else
             {
@@ -296,7 +305,7 @@
         public Dictionary<string, string> DecodeJwtToken(string jwtToken)
         {
             JsonWebTokenHandler handler = new JsonWebTokenHandler();
-            
+
             JsonWebToken jsonToken = handler.ReadToken(jwtToken) as JsonWebToken ?? throw new InvalidOperationException("Invalid JWT token.");
 
             return jsonToken.Claims.ToDictionary(claim => claim.Type, claim => claim.Value);
