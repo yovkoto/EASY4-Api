@@ -2,13 +2,13 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Runtime.CompilerServices;
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Am.Abstractions;
@@ -29,23 +29,24 @@
         private readonly IBrandApiService brandApiService;
         private readonly TrnManagerHelper trnManagerHelper;
         private readonly ILogger<TrnManagerServiceClient> logger;
-        private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly IHttpContextAccessor httpContext;
 
-        private string AuthToken => EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor);
+        private string? authToken => this.httpContext.HttpContext?.Request.Headers["Authorization"]
+                .FirstOrDefault()?.Split(" ").Last();
 
-        private string VoId => this.httpContextAccessor.HttpContext.User.Identity.Name;
+        private string? voId => this.httpContext.HttpContext.User.Identity.Name;
 
         public TrnManagerServiceClient(
             IBrandApiService brandApiService,
             BookingDbContext bookingDbContext,
             TrnManagerHelper trnManagerHelper,
             ILogger<TrnManagerServiceClient> logger,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContext)
         {
             this.brandApiService = brandApiService ?? throw new ArgumentNullException(nameof(brandApiService));
             this.trnManagerHelper = trnManagerHelper ?? throw new ArgumentNullException(nameof(trnManagerHelper));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            this.httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
+            this.httpContext = httpContext ?? throw new ArgumentNullException(nameof(httpContext));
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -82,7 +83,7 @@
 
         private TransactionModel GetTransactionModel(string processId, OrderDTO order)
         {
-            order.Creator = this.VoId;
+            order.Creator = this.voId;
 
             return this.trnManagerHelper.MapToTransactionModel(processId, order);
         }
@@ -95,7 +96,7 @@
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new AddTransactionRequest(transaction), this.AuthToken));
+                    this.PrepareRequest(new AddTransactionRequest(transaction), this.authToken));
 
             if (response.Ok)
             {
@@ -117,7 +118,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new GetTransactionByIdRequest(orderId), this.AuthToken));
+                    this.PrepareRequest(new GetTransactionByIdRequest(orderId), this.authToken));
 
             if (response.Ok)
             {
@@ -141,7 +142,7 @@
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new UpdateTransactionRequest(transaction), this.AuthToken));
+                    this.PrepareRequest(new UpdateTransactionRequest(transaction), this.authToken));
 
             if (response.Ok)
             {
@@ -163,7 +164,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
-                    this.PrepareRequest(new DeleteTransactionByIdRequest(orderId), this.AuthToken));
+                    this.PrepareRequest(new DeleteTransactionByIdRequest(orderId), this.authToken));
 
             if (response.Ok)
             {
@@ -185,7 +186,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<FileModel>, FileModel>(
-                    this.PrepareRequest(new AddTransactionFileRequest(orderId, file), this.AuthToken));
+                    this.PrepareRequest(new AddTransactionFileRequest(orderId, file), this.authToken));
 
             if (response.Ok)
             {
@@ -209,7 +210,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<List<TransactionHistoryModel>>, List<TransactionHistoryModel>>(
-                    this.PrepareRequest(new GetTransactionHistoryByIdRequest(orderId), this.AuthToken));
+                    this.PrepareRequest(new GetTransactionHistoryByIdRequest(orderId), this.authToken));
 
             if (response.Ok && response.Data != null)
             {
@@ -232,7 +233,7 @@
             if (string.IsNullOrEmpty(token))
             {
                 this.logger.LogInformation("Attempting to extract token from HTTP Headers.");
-                token = this.AuthToken;
+                token = this.authToken;
             }
             else
             {
@@ -267,7 +268,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<FileModel>, FileModel>(
-                    this.PrepareRequest(new DeleteTransactionFileByIdRequest(orderId, fileId), this.AuthToken));
+                    this.PrepareRequest(new DeleteTransactionFileByIdRequest(orderId, fileId), this.authToken));
 
             if (response.Ok)
             {
@@ -289,7 +290,7 @@
         {
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<TransactionsFilterResponseModel>, TransactionsFilterResponseModel>(
-                    this.PrepareRequest(new SearchTransactionsRequest(filter), this.AuthToken));
+                    this.PrepareRequest(new SearchTransactionsRequest(filter), this.authToken));
 
             if (response.Ok)
             {
@@ -326,7 +327,7 @@
 
             var response = await this.brandApiService
                 .RunAsync<TransactionResponse<List<TransactionModel>>, List<TransactionModel>>(
-                    this.PrepareRequest(new AddTransactionListRequest(transactionsToJson), this.AuthToken));
+                    this.PrepareRequest(new AddTransactionListRequest(transactionsToJson), this.authToken));
 
             if (response.Ok)
             {

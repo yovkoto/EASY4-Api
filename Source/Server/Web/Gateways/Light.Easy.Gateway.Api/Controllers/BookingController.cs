@@ -17,7 +17,6 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -30,22 +29,19 @@
         private readonly IBrandApiService brandApiService;
         private readonly ICmSupportCache cmSupportCache;
         private readonly IBus bus;
-        private readonly IHttpContextAccessor httpContextAccessor;
 
         public BookingController(
             IBookingService bookingService,
             IBrandApiService brandApiService,
             ILogger<BookingController> logger,
             ICmSupportCache cmSupportCache,
-            IBus bus,
-            IHttpContextAccessor httpContextAccessor)
+            IBus bus)
         {
             this.bookingService = bookingService;
             this.logger = logger;
             this.brandApiService = brandApiService;
             this.cmSupportCache = cmSupportCache;
             this.bus = bus;
-            this.httpContextAccessor = httpContextAccessor;
         }
 
         [HttpPost]
@@ -110,22 +106,23 @@
 
                 this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
 
-                var ktmToken = EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor);
+                var dto = context.GetModel();
 
-                this.logger.LogInformation($"Booking Controller: Publishing order history on bus, KTM token of sufficient length: {ktmToken.Length > 20}");
+                return await this.bookingService.AddOrderHistoryAsync(dto);
 
-                var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
+                //MS 15.04.2025 - temporary bypass the MassTransit
 
-                using (var request = client.Create(new
-                {
-                    KTMToken = ktmToken,
-                    OrderHistory = context.GetModel()
-                }))
-                {
-                    var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+                //var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
 
-                    return response.Message.OrderHistory;
-                }
+                //using (var request = client.Create(new
+                //{
+                //    OrderHistory = context.GetModel(),
+                //}))
+                //{
+                //    var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+
+                //    return response.Message.OrderHistory;
+                //}
             },
             context,
             null);

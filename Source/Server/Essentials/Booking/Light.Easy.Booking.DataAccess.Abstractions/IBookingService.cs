@@ -36,7 +36,7 @@
 
         Task<OrderDTO> GetOrderAsync(Guid id);
 
-        Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string ktmToken = "");
+        Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string token = "");
 
         Task<ProcessDTO> GetProcessAsync(Guid id);
 

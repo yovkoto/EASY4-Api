@@ -13,7 +13,7 @@
 
         void UpdateTransactionsForProcess(ProcessDTO processDto);
 
-        void AddOrderHistory(OrderHistoryDTO orderHistory, string ktmToken = "");
+        void AddOrderHistory(OrderHistoryDTO orderHistory, string token = "");
 
         void AddFile(ProcessDTO processDto, IApiResponse<OteloModel.Document.Document> document);
 
