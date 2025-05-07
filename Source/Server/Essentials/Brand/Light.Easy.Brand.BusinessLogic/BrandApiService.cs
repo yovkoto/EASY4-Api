@@ -31,7 +31,7 @@
 
     /// <summary>
     /// Author: sm
-    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged. 
+    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged.
     /// </summary>
     public class BrandApiService : IBrandApiService
     {
@@ -514,8 +514,8 @@
             }
             catch
             {
-                this.logger?.LogCritical($"Failed to deserialize JSON: [{result}]");
-
+                this.logger?.LogError($"Failed to deserialize JSON: [{result}]");
+                this.logger?.LogError($"Deserialization failed for {typeof(T)}");
                 throw;
             }
         }
