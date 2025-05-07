@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Support.Domain.Extensions;
     using Light.Easy.Web.Support.Domain.Models;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
@@ -72,28 +73,37 @@
         {
             try
             {
-                for (int i = 0; i < order?.Documents?.Count; i++)
-                {
-                    var document = order?.Documents[i];
+                var documents = order?.Documents; //MS: Can/should order ACTUALLY be null???
 
-                    transaction.Files = new List<FileModel>
+                if (documents != null)
+                {
+                    if (transaction.Files == null)
                     {
-                        new FileModel
+                        transaction.Files = new List<FileModel>();
+                    }
+
+                    for (int i = 0; i < documents.Count; i++)
+                    {
+                        var document = documents[i];
+
+                        var model = new FileModel
                         {
-                            Id = document?.Id ?? Guid.NewGuid().ToString(),
-                            Path = document?.Name,
-                            Name = document?.Name,
+                            Id = document.Id.ToGuid(),
+                            Path = document.Name,
+                            Name = document.Name,
                             InternalDateTime = document.Created,
                             InitiateId = string.Empty,
                             ConfirmId = string.Empty,
-                            Type = (ETmFileType?)document?.Type,
-                            Status = (ETmStatus?)document?.State,
-                        }
-                    };
+                            Type = (ETmFileType?)document.Type,
+                            Status = (ETmStatus?)document.State,
+                        };
 
-                    this._logger.LogInformation(
-                        "Processed file {Name},\nId: {FileId},\nOrderId: {OrderId}",
-                        document.Name, document.Id, order?.Id);
+                        transaction.Files.Add(model);
+
+                        this._logger.LogInformation(
+                            "Processed file {Name},\nId: {FileId},\nOrderId: {OrderId}",
+                            document.Name, document.Id, order?.Id);
+                    }
                 }
             }
             catch (Exception ex)
