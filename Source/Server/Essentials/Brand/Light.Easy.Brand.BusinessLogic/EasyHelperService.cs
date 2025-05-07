@@ -14,6 +14,7 @@
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Author: sm.
@@ -26,17 +27,20 @@
         private readonly IBus bus;
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly EasyContainer gate;
+        private readonly ILogger<EasyHelperService> logger;
 
         public EasyHelperService(
             IBrandApiService apiService,
             IBus bus,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            ILogger<EasyHelperService> logger)
         {
             this.apiService = apiService;
 
             this.bus = bus;
             this.httpContextAccessor = httpContextAccessor;
             this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
+            this.logger = logger;
         }
 
         public async Task<IApiResponse<OrderDTO>> GetOrder(Guid orderID) =>
@@ -79,6 +83,8 @@
         public async Task PublishOrderHistory(OrderHistoryDTO item)
         {
             var ktmToken = EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor);
+
+            this.logger.LogInformation($"Helper Service: Publishing order history on bus, KTM token of sufficient length: {ktmToken.Length > 20}");
 
             await this.bus.Publish<IOrderHistoryRequestResponse>(new { KTMToken = ktmToken, OrderHistory = item });
         }
