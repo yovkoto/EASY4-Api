@@ -1,13 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Messaging.Tools;
-    using Light.Easy.Domain.Security;
-    using MassTransit;
-    using Microsoft.Extensions.Logging;
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
 
     public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequestResponse>
     {
@@ -26,20 +24,13 @@
         {
             try
             {
-                var principal = context.GetPrincipal();
+                var message = context.Message;
 
-                if (principal == null)
-                {
-                    this.logger.LogCritical("No principal in context.");
-                }
-
-                var token = principal.GetToken();
-
-                var orderHistory = await this.bookingService.AddOrderHistoryAsync(context.Message.OrderHistory, token);
+                var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, message.KTMToken);
 
                 await context.RespondAsync<IOrderHistoryRequestResponse>(new
                 {
-                    OrderHistory = orderHistory,
+                    OrderHistory = orderHistory
                 });
             }
             catch (Exception ex)
