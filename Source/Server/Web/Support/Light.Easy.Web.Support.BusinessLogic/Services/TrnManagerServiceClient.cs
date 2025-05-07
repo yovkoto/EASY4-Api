@@ -31,7 +31,7 @@
         private readonly ILogger<TrnManagerServiceClient> logger;
         private readonly IHttpContextAccessor httpContextAccessor;
 
-        private string AuthToken => EasyPrincipal.GetTokenFromContextAccessor(this.httpContextAccessor);
+        private string AuthToken => EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor);
 
         private string VoId => this.httpContextAccessor.HttpContext.User.Identity.Name;
 
