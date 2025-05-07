@@ -238,7 +238,7 @@
             return tokenHandler.CreateToken(tokenDescriptor);
         }
 
-        public static string GetToken(HttpContextAccessor contextAccessor)
+        public static string GetTokenFromContext(IHttpContextAccessor contextAccessor)
         {
             var context = contextAccessor.HttpContext;
             var principal = FromContext(context);
