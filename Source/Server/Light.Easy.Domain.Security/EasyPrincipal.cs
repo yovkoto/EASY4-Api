@@ -238,12 +238,12 @@
             return tokenHandler.CreateToken(tokenDescriptor);
         }
 
-        public static string GetTokenFromContext(HttpContext context)
+        public static string GetAuthorizationHeaderValue(HttpContext context)
         {
             return context.Request.Headers[Security.Token].ToString();
         }
 
-        public static string GetTokenFromContextAccessor(IHttpContextAccessor contextAccessor)
+        public static string GetTokenValueFromContextAccessor(IHttpContextAccessor contextAccessor)
         {
             var context = contextAccessor?.HttpContext;
 
@@ -252,14 +252,21 @@
                 return string.Empty;
             }
 
-            return GetTokenFromContext(context);
+            var authHeaderValue = GetAuthorizationHeaderValue(context);
+
+            if (string.IsNullOrWhiteSpace(authHeaderValue))
+            {
+                return string.Empty;
+            }
+
+            return JwtToken.GetCode(authHeaderValue);
         }
 
         public static EasyPrincipal FromContext(HttpContext context)
         {
             if (context != null && context.Request.Headers.ContainsKey(Security.Token))
             {
-                return FromToken(GetTokenFromContext(context));
+                return FromToken(GetAuthorizationHeaderValue(context));
             }
             else
             {
