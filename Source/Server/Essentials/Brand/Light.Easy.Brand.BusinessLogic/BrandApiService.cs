@@ -641,12 +641,20 @@
                     }
                 }
 
-                var responseError = response.Error;
-
-                if (responseError != null)
+                // Log the response error
+                try
                 {
-                    var serialized = JsonConvert.SerializeObject(responseError, Formatting.Indented);
-                    this.logger?.LogError($"Request yielded an ApiError: {serialized}");
+                    var responseError = response.Error;
+
+                    if (responseError != null)
+                    {
+                        var serialized = JsonConvert.SerializeObject(responseError, Formatting.Indented);
+                        this.logger?.LogError($"Request yielded an ApiError: {serialized}");
+                    }
+                }
+                catch
+                {
+                    // No-op (If serialization/logging failed, there's nothing to do.)
                 }
             }
             catch (Exception ex)
