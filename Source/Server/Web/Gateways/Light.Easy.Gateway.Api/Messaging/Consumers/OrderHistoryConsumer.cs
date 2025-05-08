@@ -1,13 +1,12 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Messaging.Tools;
-    using Light.Easy.Domain.Security;
-    using MassTransit;
-    using Microsoft.Extensions.Logging;
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequestResponse>
     {
@@ -26,20 +25,22 @@
         {
             try
             {
-                var principal = context.GetPrincipal();
+                var message = context.Message;
+                var ktmToken = message.KTMToken;
 
-                if (principal == null)
+                if (string.IsNullOrWhiteSpace(ktmToken))
                 {
-                    this.logger.LogCritical("No principal in context.");
+                    var payloadDump = JsonConvert.SerializeObject(message);
+                    this.logger.LogError($"Missing KTM token in payload: {payloadDump}");
+
+                    throw new Exception($"KTMToken not provided for {nameof(OrderHistoryConsumer)}.");
                 }
 
-                var token = principal.GetToken();
-
-                var orderHistory = await this.bookingService.AddOrderHistoryAsync(context.Message.OrderHistory, token);
+                var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, ktmToken);
 
                 await context.RespondAsync<IOrderHistoryRequestResponse>(new
                 {
-                    OrderHistory = orderHistory,
+                    OrderHistory = orderHistory
                 });
             }
             catch (Exception ex)
