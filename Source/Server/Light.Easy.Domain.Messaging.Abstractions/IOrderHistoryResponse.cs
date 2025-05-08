@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Data.DTO;
 
-    public interface IOrderHistoryRequestResponse
+    public interface IOrderHistoryResponse
     {
         OrderHistoryDTO OrderHistory { get; }
     }

@@ -113,7 +113,7 @@
             });
         }
 
-        public void AddOrderHistory(OrderHistoryDTO orderHistory, string token = "")
+        public void AddOrderHistory(OrderHistoryDTO orderHistory, string ktmToken = "")
         {
             this.GuardedExecute(async () =>
             {
@@ -132,7 +132,7 @@
                         Text = orderHistory.Text
                     };
 
-                    await this.tmServiceClient.AddTransactionHistory(orderHistory.OrderId, dto, token);
+                    await this.tmServiceClient.AddTransactionHistory(orderHistory.OrderId, dto, ktmToken);
                 }
             });
         }
