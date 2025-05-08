@@ -262,6 +262,13 @@
             return JwtToken.GetCode(authHeaderValue);
         }
 
+        public static string GetTokenValueForSystemPrincipal()
+        {
+            var principal = GetSystem();
+
+            return GetToken(principal);
+        }
+
         public static EasyPrincipal FromContext(HttpContext context)
         {
             if (context != null && context.Request.Headers.ContainsKey(Security.Token))
