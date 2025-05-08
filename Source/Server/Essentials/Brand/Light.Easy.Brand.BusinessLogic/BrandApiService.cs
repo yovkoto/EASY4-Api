@@ -512,9 +512,9 @@
             {
                 return JsonConvert.DeserializeObject<T>(result);
             }
-            catch
+            catch (Exception ex)
             {
-                this.logger?.LogError($"Failed to deserialize JSON: [{result}]");
+                this.logger?.LogError(ex, $"Failed to deserialize JSON: [{result}]");
                 this.logger?.LogError($"Deserialization failed for {typeof(T)}");
                 throw;
             }
@@ -639,6 +639,22 @@
                     {
                         // no need to further processing is being stored.
                     }
+                }
+
+                // Log the response error
+                try
+                {
+                    var responseError = response.Error;
+
+                    if (responseError != null)
+                    {
+                        var serialized = JsonConvert.SerializeObject(responseError, Formatting.Indented);
+                        this.logger?.LogError($"Request yielded an ApiError: {serialized}");
+                    }
+                }
+                catch
+                {
+                    // No-op (If serialization/logging failed, there's nothing to do.)
                 }
             }
             catch (Exception ex)
