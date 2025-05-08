@@ -32,16 +32,8 @@
 
             // Missing values throw off the serializer, e.g.:
             // "Unexpected token while deserializing object: EndObject. Path 'detail'"
-            var preivousNullValueHandling = serializer.NullValueHandling;
-            var previousDefaultValueHandling = serializer.DefaultValueHandling;
-
-            serializer.NullValueHandling = NullValueHandling.Ignore;
-            serializer.DefaultValueHandling = DefaultValueHandling.Ignore;
-
-            var result = serializer.Deserialize<ApiErrorDetail>(reader);
-
-            serializer.NullValueHandling = preivousNullValueHandling;
-            serializer.DefaultValueHandling = previousDefaultValueHandling;
+            // Go with the usual deserialization, don't use the serializer parameter.
+            var result = JsonConvert.DeserializeObject<ApiErrorDetail>(token.ToString());
 
             return result;
         }
