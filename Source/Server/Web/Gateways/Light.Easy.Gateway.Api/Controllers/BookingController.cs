@@ -114,7 +114,7 @@
 
                 this.logger.LogInformation($"Booking Controller: Publishing order history on bus, KTM token of sufficient length: {ktmToken.Length > 20}");
 
-                var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
+                var client = this.bus.CreateRequestClient<IOrderHistoryRequest>();
 
                 using (var request = client.Create(new
                 {
@@ -122,7 +122,7 @@
                     OrderHistory = context.GetModel()
                 }))
                 {
-                    var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+                    var response = await request.GetResponse<IOrderHistoryResponse>();
 
                     return response.Message.OrderHistory;
                 }
