@@ -32,7 +32,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
@@ -402,7 +401,9 @@
 
         public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string ktmToken = "")
         {
-            var result = MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
+            var entity = MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory);
+
+            var result = MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.AttachAndAdd(entity));
 
             // Transaction Manager Entry Point
             this.tmFacade.AddOrderHistory(result, ktmToken);
