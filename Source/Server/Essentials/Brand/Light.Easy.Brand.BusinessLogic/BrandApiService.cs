@@ -512,9 +512,9 @@
             {
                 return JsonConvert.DeserializeObject<T>(result);
             }
-            catch
+            catch (Exception ex)
             {
-                this.logger?.LogError($"Failed to deserialize JSON: [{result}]");
+                this.logger?.LogError(ex, $"Failed to deserialize JSON: [{result}]");
                 this.logger?.LogError($"Deserialization failed for {typeof(T)}");
                 throw;
             }
