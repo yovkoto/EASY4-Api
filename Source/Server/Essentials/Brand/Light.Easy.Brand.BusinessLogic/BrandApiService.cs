@@ -640,6 +640,14 @@
                         // no need to further processing is being stored.
                     }
                 }
+
+                var responseError = response.Error;
+
+                if (responseError != null)
+                {
+                    var serialized = JsonConvert.SerializeObject(responseError, Formatting.Indented);
+                    this.logger?.LogError($"Request yielded an ApiError: {serialized}");
+                }
             }
             catch (Exception ex)
             {
