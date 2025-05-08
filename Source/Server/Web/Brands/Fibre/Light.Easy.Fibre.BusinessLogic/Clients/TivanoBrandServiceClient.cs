@@ -219,8 +219,7 @@
                 Content = Convert.ToBase64String(res.Pdf)
             });
 
-            // Transaction Manager Entry Point add transaction file to Transaction Manager
-
+            // Transaction Manager Entry Point
             this.tmFacade.AddFile(target, res);
         }
 

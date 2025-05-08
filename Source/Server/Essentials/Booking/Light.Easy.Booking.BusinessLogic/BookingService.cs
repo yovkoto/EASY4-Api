@@ -146,9 +146,6 @@
 
                 await this.bookingReposiotry.Update(existing);
 
-                // Transaction Manager Entry Point
-                this.tmFacade.UpdateTransactionsForProcess(process);
-
                 if (postDelete.Count > 0)
                 {
                     foreach (var o in postDelete)
@@ -158,6 +155,9 @@
 
                     await this.bookingDbContext.SaveChangesAsync();
                 }
+
+                // Transaction Manager Entry Point
+                this.tmFacade.UpdateTransactionsForProcess(process);
             }
 
             return process;
