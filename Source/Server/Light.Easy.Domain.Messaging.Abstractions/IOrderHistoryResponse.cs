@@ -2,10 +2,8 @@
 {
     using Light.Easy.Domain.Data.DTO;
 
-    public interface IOrderHistoryRequestResponse
+    public interface IOrderHistoryResponse
     {
-        string KTMToken { get; }
-
         OrderHistoryDTO OrderHistory { get; }
     }
 }

@@ -9,7 +9,7 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
 
-    public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequestResponse>
+    public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequest>
     {
         private readonly ILogger logger;
         private readonly IBookingService bookingService;
@@ -22,7 +22,7 @@
             this.bookingService = bookingService;
         }
 
-        public async Task Consume(ConsumeContext<IOrderHistoryRequestResponse> context)
+        public async Task Consume(ConsumeContext<IOrderHistoryRequest> context)
         {
             try
             {
@@ -39,7 +39,7 @@
 
                 var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, ktmToken);
 
-                await context.RespondAsync<IOrderHistoryRequestResponse>(new
+                await context.RespondAsync<IOrderHistoryResponse>(new
                 {
                     OrderHistory = orderHistory
                 });

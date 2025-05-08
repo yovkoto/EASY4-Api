@@ -84,7 +84,7 @@
 
             this.logger.LogInformation($"Helper Service: Publishing order history on bus, KTM token of sufficient length: {ktmToken.Length > 20}");
 
-            await this.bus.Publish<IOrderHistoryRequestResponse>(new { KTMToken = ktmToken, OrderHistory = item });
+            await this.bus.Publish<IOrderHistoryRequest>(new { KTMToken = ktmToken, OrderHistory = item });
         }
 
         public async Task<IApiResponse<OrderDTO>> AddOrderHistory(OrderHistoryDTO item)
