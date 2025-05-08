@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
@@ -31,9 +32,9 @@
                 if (string.IsNullOrWhiteSpace(ktmToken))
                 {
                     var payloadDump = JsonConvert.SerializeObject(message);
-                    this.logger.LogError($"Missing KTM token in payload: {payloadDump}");
+                    this.logger.LogError($"Order History Consumer: Missing KTM token in payload: {payloadDump}");
 
-                    throw new Exception($"KTMToken not provided for {nameof(OrderHistoryConsumer)}.");
+                    ktmToken = EasyPrincipal.GetTokenValueForSystemPrincipal();
                 }
 
                 var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, ktmToken);
