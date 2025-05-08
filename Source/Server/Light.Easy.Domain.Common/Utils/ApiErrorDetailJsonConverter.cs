@@ -30,7 +30,20 @@
                 };
             }
 
-            return serializer.Deserialize<ApiErrorDetail>(reader);
+            // Missing values throw off the serializer, e.g.:
+            // "Unexpected token while deserializing object: EndObject. Path 'detail'"
+            var preivousNullValueHandling = serializer.NullValueHandling;
+            var previousDefaultValueHandling = serializer.DefaultValueHandling;
+
+            serializer.NullValueHandling = NullValueHandling.Ignore;
+            serializer.DefaultValueHandling = DefaultValueHandling.Ignore;
+
+            var result = serializer.Deserialize<ApiErrorDetail>(reader);
+
+            serializer.NullValueHandling = preivousNullValueHandling;
+            serializer.DefaultValueHandling = previousDefaultValueHandling;
+
+            return result;
         }
 
         public override void WriteJson(JsonWriter writer, ApiErrorDetail value, JsonSerializer serializer)
