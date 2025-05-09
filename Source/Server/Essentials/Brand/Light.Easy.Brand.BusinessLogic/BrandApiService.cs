@@ -648,8 +648,7 @@
 
                     if (responseError != null)
                     {
-                        var serialized = JsonConvert.SerializeObject(responseError, Formatting.Indented);
-                        this.logger?.LogError($"Request yielded an ApiError: {serialized}");
+                        this.logger?.LogError($"Request yielded an ApiError: {responseError.SerializeForLogging()}");
                     }
                 }
                 catch
