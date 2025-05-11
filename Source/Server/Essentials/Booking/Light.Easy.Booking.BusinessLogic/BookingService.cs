@@ -799,6 +799,26 @@
             return skipReason;
         }
 
+        public async Task<DigitalSignSkipReason> AutoSkipReason(DigitalSignSkipReason skipReason)
+        {
+            var sr = await this.bookingDbContext.DigitalSignSkipReasons.Where(x => x.ContractId == skipReason.ContractId).FirstOrDefaultAsync();
+
+            if (sr == null)
+            {
+                return await this.AddSkipReason(skipReason);
+            }
+            else
+            {
+                sr.SelectedReason = skipReason.SelectedReason;
+
+                sr.Created = DateTime.Now;
+
+                this.bookingDbContext.SaveChanges();
+
+                return sr;
+            }
+        }
+
         private async Task<Process> GetProcess(Guid id)
         {
             var q = this.bookingReposiotry.Query()
