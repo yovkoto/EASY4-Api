@@ -17,7 +17,8 @@
 
         public async Task Consume(ConsumeContext<DigitalSignSkipReason> context)
         {
-            var result = await this.bookingService.AddSkipReason(context.Message);
+            var result = await this.bookingService.AutoSkipReason(context.Message);
+
             await context.RespondAsync(result);
         }
     }
