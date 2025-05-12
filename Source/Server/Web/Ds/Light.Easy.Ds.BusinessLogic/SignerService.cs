@@ -543,7 +543,9 @@ namespace Light.Easy.Ds.BusinessLogic
                 || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
                 || order.BrandId == BrandKeys.Cable2
-                || order.BrandId == BrandKeys.Unity)
+                || order.BrandId == BrandKeys.Unity
+                || order.BrandId == BrandKeys.Dsl2
+                || order.BrandId == BrandKeys.Tivano)
             {
                 if (!string.IsNullOrEmpty(order.ContractSummaryId))
                 {
@@ -577,7 +579,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.NDC_MSISDN.ToString(), Value = $"{mo.NDC}_{mo.MSISDN}" });
                 }
             }
-            else if (order.BrandId == BrandKeys.Dsl)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Dsl2 || order.BrandId == BrandKeys.Tivano)
             {
                 if (order.Contract == null || string.IsNullOrEmpty(order.Contract.ContractId))
                 {
@@ -721,8 +723,9 @@ namespace Light.Easy.Ds.BusinessLogic
                     dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
                 }
             }
-            else if (order.BrandId == BrandKeys.Dsl)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Dsl2 || order.BrandId == BrandKeys.Tivano)
             {
+                // 2025-05-12 sm: dsl2 from https://lightds.atlassian.net/browse/LDEV-2144
                 if (order.ActivationType == EActivationType.actDefault || order.ActivationType == EActivationType.bookService)
                 {
                     dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
