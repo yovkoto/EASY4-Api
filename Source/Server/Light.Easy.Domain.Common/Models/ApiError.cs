@@ -65,7 +65,7 @@
                 if (jo != null)
                 {
                     // Obfuscate the endpoint credentials for Otelo address validation failures
-                    var credentials = jo?.GetValue("credentials");
+                    var credentials = jo.GetValue("credentials");
 
                     if (credentials != null)
                     {
