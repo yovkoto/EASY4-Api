@@ -520,6 +520,29 @@
             }
         }
 
+        private void LogApiError(ApiError apiError)
+        {
+            if (this.logger == null)
+            {
+                return;
+            }
+
+            string serialized;
+
+            try
+            {
+                serialized = apiError.SerializeForLogging();
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "Failed to properly serialize an API error, will dump the raw error instead.");
+
+                serialized = JsonConvert.SerializeObject(this, Formatting.Indented);
+            }
+
+            this.logger.LogError($"Request yielded an ApiError: {serialized}");
+        }
+
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
             where D : class, new()
@@ -648,7 +671,7 @@
 
                     if (responseError != null)
                     {
-                        this.logger?.LogError($"Request yielded an ApiError: {responseError.SerializeForLogging()}");
+                        this.LogApiError(responseError);
                     }
                 }
                 catch
