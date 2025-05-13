@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Web.Attributes;
@@ -95,6 +96,7 @@
 
         [HttpPost("[action]")]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [EnvironmentRestriction(Constants.Environments.Production)]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
             return this.Ok(this.mapper.Map<ConfirmSummaryResponseModel>(await this.contractSummaryService.Confirm(req)));
