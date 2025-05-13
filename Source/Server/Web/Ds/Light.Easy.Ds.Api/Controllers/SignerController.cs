@@ -28,6 +28,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
+    using Light.Easy.Domain.Shared.Attributes;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -242,6 +243,7 @@
         /// <param name="target">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
+        [EnvironmentRestriction(Constants.Environments.Production)]
         [AuthorizeRoles(Roles.PortalAdministrator)]
         [Route("~/[controller]/confirm/{id}/silent/{backup}")]
         public async Task<IActionResult> ConfirmSilent(Guid id, EDsBackups target) =>
