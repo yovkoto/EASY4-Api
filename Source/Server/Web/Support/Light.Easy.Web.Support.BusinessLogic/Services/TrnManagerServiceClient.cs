@@ -13,6 +13,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.BusinessLogic.Helpers;
     using Light.Easy.Web.Support.Domain.Filter;
@@ -350,6 +351,7 @@
                     .AddTransient<TrnManagerHelper>()
                     .AddTransient<BaseClient>()
                     .AddTransient<IAccountRepository, AccountRepository>()
+                    .AddSqlServerDb<EpmDbContext, EpmDbContext>()
                     .AddSqlServerDb<AmDbContext, AmDbContext>();
         }
     }
