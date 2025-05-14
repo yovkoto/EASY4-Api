@@ -325,8 +325,6 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             }
 
-            order.Data.Creator = "99999999-494";
-
             if (string.IsNullOrEmpty(order.Data.Creator))
             {
                 throw new EasyException(ErrorCodes.Container.Ds.MissingCreator);
@@ -369,11 +367,6 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
-            if (this.env.IsStaging())
-            {
-                throw new EasyException(ErrorCodes.Container.Ds.NoArchiveOnStage);
-            }
-
             var entity = await this.LoadArchive(config.OrderId);
 
             if (entity.ConfirmDate.HasValue)

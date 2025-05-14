@@ -224,6 +224,7 @@
         /// <returns>The header file complete.</returns>
         [HttpPut]
         [AuthorizeRoles(Roles.PortalAdministrator)]
+        [EnvironmentRestriction(Constants.Environments.Production)]
         [Route("~/[controller]/confirm/{id}/{backup}")]
         public async Task<IActionResult> Confirm(Guid id, EDsBackups backup) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
