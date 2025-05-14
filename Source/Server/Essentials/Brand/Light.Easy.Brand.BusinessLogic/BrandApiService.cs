@@ -7,6 +7,7 @@
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Runtime.CompilerServices;
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -30,7 +31,7 @@
 
     /// <summary>
     /// Author: sm
-    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged. 
+    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged.
     /// </summary>
     public class BrandApiService : IBrandApiService
     {
@@ -89,8 +90,7 @@
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
-            this.logger?.LogDebug($"Will call {request.Url}");
-            this.logger.LogInformation("Calling request URL.\n RequestId: {RequestId}", request.RequestId);
+            this.logger?.LogDebug($"Will call {request.Url}\r\n RequestId: {request.RequestId}");
 
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
@@ -505,12 +505,49 @@
             return nr;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private T DeserializeFromJson<T>(string result)
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<T>(result);
+            }
+            catch (Exception ex)
+            {
+                this.logger?.LogError(ex, $"Failed to deserialize JSON: [{result}]");
+                this.logger?.LogError($"Deserialization failed for {typeof(T)}");
+                throw;
+            }
+        }
+
+        private void LogApiError(ApiError apiError)
+        {
+            if (this.logger == null)
+            {
+                return;
+            }
+
+            string serialized;
+
+            try
+            {
+                serialized = apiError.SerializeForLogging();
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "Failed to properly serialize an API error, will dump the raw error instead.");
+
+                serialized = JsonConvert.SerializeObject(this, Formatting.Indented);
+            }
+
+            this.logger.LogError($"Request yielded an ApiError: {serialized}");
+        }
+
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
             var response = new T();
-            var wrappedJson = string.Empty;
 
             try
             {
@@ -521,7 +558,7 @@
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
-                            response = JsonConvert.DeserializeObject<T>(result.Raw);
+                            response = this.DeserializeFromJson<T>(result.Raw);
                         }
                     }
 
@@ -544,11 +581,11 @@
                                 {
                                     var jsonParsed = JObject.Parse(result.Raw);
                                     var actualData = jsonParsed.Properties().First().Value.ToString();
-                                    response.Data = JsonConvert.DeserializeObject<D>(actualData);
+                                    response.Data = this.DeserializeFromJson<D>(actualData);
                                 }
                                 else
                                 {
-                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                    response.Data = this.DeserializeFromJson<D>(result.Raw);
                                 }
                             }
                             catch (Exception ex)
@@ -575,7 +612,7 @@
                     {
                         try
                         {
-                            response.Error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+                            response.Error = this.DeserializeFromJson<ApiError>(result.Raw);
 
                             response.Error.Inner = result.Request;
                         }
@@ -626,6 +663,21 @@
                         // no need to further processing is being stored.
                     }
                 }
+
+                // Log the response error
+                try
+                {
+                    var responseError = response.Error;
+
+                    if (responseError != null)
+                    {
+                        this.LogApiError(responseError);
+                    }
+                }
+                catch
+                {
+                    // No-op (If serialization/logging failed, there's nothing to do.)
+                }
             }
             catch (Exception ex)
             {
@@ -653,7 +705,7 @@
 
                 string s = System.IO.File.ReadAllText(name);
 
-                var mo = JsonConvert.DeserializeObject<MockObject>(s);
+                var mo = this.DeserializeFromJson<MockObject>(s);
 
                 var nr = new NetResult()
                 {

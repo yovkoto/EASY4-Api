@@ -38,6 +38,8 @@ namespace Light.Easy.Ds.Domain.Model
                 Constants.BrandKeys.Cable2 => LobBroadband,
                 Constants.BrandKeys.Otelo => LobMobile,
                 Constants.BrandKeys.Unity => LobBroadband,
+                Constants.BrandKeys.Dsl2 => LobBroadband,
+                Constants.BrandKeys.Tivano => LobBroadband,
                 _ => throw new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Container.Ds.BrandNotImplemented)
             };
         }

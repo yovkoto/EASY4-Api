@@ -433,9 +433,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     username = context.Principal.Username
                 });
 
-                // Transaction Manager Entry Point add transaction file to Transaction Manager
-                this.tmFacade.AddFile(process, resultDocument);
-
                 // for easy3 we have to deliver the document as base64
                 DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
                 if (doc != null)
@@ -446,6 +443,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         doc
                     };
                 }
+
+                // Transaction Manager Entry Point
+                this.tmFacade.AddFile(process, resultDocument);
             }
             catch (Exception e)
             {

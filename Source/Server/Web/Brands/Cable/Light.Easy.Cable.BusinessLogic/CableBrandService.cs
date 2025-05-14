@@ -205,7 +205,7 @@
                     Content = file.Data
                 });
 
-                // Transaction Manager Entry Point add transaction file to Transaction Manager
+                // Transaction Manager Entry Point
                 this.tmFacade.AddFile(target, file);
             }
         }

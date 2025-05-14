@@ -9,9 +9,12 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
     /// Author: sm.
@@ -22,18 +25,20 @@
         private readonly IBrandApiService apiService;
 
         private readonly IBus bus;
-
         private readonly EasyContainer gate;
+        private readonly ILogger<EasyHelperService> logger;
 
         public EasyHelperService(
             IBrandApiService apiService,
-            IBus bus)
+            IBus bus,
+            IHttpContextAccessor httpContextAccessor,
+            ILogger<EasyHelperService> logger)
         {
             this.apiService = apiService;
 
             this.bus = bus;
-
             this.gate = ContainerContext.Current.GetContainer(Light.Easy.Domain.Common.Constants.Containers.Gateway);
+            this.logger = logger;
         }
 
         public async Task<IApiResponse<OrderDTO>> GetOrder(Guid orderID) =>
@@ -73,20 +78,27 @@
             }
         });
 
-        public async Task PublishOrderHistory(OrderHistoryDTO item) => await this.AddOrderHistory(item);
+        public async Task PublishOrderHistory(OrderHistoryDTO item)
+        {
+            var ktmToken = EasyPrincipal.GetTokenValueForSystemPrincipal();
+
+            this.logger.LogInformation($"Helper Service: Publishing order history on bus, KTM token of sufficient length: {ktmToken.Length > 20}");
+
+            await this.bus.Publish<IOrderHistoryRequest>(new { KTMToken = ktmToken, OrderHistory = item });
+        }
 
         public async Task<IApiResponse<OrderDTO>> AddOrderHistory(OrderHistoryDTO item)
         => await this.apiService.RunAsync<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+        {
+            Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
+            Method = HttpMethod.Put,
+            NoBrandRelatedRequest = true,
+            Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+            Model = new OperationContext()
             {
-                Url = NetPath.Combine(this.gate.Url, "booking/order/history/"),
-                Method = HttpMethod.Put,
-                NoBrandRelatedRequest = true,
-                Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
-                Model = new OperationContext()
-                {
-                    Id = Guid.NewGuid(),
-                    Model = item
-                }
-            });
+                Id = Guid.NewGuid(),
+                Model = item
+            }
+        });
     }
 }

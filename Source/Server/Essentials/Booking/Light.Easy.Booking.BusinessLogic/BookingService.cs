@@ -146,9 +146,6 @@
 
                 await this.bookingReposiotry.Update(existing);
 
-                // Transaction Manager Entry Point
-                this.tmFacade.UpdateTransactionsForProcess(process);
-
                 if (postDelete.Count > 0)
                 {
                     foreach (var o in postDelete)
@@ -158,6 +155,9 @@
 
                     await this.bookingDbContext.SaveChangesAsync();
                 }
+
+                // Transaction Manager Entry Point
+                this.tmFacade.UpdateTransactionsForProcess(process);
             }
 
             return process;
@@ -400,12 +400,12 @@
             }
         }
 
-        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string token = "")
+        public async Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string ktmToken = "")
         {
             var result = MappingProfile.MapperInstance.Map<OrderHistoryDTO>(await this.orderHistoryRepository.Add(MappingProfile.MapperInstance.Map<OrderHistory>(orderHistory)));
 
             // Transaction Manager Entry Point
-            this.tmFacade.AddOrderHistory(result, token);
+            this.tmFacade.AddOrderHistory(result, ktmToken);
 
             return result;
         }
@@ -797,6 +797,26 @@
             this.bookingDbContext.SaveChanges();
 
             return skipReason;
+        }
+
+        public async Task<DigitalSignSkipReason> AutoSkipReason(DigitalSignSkipReason skipReason)
+        {
+            var sr = await this.bookingDbContext.DigitalSignSkipReasons.Where(x => x.ContractId == skipReason.ContractId).FirstOrDefaultAsync();
+
+            if (sr == null)
+            {
+                return await this.AddSkipReason(skipReason);
+            }
+            else
+            {
+                sr.SelectedReason = skipReason.SelectedReason;
+
+                sr.Created = DateTime.Now;
+
+                this.bookingDbContext.SaveChanges();
+
+                return sr;
+            }
         }
 
         private async Task<Process> GetProcess(Guid id)
