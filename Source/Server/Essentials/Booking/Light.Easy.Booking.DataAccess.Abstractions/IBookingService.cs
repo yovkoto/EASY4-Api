@@ -65,5 +65,7 @@
         Task<IEnumerable<OrderStateCable>> Get();
 
         Task<DigitalSignSkipReason> AddSkipReason(DigitalSignSkipReason skipReason);
+
+        Task<DigitalSignSkipReason> AutoSkipReason(DigitalSignSkipReason skipReason);
     }
 }

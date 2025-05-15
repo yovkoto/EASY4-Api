@@ -66,6 +66,15 @@
             public const string MongoDefault = "MongoDefault";
         }
 
+        public static class Environments
+        {
+            public const string Production = "Production";
+            public const string Test = "Test";
+            public const string Staging = "Staging";
+            public const string Development = "Development";
+            public static string[] ProdStage = new string[] { Production, Staging };
+        }
+
         public static class CacheLifetimes
         {
             public const int CacheOneDayMinutes = 1440; // 60 minutes * 24 (1 day) hours = 1440 minutes
@@ -121,6 +130,8 @@
                 public const string UnsupportedType = "99x0000004-500";
 
                 public const string InvalidApiResponse = "99d0000005-{0}";
+
+                public const string UnsupportedEnvironment = "99x0000006-400";
             }
 
             public static class Brand

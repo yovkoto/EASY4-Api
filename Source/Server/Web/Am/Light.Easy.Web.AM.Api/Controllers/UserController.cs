@@ -446,10 +446,27 @@
             {
                 if (this.env.IsStaging())
                 {
-                    var user = await this.userService.GetByUsername(model.Username);
-                    var accountProperties = await this.accountService.GetProperties(user.Void);
 
-                    if ((accountProperties.ConfigRules & 128) != 0) // EConfigRules.StagingAllowed is 128 
+                    if (model.Username.Equals(Constants.Users.UserSystem, StringComparison.OrdinalIgnoreCase))
+                    {
+                        var loginDto = await this.userService.Login(model);
+                        this.logger.LogInformation($"System user: {model.Username} logged in successfully (no ConfigRules check)");
+                        return loginDto;
+                    }
+
+                    var user = await this.userService.GetByUsername(model.Username);
+                    if (user == null)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Am.ConfigRulesIsNotAllowedForVoid, "You don't have access to this application, for more details contact support.")
+                    }
+
+                    var accountProperties = await this.accountService.GetProperties(user.Void);
+                    if (accountProperties == null)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Am.ConfigRulesIsNotAllowedForVoid, "You don't have access to this application, for more details contact support.")
+                    }
+
+                    if ((accountProperties.ConfigRules & 512) != 0) // EConfigRules.StagingAllowed is 512 
                     {
                         var loginDto = await this.userService.Login(model);
                         this.logger.LogInformation($"User: {model.Username} logged in successfully");

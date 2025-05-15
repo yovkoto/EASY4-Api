@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Utils;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
 
     /*
 {"type":"http:\\\/\\\/www.w3.org\\\/Protocols\\\/rfc2616\\\/rfc2616-sec10.html",
@@ -43,6 +44,43 @@
         public object Inner { get; set; }
 
         public IEnumerable<string> ValidationErrors { get; set; }
+
+        private static void ObfuscateContents(JToken parentToken, string obfuscatedTokenPathFromParent)
+        {
+            var obfuscatedToken = parentToken.SelectToken(obfuscatedTokenPathFromParent);
+            if (obfuscatedToken != null)
+            {
+                var originalValue = obfuscatedToken.ToString();
+                obfuscatedToken.Replace(JToken.FromObject(new string('*', originalValue.Length)));
+            }
+        }
+
+        public string SerializeForLogging()
+        {
+            // Extend this to obfuscate other forms of sensitive data that we don't want in the logs in plaintext.
+            if (this.Inner != null)
+            {
+                var jo = JObject.FromObject(this.Inner);
+
+                if (jo != null)
+                {
+                    // Obfuscate the endpoint credentials for Otelo address validation failures
+                    var credentials = jo.GetValue("credentials");
+
+                    if (credentials != null)
+                    {
+                        ObfuscateContents(credentials, "username");
+                        ObfuscateContents(credentials, "password");
+                    }
+
+                    // Add other structures below.
+                    return jo.ToString(Formatting.Indented);
+                }
+            }
+
+            // It is assumed, that lacking a payload, it is safe to directly serialize the API Error.
+            return JsonConvert.SerializeObject(this, Formatting.Indented);
+        }
 
         public static ApiError CreateInstance(string code, string message) => new ApiError()
         {

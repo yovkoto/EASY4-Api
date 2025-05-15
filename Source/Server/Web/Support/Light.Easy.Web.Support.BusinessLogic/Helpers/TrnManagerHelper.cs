@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.Support.Domain.Extensions;
     using Light.Easy.Web.Support.Domain.Models;
     using Microsoft.Extensions.Logging;
@@ -18,10 +19,10 @@
     {
 
         private readonly IAccountRepository _accountRepository;
-        private readonly BookingDbContext _dbContext;
+        private readonly EpmDbContext _dbContext;
         private readonly ILogger<TrnManagerHelper> _logger;
 
-        public TrnManagerHelper(IAccountRepository accountRepository, BookingDbContext dbContext, ILogger<TrnManagerHelper> logger)
+        public TrnManagerHelper(IAccountRepository accountRepository, EpmDbContext dbContext, ILogger<TrnManagerHelper> logger)
         {
             this._accountRepository = accountRepository ?? throw new ArgumentNullException(nameof(accountRepository));
             this._dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
@@ -245,7 +246,7 @@
 
             if (!string.IsNullOrWhiteSpace(order?.Selection?.Id))
             {
-                var basket = this.MapSelectionToBasket(order?.Selection, this._dbContext);
+                var basket = this.MapSelectionToBasket(order?.Selection);
 
                 transaction.Basket = basket;
             }
@@ -500,10 +501,10 @@
             }
         }
 
-        private List<ProductModel> MapSelectionToBasket(Tree selection, BookingDbContext db)
+        private List<ProductModel> MapSelectionToBasket(Tree selection)
         {
             List<ProductModel> products = new List<ProductModel>();
-            this.FlattenSelection(selection, null, products, db);
+            this.FlattenSelection(selection, null, products);
 
             return products;
         }
@@ -511,41 +512,46 @@
         private void FlattenSelection(
             Tree root,
             string? parentId,
-            List<ProductModel> products,
-            BookingDbContext db)
+            List<ProductModel> products)
         {
             var value = root.Id.Split('!')[0];
-            var productModel = new ProductModel { Id = Guid.NewGuid().ToString(), ParentId = parentId, Value = value };
 
-            var product = db.Product.Where(x => x.ProductId == root.Id).FirstOrDefault();
+            var productKey = root.Id; //e.g. FritzBox
+
+            var productModel = new ProductModel
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = productKey,
+                ParentId = parentId,
+                Value = value
+            };
+
+            var product = this._dbContext.Products.Where(x => x.Key == productKey).FirstOrDefault();
 
             if (product != null)
             {
-                productModel.Name = product.ProductId;
                 productModel.Type = ETmProductType.Product;
             }
             else
             {
-                var hardware = db.Hardware.Where(x => x.HardwareId == root.Id).FirstOrDefault();
+                var hardware = this._dbContext.Hardware.Where(x => x.Key == root.Id).FirstOrDefault();
+
                 if (hardware != null)
                 {
-                    productModel.Name = hardware.HardwareId;
                     productModel.Type = ETmProductType.Hardware;
                 }
                 else
                 {
-                    var option = db.Options.Where(x => x.OptionId == root.Id).FirstOrDefault();
+                    var option = this._dbContext.Option.Where(x => x.Key == root.Id).FirstOrDefault();
 
                     if (option != null)
                     {
-                        productModel.Name = option.OptionId;
                         productModel.Type = ETmProductType.Service;
                     }
                     else
                     {
                         this._logger.LogWarning($"Could not find id: {root.Id} \r\n value: {value} in DB.");
 
-                        productModel.Name = value;
                         productModel.Type = ETmProductType.Device;
                     }
                 }
@@ -559,11 +565,11 @@
                 {
                     if (root.Id == "root")
                     {
-                        this.FlattenSelection(item, null, products, db);
+                        this.FlattenSelection(item, null, products);
                     }
                     else
                     {
-                        this.FlattenSelection(item, productModel.Id, products, db);
+                        this.FlattenSelection(item, productModel.Id, products);
                     }
                 }
             }
