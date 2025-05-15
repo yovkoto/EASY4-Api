@@ -457,13 +457,13 @@
                     var user = await this.userService.GetByUsername(model.Username);
                     if (user == null)
                     {
-                        throw new EasyException(ErrorCodes.Container.Am.ConfigRulesIsNotAllowedForVoid, "You don't have access to this application, for more details contact support.")
+                        throw new EasyException(ErrorCodes.Container.Am.ConfigRulesIsNotAllowedForVoid, "You don't have access to this application, for more details contact support.");
                     }
 
                     var accountProperties = await this.accountService.GetProperties(user.Void);
                     if (accountProperties == null)
                     {
-                        throw new EasyException(ErrorCodes.Container.Am.ConfigRulesIsNotAllowedForVoid, "You don't have access to this application, for more details contact support.")
+                        throw new EasyException(ErrorCodes.Container.Am.ConfigRulesIsNotAllowedForVoid, "You don't have access to this application, for more details contact support.");
                     }
 
                     if ((accountProperties.ConfigRules & 512) != 0) // EConfigRules.StagingAllowed is 512 
