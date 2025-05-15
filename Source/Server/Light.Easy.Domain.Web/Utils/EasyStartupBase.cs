@@ -621,7 +621,8 @@
 
                 var cfg = JsonConvert.SerializeObject(ContainerContext.Current);
 
-                Log.Logger.Information($"Inited container: {config.AppKey} -> {cfg}");
+                Log.Logger.Information($"Initiate container: {config.AppKey} {env.EnvironmentName}-> {cfg}");
+
                 ContainerContext.Current.Logger = Log.Logger;
 
                 config.Initialized = true;
