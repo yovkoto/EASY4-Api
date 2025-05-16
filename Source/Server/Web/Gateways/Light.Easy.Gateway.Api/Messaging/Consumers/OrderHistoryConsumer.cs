@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Threading.Tasks;
+    using Newtonsoft.Json;
 
-    public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequestResponse>
+    public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequest>
     {
         private readonly ILogger logger;
         private readonly IBookingService bookingService;
@@ -22,24 +22,26 @@
             this.bookingService = bookingService;
         }
 
-        public async Task Consume(ConsumeContext<IOrderHistoryRequestResponse> context)
+        public async Task Consume(ConsumeContext<IOrderHistoryRequest> context)
         {
             try
             {
-                var principal = context.GetPrincipal();
+                var message = context.Message;
+                var ktmToken = message.KTMToken;
 
-                if (principal == null)
+                if (string.IsNullOrWhiteSpace(ktmToken))
                 {
-                    this.logger.LogCritical("No principal in context.");
+                    var payloadDump = JsonConvert.SerializeObject(message);
+                    this.logger.LogError($"Order History Consumer: Missing KTM token in payload: {payloadDump}");
+
+                    ktmToken = EasyPrincipal.GetTokenValueForSystemPrincipal();
                 }
 
-                var token = principal.GetToken();
+                var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, ktmToken);
 
-                var orderHistory = await this.bookingService.AddOrderHistoryAsync(context.Message.OrderHistory, token);
-
-                await context.RespondAsync<IOrderHistoryRequestResponse>(new
+                await context.RespondAsync<IOrderHistoryResponse>(new
                 {
-                    OrderHistory = orderHistory,
+                    OrderHistory = orderHistory
                 });
             }
             catch (Exception ex)
