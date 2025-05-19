@@ -160,11 +160,6 @@
         public DateTime? TanAuthDateSet { get; set; }
 
         /// <summary>
-        /// 2022-01-17 vg if true-> we will open PAPI functionality for checking exesting orders state
-        /// </summary>
-        public bool KabelOrderState { get; set; }
-
-        /// <summary>
         /// 2022-01-17 vg if true-> in VF we will open the chance for booking a phone as hardware from activation businesscase
         /// </summary>
         public bool BookHardwarelistBNTmnpDCS { get; set; }
