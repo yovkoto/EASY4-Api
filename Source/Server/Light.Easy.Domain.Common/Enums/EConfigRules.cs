@@ -49,6 +49,6 @@
         /// <summary>
         /// If set the allowed to can use stage environment for some voids only
         /// </summary>
-        StagingAllowed = 128
+        StagingAllowed = 512
     }
 }
