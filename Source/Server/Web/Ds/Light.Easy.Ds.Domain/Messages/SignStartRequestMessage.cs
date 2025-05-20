@@ -168,19 +168,19 @@
                 {
                     if (this.Consent)
                     {
-                        return new object[] { stampings.TivanoPorting1, stampings.TivanoPorting2, stampings.TivanoConsent };
+                        return new object[] { stampings.TivanoDsl2Porting1, stampings.TivanoDsl2Porting2, this.Brand == BrandKeys.Tivano ? stampings.TivanoConsent : stampings.Dsl2Consent };
                     }
 
-                    return new object[] { stampings.TivanoPorting1, stampings.TivanoPorting2 };
+                    return new object[] { stampings.TivanoDsl2Porting1, stampings.TivanoDsl2Porting2 };
                 }
                 else
                 {
                     if (this.Consent)
                     {
-                        return new object[] { stampings.TivanoActivation1, stampings.TivanoActivation2, stampings.TivanoConsent };
+                        return new object[] { stampings.TivanoDsl2Activation1, stampings.TivanoDsl2Activation2, this.Brand == BrandKeys.Tivano ? stampings.TivanoConsent : stampings.Dsl2Consent };
                     }
 
-                    return new object[] { stampings.TivanoActivation1, stampings.TivanoActivation2 };
+                    return new object[] { stampings.TivanoDsl2Activation1, stampings.TivanoDsl2Activation2 };
                 }
             }
             else
