@@ -37,8 +37,8 @@
                                    ?? throw new EasyException("Executive assemble path not found");
             var templateLayout = EEmailType.Layout.GetDescription() + ".html";
 
-            var templateLayoutPath = Path.Combine(execAssemblyPath, "../../../StaticData/EmailTemplates/Shared",
-                templateLayout);
+            var templateLayoutPath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\Shared",
+                templateLayout));
 
             if (!File.Exists(templateLayoutPath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -46,7 +46,7 @@
 
             var emailTemplateName = emailRequest.EmailType.GetDescription() + ".html";
             var emailTemplatePath =
-                Path.Combine(execAssemblyPath, @"../../../StaticData/EmailTemplates/", emailTemplateName);
+                Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\", emailTemplateName));
 
             if (!File.Exists(emailTemplatePath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -65,8 +65,8 @@
                 if (!(kvp.Value is string) && kvp.Value is IEnumerable)
                 {
                     var emailTemplatePartialName = emailRequest.EmailType.GetDescription() + "Partial.html";
-                    var emailTemplatePartialPath = Path.Combine(execAssemblyPath,
-                        @"../../../StaticData/EmailTemplates/Partial/", emailTemplatePartialName);
+                    var emailTemplatePartialPath = Path.GetFullPath(Path.Combine(execAssemblyPath,
+                        @"..\..\..\StaticData\EmailTemplates\Partial\", emailTemplatePartialName));
 
                     if (!File.Exists(emailTemplatePath))
                         throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -93,8 +93,8 @@
                 }
             }
 
-            var stylesTemplatePath = Path.Combine(execAssemblyPath, "../../../StaticData/EmailTemplates/Styles/",
-                Email.TemplateNames.Styles);
+            var stylesTemplatePath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\Styles\",
+                Email.TemplateNames.Styles));
 
             if (!File.Exists(stylesTemplatePath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -103,7 +103,7 @@
             var layoutStringBuilder = new StringBuilder(File.ReadAllText(templateLayoutPath));
             layoutStringBuilder.Replace(Email.Placeholders.Style, File.ReadAllText(stylesTemplatePath));
             layoutStringBuilder.Replace(Email.Placeholders.Title,
-                emailRequest.Properties.Keys.First(x => x.ToLower() == Email.Properties.Title));
+                emailRequest.Properties.First(x => x.Key.ToLower() == Email.Properties.Title).Value);
             layoutStringBuilder.Replace(Email.Placeholders.Template, templateStringBuilder.ToString());
 
             var mailMessage = new MailMessage
@@ -114,7 +114,7 @@
                 IsBodyHtml = true
             };
             mailMessage.To.Add(emailRequest.To);
-            
+
             await smtpClient.SendMailAsync(mailMessage);
         }
     }
