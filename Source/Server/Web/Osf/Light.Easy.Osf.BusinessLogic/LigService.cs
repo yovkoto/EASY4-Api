@@ -968,6 +968,7 @@
             ConfirmSummaryRequestModel confirm = null)
         {
             // v.g. this long if was added -> case was -> otelo login, crosseling vf , otelo is never part of CS so the case will never be MultiKundennummern
+            // 2025-05-20 sm: когато и да го набиеш все ще е късно.
             if (process.IsCrossSelling &&
                 kommunikationsAuftrag.MasterData != null
                  && kommunikationsAuftrag.MasterData.DispatchInfo != null
@@ -977,9 +978,9 @@
                 List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all =
                     new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);
 
-                var parent = all.Where(x => x.art == CustomerMapper.FindCustomerType(BrandKeys.Vodafone)).First();
-
-                parent.Value = process.GetCustomerId();
+                // 2025-05-22 sm: both limes below disabled, sdince parent not used and causing null-exception
+                // var parent = all.Where(x => x.art == CustomerMapper.FindCustomerType(BrandKeys.Vodafone)).First();
+                // parent.Value = process.GetCustomerId();
             }
 
             if (this.NeedsCustomerId(process))
@@ -1022,7 +1023,7 @@
         {
             var type = EContractSummaryCustomerType.BAN;
 
-            if (brandId == BrandKeys.Vodafone)
+            if (brandId == BrandKeys.Vodafone || brandId == BrandKeys.VodafoneBusiness)
             {
                 type = EContractSummaryCustomerType.BAN;
             }
@@ -1030,7 +1031,7 @@
             {
                 type = EContractSummaryCustomerType.VKD;
             }
-            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano)
+            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Dsl2 || brandId == BrandKeys.Tivano)
             {
                 type = EContractSummaryCustomerType.CCB;
             }

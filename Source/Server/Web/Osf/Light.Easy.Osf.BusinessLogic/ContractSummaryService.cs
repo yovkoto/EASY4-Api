@@ -105,7 +105,7 @@
 
             foreach (var order in model.Orders)
             {
-                if (order.BrandId == BrandKeys.Vodafone)
+                if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
                 {
                     cs.MobilePostPaid.OrderNumber = order.OrderNumber;
                 }
@@ -113,7 +113,7 @@
                 {
                     cs.Cable[0].OrderNumber = order.OrderNumber;
                 }
-                else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
+                else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano || order.BrandId == BrandKeys.Dsl2)
                 {
                     cs.FixedNet.OrderNumber = order.OrderNumber;
                 }
@@ -138,7 +138,7 @@
 
                 var compare = Enum.TryParse(model.Orders[0].activationType, out activationType);
 
-                if (model.Orders[0].BrandId == BrandKeys.Vodafone && compare)
+                if ((model.Orders[0].BrandId == BrandKeys.Vodafone || model.Orders[0].BrandId == BrandKeys.VodafoneBusiness) && compare)
                 {
                     if (activationType == EActivationType.actDefault || activationType == EActivationType.portDefault || activationType == EActivationType.creditDebitChange)
                     {
@@ -146,8 +146,6 @@
                     }
                 }
             }
-
-            
 
             /*
              * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
