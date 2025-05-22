@@ -537,13 +537,16 @@
             {
                 this.logger.LogError(ex, "Failed to properly serialize an API error, will dump the raw error instead.");
 
-                serialized = JsonConvert.SerializeObject(this, Formatting.Indented);
+                serialized = JsonConvert.SerializeObject(apiError, Formatting.Indented);
             }
 
             this.logger.LogError($"Request yielded an ApiError: {serialized}");
         }
 
-        private void ProcessApiError<T, D>(NetResult result, T response)
+        private ApiError DeserializeApiError(NetResult result)
+            => this.DeserializeFromJson<ApiError>(result.Raw);
+
+        private void ProcessApiError<T, D>(NetResult result, T response, ApiError deserializedApiError)
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
@@ -551,7 +554,7 @@
             {
                 try
                 {
-                    response.Error = this.DeserializeFromJson<ApiError>(result.Raw);
+                    response.Error = deserializedApiError ?? this.DeserializeApiError(result);
 
                     response.Error.Inner = result.Request;
                 }
@@ -607,9 +610,13 @@
         {
             var response = new T();
 
+            var isOkResponse = request.SuccessCodes.ToList().Contains((int)result.StatusCode);
+            var isApiError = !isOkResponse;
+            ApiError deserializedApiError = null;
+
             try
             {
-                if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
+                if (isOkResponse)
                 {
                     // v.g. check if the second pdf check will not kill otelo
                     if (result.StatusCode != System.Net.HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
@@ -651,7 +658,8 @@
                             // A dirty fix for now, if we can't deserialize a supposed OK response, we'll try to deserialize an error instead.
                             catch (JsonSerializationException)
                             {
-                                this.ProcessApiError<T, D>(result, response);
+                                deserializedApiError = this.DeserializeApiError(result);
+                                isApiError = true;
                             }
                             catch (Exception ex)
                             {
@@ -671,9 +679,10 @@
                         }
                     }
                 }
-                else
+
+                if (isApiError)
                 {
-                    this.ProcessApiError<T, D>(result, response);
+                    this.ProcessApiError<T, D>(result, response, deserializedApiError);
                 }
 
                 // Log the response error
