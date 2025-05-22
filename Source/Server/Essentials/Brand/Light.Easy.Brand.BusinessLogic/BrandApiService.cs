@@ -619,7 +619,7 @@
                 if (isOkResponse)
                 {
                     // v.g. check if the second pdf check will not kill otelo
-                    if (result.StatusCode != System.Net.HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
+                    if (result.StatusCode != HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
@@ -659,6 +659,7 @@
                             catch (JsonSerializationException)
                             {
                                 deserializedApiError = this.DeserializeApiError(result);
+                                this.logger.LogInformation($"Not an OK response, it has the structure of an APIError: {result.StatusCode}");
                                 isApiError = true;
                             }
                             catch (Exception ex)
@@ -682,6 +683,10 @@
 
                 if (isApiError)
                 {
+                    response.Ok = false;
+                    response.Result = null;
+                    response.Data = null;
+
                     this.ProcessApiError<T, D>(result, response, deserializedApiError);
                 }
 
