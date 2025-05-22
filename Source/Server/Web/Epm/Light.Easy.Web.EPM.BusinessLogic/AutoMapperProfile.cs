@@ -34,6 +34,27 @@
             this.CreateMap<Hardware, HardwareDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
+            this.CreateMap<Hardware, HardwareGroupedByKeyAndBrand>()
+                  .ForMember(dest => dest.CombinedKey, opt => opt.MapFrom(src => src.BrandId))
+                  .ForMember(dest => dest.Hardware, opt => opt.Ignore());
+
+            this.CreateMap<IEnumerable<Hardware>, IEnumerable<HardwareGroupedByKeyAndBrand>>()
+                .ConvertUsing((src, _, context) =>
+                {
+                    var groupedHardwares = src
+                        .GroupBy(option => $"{option.Key}!{option.Brand.Key}")
+                        .Select(group => new HardwareGroupedByKeyAndBrand
+                        {
+                            Hardware = context.Mapper.Map<HardwareDTO>(group)
+                        });
+
+                    return groupedHardwares;
+                });
+
+            this.CreateMap<KeyValuePair<string, Hardware>, HardwareGroupedByKeyAndBrand>()
+            .ForMember(dest => dest.CombinedKey, opt => opt.MapFrom(src => src.Key))
+            .ForMember(dest => dest.Hardware, opt => opt.MapFrom(src => src.Value));
+
             this.CreateMap<CmSupportEntity, CableCmSupport>()
             .ForMember(dest => dest.Brand, opt => opt.MapFrom(src => src.Brand))
             .ForMember(dest => dest.ProductKey, opt => opt.MapFrom(src => src.Key))

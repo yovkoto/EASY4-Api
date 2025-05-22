@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
@@ -27,8 +28,9 @@
         [HttpGet("list")]
         public async Task<IActionResult> List()
         {
-            var data = (await this.Get()).Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList();
-            return this.Ok(data);
+            var data = await this.hardwareService.Get();
+            var mappedData = data.Select(kv => MappingProfile.MapperInstance.Map<HardwareGroupedByKeyAndBrand>(kv));
+            return this.Ok(mappedData);
         }
 
         [HttpPost]
