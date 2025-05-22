@@ -543,6 +543,64 @@
             this.logger.LogError($"Request yielded an ApiError: {serialized}");
         }
 
+        private void ProcessApiError<T, D>(NetResult result, T response)
+            where T : IApiResponse<D>, new()
+            where D : class, new()
+        {
+            try
+            {
+                try
+                {
+                    response.Error = this.DeserializeFromJson<ApiError>(result.Raw);
+
+                    response.Error.Inner = result.Request;
+                }
+                catch
+                {
+                    response.Error = new ApiError()
+                    {
+                        Detail = new ApiErrorDetail
+                        {
+                            Text = result.Raw,
+                        },
+                        Inner = result.Request,
+                        Status = Convert.ToInt32(result.StatusCode),
+                    };
+                }
+
+                if (response.Data == null)
+                {
+                    response.Data = new D();
+
+                    Easy.Domain.Shared.Error.EasyException errorData = null;
+
+                    if (response.Error.Detail == null && !string.IsNullOrEmpty(result.Raw))
+                    {
+                        errorData = new EasyException(ErrorCodes.Internal.ApiError, result.Raw);
+                    }
+                    else
+                    {
+                        errorData = new EasyException(ErrorCodes.Internal.ApiError, response.Error);
+                    }
+
+                    if (response.Data is IContainsError)
+                    {
+                        ((IContainsError)response.Data).AppendError(errorData);
+                    }
+                    else
+                    {
+                        var dyn = response.Data.ToDynamic();
+
+                        dyn.Error = errorData;
+                    }
+                }
+            }
+            catch
+            {
+                // no need to further processing is being stored.
+            }
+        }
+
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
             where D : class, new()
@@ -588,6 +646,13 @@
                                     response.Data = this.DeserializeFromJson<D>(result.Raw);
                                 }
                             }
+
+                            // MS: LDEV-2244: Sometimes, a code 422 for Otelo is an API Error, and sometimes it's an OK response
+                            // A dirty fix for now, if we can't deserialize a supposed OK response, we'll try to deserialize an error instead.
+                            catch (JsonSerializationException)
+                            {
+                                this.ProcessApiError<T, D>(result, response);
+                            }
                             catch (Exception ex)
                             {
                                 System.Diagnostics.Trace.WriteLine(ex);
@@ -608,60 +673,7 @@
                 }
                 else
                 {
-                    try
-                    {
-                        try
-                        {
-                            response.Error = this.DeserializeFromJson<ApiError>(result.Raw);
-
-                            response.Error.Inner = result.Request;
-                        }
-                        catch
-                        {
-                            response.Error = new ApiError()
-                            {
-                                Detail = new ApiErrorDetail
-                                {
-                                    Text = result.Raw,
-                                },
-                                Inner = result.Request,
-                                Status = Convert.ToInt32(result.StatusCode),
-                            };
-                        }
-
-                        if (response.Data == null)
-                        {
-                            response.Data = new D();
-
-                            Easy.Domain.Shared.Error.EasyException errorData = null;
-
-                            if (response.Error.Detail == null && !string.IsNullOrEmpty(result.Raw))
-                            {
-
-                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw);
-                            }
-                            else
-                            {
-
-                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error);
-                            }
-
-                            if (response.Data is IContainsError)
-                            {
-                                ((IContainsError)response.Data).AppendError(errorData);
-                            }
-                            else
-                            {
-                                var dyn = response.Data.ToDynamic();
-
-                                dyn.Error = errorData;
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        // no need to further processing is being stored.
-                    }
+                    this.ProcessApiError<T, D>(result, response);
                 }
 
                 // Log the response error
