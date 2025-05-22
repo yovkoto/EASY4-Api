@@ -222,6 +222,8 @@
                     public const string DsConfigurationError = "7x1600014-500";
                     public const string DSArchiveFileCleaningError = "7x1600015-500";
                     public const string NoArchiveOnStage = "7x1600016-403";
+                    public const string CallbackUrlNotResitered = "7x1600017-500";
+                    public const string CallbackDataNotAvailable = "7x1600018-500";
                 }
 
                 public static class Tivano
