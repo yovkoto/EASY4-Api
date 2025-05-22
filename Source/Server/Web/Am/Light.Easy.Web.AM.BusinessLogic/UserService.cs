@@ -129,6 +129,9 @@
                 }
             }
 
+            // 2025-05-22 sm: https://lightds.atlassian.net/browse/LDEV-2290
+            userEntity.UnlockDate = userEntity.Created = DateTime.Now;
+
             // v.g. skipped since 20230418
             // if (model.Roles == null || model.Roles.Count() == 0)
             // {
