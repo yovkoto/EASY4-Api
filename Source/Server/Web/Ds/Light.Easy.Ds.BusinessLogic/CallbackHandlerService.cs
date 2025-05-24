@@ -21,6 +21,11 @@
 
         public static string GetCallbackRequestData(Guid orderId)
         {
+            if (!callbackRequests.ContainsKey(orderId))
+            {
+                return string.Empty;
+            }
+
             return callbackRequests[orderId];
         }
 
@@ -36,9 +41,14 @@
             callbackRequests.Clear();
         }
 
-        public static async Task<HttpResponseMessage> ExecuteRequest(Guid orderId)
+        public static async Task<HttpResponseMessage?> ExecuteRequest(Guid orderId)
         {
             using var client = new HttpClient();
+
+            if (!callbackRequests.ContainsKey(orderId))
+            {
+                return null;
+            }
 
             var data = callbackRequests[orderId];
 
@@ -48,6 +58,11 @@
             }
 
             var content = new StringContent(data, Encoding.UTF8, "application/json");
+
+            if (!callbackUrls.ContainsKey(orderId))
+            {
+                return null;
+            }
 
             var callbackUrl = callbackUrls[orderId];
 
