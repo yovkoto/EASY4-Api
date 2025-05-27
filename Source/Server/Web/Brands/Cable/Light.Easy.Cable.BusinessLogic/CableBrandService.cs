@@ -194,7 +194,7 @@
                         Name = file.Filename,
                         Type = EDocumentType.contract | EDocumentType.contractsummary,
                         Content = file.Data,
-                        ContentType = "application/pdf",
+                        ContentType = "application/pdf"
                     },
                     username = principal.Username
                 });

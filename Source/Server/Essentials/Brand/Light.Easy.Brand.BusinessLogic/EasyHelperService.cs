@@ -73,7 +73,7 @@
                 Model = new OrderDocumentsDTO()
                 {
                     Id = orderId,
-                    Documents = documents,
+                    Documents = documents
                 }
             }
         });

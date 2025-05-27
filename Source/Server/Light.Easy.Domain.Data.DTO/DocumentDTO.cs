@@ -28,8 +28,6 @@
         public string ContentType { get; set; }
 
         public DocumentMetadata Metadata { get; set; }
-
-        public string IdNowRemoteOrderId { get; set; }
     }
 
     public class DocumentMetadata
