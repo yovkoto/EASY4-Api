@@ -11,14 +11,9 @@
     public class OrderRepository : EntityFrameworkReadWriteRepository<Order, DbContext>, IOrderRepository
     {
         private readonly DbContext dbContext;
-        private readonly IDigitalSignArchiveRepository digitalSignArchiveRepository;
 
-        public OrderRepository(BookingDbContext dbContext, IDigitalSignArchiveRepository digitalSignArchiveRepository)
-            : base()
-        {
-            this.dbContext = dbContext;
-            this.digitalSignArchiveRepository = digitalSignArchiveRepository;
-        }
+        public OrderRepository(BookingDbContext dbContext)
+            : base() => this.dbContext = dbContext;
 
         public async Task<Order> AddDocuments(
             Guid orderId,
@@ -31,8 +26,6 @@
                     .Include(x => x.Products)
                         .ThenInclude(x => x.Options)
                     .FirstOrDefaultAsync(x => x.Id == orderId);
-
-            var archive = await this.digitalSignArchiveRepository.Load(orderId);
 
             if (order != null)
             {
@@ -47,7 +40,7 @@
                         DocumentType = d.Type,
                         ContentType = d.ContentType,
                         Name = d.Name,
-                        IdNowRemoteOrderId = archive?.RemoteOrderId,
+                        IdNowRemoteOrderId = d.IdNowRemoteOrderId
                     });
                 }
 
