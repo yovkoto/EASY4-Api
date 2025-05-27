@@ -8,7 +8,7 @@
 
     public interface IEasyHelperService
     {
-        Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(Guid orderId, List<DocumentDTO> documents);
+        Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(Guid orderId, string idnowOrderId, List<DocumentDTO> documents);
 
         Task PublishOrderHistory(OrderHistoryDTO history);
 

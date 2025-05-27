@@ -302,7 +302,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 ContentType = x.ContentType,
             }).ToList();
 
-            var orderRes = await this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
+            var orderRes = await this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), idnowOrderId, docs);
 
             return documents;
         }

@@ -189,6 +189,7 @@
         /// <returns>Damo data for test.</returns>
         [HttpGet]
         [Route("~/[controller]/archive/{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> Archive(string id) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>

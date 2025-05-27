@@ -20,6 +20,8 @@
 
         public string Location { get; set; }
 
+        public string IdNowRemoteOrderId { get; set; }
+
         [NotMapped]
         [Easy.Domain.Common.Interfaces.JsonObject(Target = nameof(Location))]
         public DocumentLocation LocationObject { get; set; }

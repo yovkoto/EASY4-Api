@@ -19,6 +19,8 @@
     {
         public List<DocumentDTO> Documents { get; set; }
 
+        public string IdNowRemoteOrderId { get; set; }
+
         /// <summary>
         /// Will deliver the newst document by type.
         /// </summary>
