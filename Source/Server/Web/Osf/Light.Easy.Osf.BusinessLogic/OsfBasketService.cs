@@ -787,7 +787,7 @@
 
         private async Task AddOsfKeysCableOrVfb(ProductDTO product, List<CsTree> children)
         {
-            var hw = this.containerCache.Hardware.Select(x => x.Id).ToList();
+            var hw = this.containerCache.Hardware.Select(x => x.CombinedKey).ToList();
 
             foreach (var c in children)
             {
@@ -807,14 +807,14 @@
                 {
                     // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
                     // if (pc.PackageSubtypeId.ToLower() == "hardware")
-                    if (hw.Contains(c.Id))
-                    {
-                        product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
-                    }
-                    else
-                    {
-                        product.Options.Add(new OptionDTO() { Id = c.Id, OsfKey = c.OsfKey });
-                    }
+                        if (hw.Contains(c.Id) && hw.Contains(product.BrandId))
+                        {
+                            product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
+                        }
+                        else
+                        {
+                            product.Options.Add(new OptionDTO() { Id = c.Id, OsfKey = c.OsfKey });
+                        }
 
                     if (c.Children != null && c.Children.Count > 0)
                     {

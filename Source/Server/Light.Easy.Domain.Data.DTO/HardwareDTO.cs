@@ -108,4 +108,11 @@
             }
         }
     }
+
+    public class HardwareGroupedByKeyAndBrand
+    {
+        public string CombinedKey { get; set; }
+
+        public HardwareDTO Hardware { get; set; }
+    }
 }
