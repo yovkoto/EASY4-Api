@@ -8,6 +8,6 @@
 
     public interface IOrderRepository : IReadWriteRepository<Order>
     {
-        Task<Order> AddDocuments(Guid orderId, string username, IList<Easy.Domain.Shared.Models.Document> documents, string idNowRemoteOrderId);
+        Task<Order> AddDocuments(Guid orderId, string username, IList<Easy.Domain.Shared.Models.Document> documents);
     }
 }

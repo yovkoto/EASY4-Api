@@ -19,13 +19,12 @@
     {
         public List<DocumentDTO> Documents { get; set; }
 
-        public string IdNowRemoteOrderId { get; set; }
-
         /// <summary>
         /// Will deliver the newst document by type.
         /// </summary>
+        /// <param name="remoteOrderId">Id now remote orderId.</param>
         /// <returns>List<see cref="DocumentDTO"/>.</returns>
-        public List<DocumentDTO> GetActual()
+        public List<DocumentDTO> GetActual(string remoteOrderId)
         {
             if (this.Documents == null)
             {
@@ -33,6 +32,7 @@
             }
 
             return this.Documents
+                .Where(x => x.IdNowRemoteOrderId == remoteOrderId)
                 .GroupBy(x => x.Type)
                 .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.Created).First())
                 .Select(x => x.Value)
