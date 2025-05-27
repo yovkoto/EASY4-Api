@@ -18,7 +18,8 @@
         public async Task<Order> AddDocuments(
             Guid orderId,
             string username,
-            IList<Easy.Domain.Shared.Models.Document> documents)
+            IList<Easy.Domain.Shared.Models.Document> documents,
+            string idNowRemoteOrderId)
         {
             var order = await this.Query()
                     .Include(x => x.Documents)
@@ -39,7 +40,8 @@
                         Created = DateTime.Now,
                         DocumentType = d.Type,
                         ContentType = d.ContentType,
-                        Name = d.Name
+                        Name = d.Name,
+                        IdNowRemoteOrderId = idNowRemoteOrderId
                     });
                 }
 
