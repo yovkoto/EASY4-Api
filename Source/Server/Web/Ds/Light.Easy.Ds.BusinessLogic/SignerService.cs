@@ -300,9 +300,10 @@ namespace Light.Easy.Ds.BusinessLogic
                 Type = x.Type,
                 Content = x.Content,
                 ContentType = x.ContentType,
+                IdNowRemoteOrderId = x.IdNowRemoteOrderId,
             }).ToList();
 
-            var orderRes = await this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), idnowOrderId, docs);
+            var orderRes = await this.easyService.AddDocumentsToOrderSysAsync(Guid.Parse(externalOrderId), docs);
 
             return documents;
         }
@@ -330,7 +331,9 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.Container.Ds.MissingCreator);
             }
 
-            var docs = order.Data.GetActual()
+            var archive = await this.LoadArchive(Guid.Parse(orderId));
+
+            var docs = order.Data.GetActual(archive.RemoteOrderId)
                 .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.IdAdditional)
                 .ToList();
 
@@ -883,7 +886,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 ContentType = HttpContentType.ApplicationPdf,
                 Type = EDocumentType.IdSignedContract,
                 Name = x.Filename,
-                Content = x.Base64Data
+                Content = x.Base64Data,
+                IdNowRemoteOrderId = externalOrderId
             }).ToList();
         }
 

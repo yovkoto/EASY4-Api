@@ -26,6 +26,8 @@
         public Guid? OrderId { get; set; }
 
         public string ContractSummaryId { get; set; }
+
+        public string IdNowRemoteOrderId { get; set; }
     }
 
     public class KabelRequestTest

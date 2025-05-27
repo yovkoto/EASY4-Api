@@ -499,15 +499,14 @@
             var o = await this.orderRepository.AddDocuments(
                 model.Id,
                 context.Principal.Username,
-                model.Documents.Select(x => MappingProfile.MapperInstance.Map<Easy.Domain.Shared.Models.Document>(x)).ToList(),
-                model.IdNowRemoteOrderId);
+                model.Documents.Select(x => MappingProfile.MapperInstance.Map<Easy.Domain.Shared.Models.Document>(x)).ToList());
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
 
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
-            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList(), model.IdNowRemoteOrderId);
+            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
