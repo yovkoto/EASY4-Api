@@ -60,7 +60,6 @@
 
         public async Task<IApiResponse<OrderDTO>> AddDocumentsToOrderSysAsync(
             Guid orderId,
-            string idNowRemoteOrderId,
             List<DocumentDTO> documents) =>
         await this.apiService.RunAsync<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
         {
@@ -74,8 +73,7 @@
                 Model = new OrderDocumentsDTO()
                 {
                     Id = orderId,
-                    Documents = documents,
-                    IdNowRemoteOrderId = idNowRemoteOrderId
+                    Documents = documents
                 }
             }
         });
