@@ -12,8 +12,10 @@
     using System.Net;
     using System.Net.Mail;
     using System.Reflection;
+    using System.Security;
     using System.Text;
     using System.Threading.Tasks;
+    using ZstdSharp;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EmailService : IEmailService
@@ -109,13 +111,39 @@
             var mailMessage = new MailMessage
             {
                 From = new MailAddress(fromAddress),
-                Subject = emailRequest.EmailType.GetDescription(),
+                Subject = this.GetSubject(emailRequest.EmailType),
                 Body = layoutStringBuilder.ToString(),
                 IsBodyHtml = true
             };
             mailMessage.To.Add(emailRequest.To);
 
             await smtpClient.SendMailAsync(mailMessage);
+        }
+
+        private string GetSubject(EEmailType emailType)
+        {
+            return emailType switch
+            {
+                EEmailType.DeleteUser => "vf-EASY - Zugang wird gelöscht!",
+                EEmailType.Layout => emailType.GetDescription(),
+                EEmailType.CancellationRelease => "vf-EASY",
+                EEmailType.CancellationReminder => "vf-EASY",
+                EEmailType.Fraud => "vf-EASY",
+                EEmailType.NginxRestart => "vf-EASY",
+                EEmailType.Password => "vf-EASY",
+                EEmailType.Password7Days => "vf-EASY - Kennwort läuft ab!",
+                EEmailType.Raw => "vf-EASY",
+                EEmailType.RawSubject => "vf-EASY",
+                EEmailType.ResetPassword => "vf-EASY",
+                EEmailType.TemoInitialOteloDyn => "vf-EASY - Temo",
+                EEmailType.TemoInitialVfDyn => "vf-EASY - Temo",
+                EEmailType.TemoReminderDyn => "vf-EASY - Temo",
+                EEmailType.TemoReminderOteloDyn => "vf-EASY - Temo",
+                EEmailType.TemoReminderVfDyn => "vf-EASY - Temo",
+                EEmailType.Welcome => "vf-EASY",
+                EEmailType.LoadBalancerWarning => "vf-EASY",
+                _ => "vf-EASY"
+            };
         }
     }
 }
