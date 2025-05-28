@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
+#nullable disable
+
 namespace Light.Easy.Migrations.Log.Migrations
 {
     [DbContext(typeof(LogDbContext))]
@@ -15,143 +17,18 @@ namespace Light.Easy.Migrations.Log.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .UseIdentityColumns()
-                .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.10");
+                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-            modelBuilder.Entity("Light.Easy.Web.Log.Domain.BusMessageEntity", b =>
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Light.Easy.Domain.Shared.Models.LogWebRequest", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("varchar(260)");
-
-                    b.Property<string>("Message")
-                        .HasColumnType("varchar(max)");
-
-                    b.Property<string>("QueueName")
-                        .HasColumnType("varchar(260)");
-
-                    b.Property<int>("QueueType")
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
-
-                    b.ToTable("BusMessages", "log");
-                });
-
-            modelBuilder.Entity("Light.Easy.Web.Log.Domain.JournalType", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
-
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("JournalType", "type");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "BookingPrint"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "BookingConfirm"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Name = "Login"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Name = "Exception"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Name = "AddAccountFromProvis"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Name = "NewUserAdded"
-                        });
-                });
-
-            modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogJournal", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
-
-                    b.Property<string>("Code")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Container")
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTime?>("Created")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("OperationId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Text")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Username")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Journal", "log");
-                });
-
-            modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogMail", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
-
-                    b.Property<DateTime>("Created")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Subject")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Target")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Username")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Mail", "log");
-                });
-
-            modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogWebRequest", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<DateTime>("Changed")
                         .HasColumnType("datetime2");
@@ -208,12 +85,171 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.ToTable("WebRequest", "log");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.BusMessageEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(260)");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("varchar(max)");
+
+                    b.Property<string>("QueueName")
+                        .HasColumnType("varchar(260)");
+
+                    b.Property<int>("QueueType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BusMessages", "log");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.JournalType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("JournalType", "type");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "BookingPrint"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "BookingConfirm"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Login"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Exception"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "AddAccountFromProvis"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "NewUserAdded"
+                        });
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogJournal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Container")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Journal", "log");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogMail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Target")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Mail", "log");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.Models.SentNotificationEmailEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Creator")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SentNotificationEmails", "log");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.MonitoringEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
                         .HasMaxLength(127)
@@ -247,8 +283,9 @@ namespace Light.Easy.Migrations.Log.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -289,8 +326,9 @@ namespace Light.Easy.Migrations.Log.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -298,36 +336,15 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("MonitoringType", "type");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Info"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "Status"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Name = "Login"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Name = "Booking"
-                        });
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.SendMessageLogEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .UseIdentityColumn();
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Body")
                         .HasMaxLength(2147483647)

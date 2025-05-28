@@ -38,6 +38,8 @@
 
         public DbSet<JournalType> JournalTypes { get; set; }
 
+        public DbSet<SentEmailNotificationEntity> SentNotificationEmails { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(LogDbContext).Assembly);
