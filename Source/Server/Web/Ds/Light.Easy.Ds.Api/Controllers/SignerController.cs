@@ -81,6 +81,7 @@
                             model.NoIdScanRequired,
                             model.ShouldPerformSecurityCheck,
                             model.Msisdn,
+                            model.UniqueContractId,
                             DsSettings = this.settings,
                         }, timeout: RequestTimeout.None);
 
