@@ -819,6 +819,13 @@
             }
         }
 
+        public async Task SetEposId(Guid orderId, string eposId)
+        {
+            var order = await this.orderRepository.GetByKey(orderId);
+            order.EposId = eposId;
+            await this.bookingDbContext.SaveChangesAsync();
+        }
+
         private async Task<Process> GetProcess(Guid id)
         {
             var q = this.bookingReposiotry.Query()

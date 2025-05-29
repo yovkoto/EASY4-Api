@@ -61,6 +61,8 @@
 
         public string Msisdn { get; set; }
 
+        public string UniqueContractId { get; set; }
+
         public object GetTags(DocumentDTO file, Stampings stampings)
         {
             if (stampings == null)

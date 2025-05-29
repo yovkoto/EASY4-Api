@@ -201,6 +201,11 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
+                    await this.easyService.SetOrderEposId(new SetEposIdRequest {
+                        OrderId = Guid.Parse(signStartRequest.OrderId),
+                        EposId = signStartRequest.UniqueContractId
+                    });
+
                     await this.repo.AutoAsync(new DigitalSignArchiveDTO()
                     {
                         OrderId = Guid.Parse(signStartRequest.OrderId),
@@ -534,7 +539,8 @@ namespace Light.Easy.Ds.BusinessLogic
                     new ConfirmSessionParam
                     {
                         Key = EConfirmParamKey.ORDER_ID.ToString(),
-                        Value = this.GetOrderId(order.Created, order.Creator)
+                        //Value = this.GetOrderId(order.Created, order.Creator)
+                        Value = order.EposId
                     },
                 },
                 Documents = new List<ConfirmSessionDocument>()
