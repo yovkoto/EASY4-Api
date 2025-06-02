@@ -11,5 +11,7 @@
     public interface IEmailNotificationService
     {
         Task<int> Log(EmailNotificationModel email);
+
+        Task<int> SendEmailNotificationReminders();
     }
 }

@@ -12,6 +12,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -29,6 +30,22 @@
         {
             this.hubContext = hubContext;
             this.bus = bus;
+        }
+
+        [HttpGet("[action]")]
+        [AllowAnonymous]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> StartReminder()
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    var passwordsToBeChangedEmails = new List<string>() { };
+                    var blockedUserLoginEmails = new List<string>() { };
+                    var deletedAccountEmails = new List<string>() { };
+
+                    return new VoidResponseDTO();
+                }, null, null);
         }
 
         [HttpPost("[action]")]

@@ -33,7 +33,7 @@
             this.fromAddress = fromAddress;
         }
 
-        public async Task SendEmailAsync(SendEmailRequest emailRequest)
+        public async Task<MailMessage> SendEmailAsync(SendEmailRequest emailRequest)
         {
             var execAssemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)
                                    ?? throw new EasyException("Executive assemble path not found");
@@ -118,6 +118,7 @@
             mailMessage.To.Add(emailRequest.To);
 
             await smtpClient.SendMailAsync(mailMessage);
+            return mailMessage;
         }
 
         private string GetSubject(EEmailType emailType)
