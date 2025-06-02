@@ -40,6 +40,7 @@
             this.ConfigureServicesBase(services);
 
             services.Configure<StaticOteloGlobal>(this.configuration.GetSection(nameof(StaticOteloGlobal)));
+            services.Configure<ConfigService>(this.configuration.GetSection("Easy"));
 
             services.AddScoped<IStorageService, StorageService>();
             services.AddScoped<IPortfolioService, PortfolioService>();
