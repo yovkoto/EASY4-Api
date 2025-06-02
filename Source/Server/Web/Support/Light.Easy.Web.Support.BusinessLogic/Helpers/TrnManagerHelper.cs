@@ -45,6 +45,7 @@
                 Activity = order?.ActivityId ?? string.Empty,
                 ProductMarket = (ETmProductMarket?)order.CreditDebitType,
                 SimType = ETmSimType.Physical,
+
             };
 
             this.SetTransactionBrandAndStack(transaction, order);
@@ -531,6 +532,7 @@
             if (product != null)
             {
                 productModel.Type = ETmProductType.Product;
+                productModel.CategoryId = product.CategoryId.ToString();
             }
             else
             {

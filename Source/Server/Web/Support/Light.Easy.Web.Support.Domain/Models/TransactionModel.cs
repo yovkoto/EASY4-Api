@@ -128,6 +128,8 @@
 
         public string? ParentId { get; set; }
 
+        public string? CategoryId { get; set; }
+
         public string? Name { get; set; }
 
         public string? Value { get; set; }
