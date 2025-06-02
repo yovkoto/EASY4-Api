@@ -14,6 +14,7 @@
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Otelo.BusinessLogic.ConfigSettings;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.BusinessLogic.Helpers;
@@ -40,7 +41,12 @@
             this.ConfigureServicesBase(services);
 
             services.Configure<StaticOteloGlobal>(this.configuration.GetSection(nameof(StaticOteloGlobal)));
-            services.Configure<ConfigService>(this.configuration.GetSection("Easy"));
+
+            // appsettings configs
+            services.Configure<StaticOteloGlobalSettings>(this.configuration.GetSection("StaticOteloGlobal"));
+            services.Configure<SwaggerSettings>(this.configuration.GetSection("Swagger"));
+            services.Configure<SerilogSettings>(this.configuration.GetSection("Serilog"));
+            services.Configure<EasySettings>(this.configuration.GetSection("Easy"));
 
             services.AddScoped<IStorageService, StorageService>();
             services.AddScoped<IPortfolioService, PortfolioService>();

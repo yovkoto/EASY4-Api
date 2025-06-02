@@ -1,23 +1,10 @@
-﻿namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic.ConfigSettings
 {
-    using MassTransit;
     using System.Collections.Generic;
 
-    public class ConfigService
+    public class EasySettings
     {
-        //public string ServiceName
-        //{
-        //    get
-        //    {
-        //        return "Otelo";
-        //    }
-        //}
-
         public string Environment { get; set; }
-
-        //public ElasticsearchSettings Elasticsearch { get; set; }
-
-        //public LoggingSettings Logging { get; set; }
 
         public string AppKey { get; set; }
 
@@ -30,7 +17,7 @@
 
         public CacheSettings Cache { get; set; }
 
-        public ContainersSettings Containers { get; set; }
+        public List<ContainersSettings> Containers { get; set; }
     }
 
     public class BusSettings
@@ -63,16 +50,4 @@
     {
         public string Url { get; set; }
     }
-
-    //public class ElasticsearchSettings
-    //{
-    //    public string Uri { get; set; }
-
-    //    public string Username { get; set; }
-    //}
-
-    //public class LoggingSettings
-    //{
-    //    public List<string> Enrich { get; set; }
-    //}
 }
