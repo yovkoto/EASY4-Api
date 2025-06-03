@@ -37,6 +37,8 @@
 
         public string? Activity { get; set; }
 
+        public string FrameworkAgreement { get; set; }
+
         [JsonConverter(typeof(StringEnumConverter))]
         public ETmStatus? Status { get; set; }
 

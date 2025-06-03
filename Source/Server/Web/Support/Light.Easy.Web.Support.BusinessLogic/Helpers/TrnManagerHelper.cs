@@ -45,7 +45,7 @@
                 Activity = order?.ActivityId ?? string.Empty,
                 ProductMarket = (ETmProductMarket?)order.CreditDebitType,
                 SimType = ETmSimType.Physical,
-
+                FrameworkAgreement = order.RvnId
             };
 
             this.SetTransactionBrandAndStack(transaction, order);
