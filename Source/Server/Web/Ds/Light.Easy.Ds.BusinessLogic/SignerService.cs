@@ -93,8 +93,7 @@ namespace Light.Easy.Ds.BusinessLogic
             IBrandApiService apiService,
             IDigitalSignArchiveRepository repo,
             IPDFService pdfService,
-            IWebHostEnvironment env)
-            IPDFService pdfService,
+            IWebHostEnvironment env,
             IBrandApiService api)
         {
             this.logger = logger;
@@ -219,9 +218,8 @@ namespace Light.Easy.Ds.BusinessLogic
                         Creator = signStartRequest.Username,
                         Brand = signStartRequest.Brand,
                         Status = EArchiveStatus.Created,
-                        Msisdn = signStartRequest.Msisdn
+                        Msisdn = signStartRequest.Msisdn,
                         IsActive = true,
-                        Status = EArchiveStatus.Created
                     });
 
                     return new SignStartResponse { ExternalOrderId = responseJson.OrderID };

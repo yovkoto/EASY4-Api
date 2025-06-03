@@ -641,6 +641,12 @@
                 await this.bookingReposiotry.Update(process);
             }
 
+            // 2025-06-03 sm ensyure eposid is there.
+            if (!string.IsNullOrEmpty(model.EposId) && (string.IsNullOrEmpty(order.EposId) || order.EposId != model.EposId))
+            {
+                order.EposId = model.EposId;
+            }
+
             if (order.Contract == null)
             {
                 order.Contract = new Contract()
