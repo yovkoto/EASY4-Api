@@ -32,11 +32,8 @@
 
             if ((await cache.HashLengthAsync(this.HashSetKey)) > 0)
             {
-                var cachedItems = await cache.HashGetAllAsync<Hardware[]>(this.HashSetKey);
-                var flatDict = cachedItems
-                    .SelectMany(kv => kv.Value.Select(hw => new KeyValuePair<string, Hardware>(kv.Key, hw)))
-                    .ToDictionary(kv => kv.Key, kv => kv.Value);
-                return flatDict;
+                var cachedItems = await cache.HashGetAllAsync<Hardware>(this.HashSetKey);
+                return cachedItems.ToDictionary();
             }
             else
             {
