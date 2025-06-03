@@ -4,54 +4,53 @@
 
 namespace Light.Easy.Ds.BusinessLogic
 {
-    using Abstractions;
-    using Amazon.Runtime.Internal;
-    using Brand.Abstractions;
-    using Brand.BusinessLogic;
-    using Cache.BusinessLogic;
-    using Core.Storage.Azure.Domain.Messaging;
-    using Domain.Constants;
-    using Domain.Dtos;
-    using Domain.Messages;
-    using Domain.Model;
-    using Domain.Settings;
-    using Easy.Domain.Abstractions;
-    using Easy.Domain.Common;
-    using Easy.Domain.Common.Attributes;
-    using Easy.Domain.Common.Configuration;
-    using Easy.Domain.Common.Context;
-    using Easy.Domain.Common.Enums;
-    using Easy.Domain.Common.Extensions;
-    using Easy.Domain.Common.Utils;
-    using Easy.Domain.Common.Vodafone;
-    using Easy.Domain.Data.DTO;
-    using Easy.Domain.Security;
-    using Easy.Domain.Shared.Error;
-    using Easy.Domain.Shared.Models;
-    using Easy.Domain.Shared.Models.Pdfs;
-    using Light.Easy.Booking.DataAccess;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.Domain;
-    using Light.Easy.Domain.Common.Models;
-    using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Interfaces;
-    using MassTransit;
-    using Microsoft.AspNetCore.Mvc.Rendering;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
-    using Models.DTO.Booking;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Net;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Web.EPM.Domain;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Common.Vodafone;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Pdfs;
+    using Light.Easy.Ds.BusinessLogic.Abstractions;
+    using Light.Easy.Ds.Domain.Constants;
+    using Light.Easy.Ds.Domain.Dtos;
+    using Light.Easy.Ds.Domain.Messages;
+    using Light.Easy.Ds.Domain.Model;
+    using Light.Easy.Ds.Domain.Settings;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.EPM.Domain;
+    using MassTransit;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Hosting;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
     using static Easy.Domain.Common.Constants;
-    using Constants = Core.Storage.Azure.Domain.Constants;
-    using DownloadSignedPdfResponse = Domain.Dtos.IdNow.DownloadSignedPdfResponse;
+    using Constants = Light.Easy.Core.Storage.Azure.Domain.Constants;
+    using DownloadSignedPdfResponse = Light.Easy.Ds.Domain.Dtos.IdNow.DownloadSignedPdfResponse;
 
     internal class SignerService : ISignerService, IDisposable
     {
@@ -65,6 +64,7 @@ namespace Light.Easy.Ds.BusinessLogic
         private readonly DsSettings options;
         private readonly HttpClient httpClient;
         private readonly EasyContainer gate;
+        private readonly IWebHostEnvironment env;
         private readonly GlobalEpmCache epmCache;
         private readonly IPDFService pdfService;
         private readonly IBrandApiService api;
@@ -93,6 +93,8 @@ namespace Light.Easy.Ds.BusinessLogic
             IBrandApiService apiService,
             IDigitalSignArchiveRepository repo,
             IPDFService pdfService,
+            IWebHostEnvironment env)
+            IPDFService pdfService,
             IBrandApiService api)
         {
             this.logger = logger;
@@ -107,6 +109,7 @@ namespace Light.Easy.Ds.BusinessLogic
             this.httpClient = new HttpClient();
             this.epmCache = new GlobalEpmCache(this.cache);
             this.gate = ContainerContext.Current.GetContainer(Containers.Gateway);
+            this.env = env;
             this.api = api;
 
             this.logger.LogDebug("Options: " + JsonConvert.SerializeObject(this.options));
@@ -203,6 +206,11 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
+                    await this.easyService.SetOrderEposId(new SetEposIdRequest {
+                        OrderId = Guid.Parse(signStartRequest.OrderId),
+                        EposId = signStartRequest.UniqueContractId
+                    });
+
                     await this.repo.AutoAsync(new DigitalSignArchiveDTO()
                     {
                         OrderId = Guid.Parse(signStartRequest.OrderId),
@@ -210,6 +218,8 @@ namespace Light.Easy.Ds.BusinessLogic
                         RemoteOrderId = responseJson.OrderID,
                         Creator = signStartRequest.Username,
                         Brand = signStartRequest.Brand,
+                        Status = EArchiveStatus.Created,
+                        Msisdn = signStartRequest.Msisdn
                         IsActive = true,
                         Status = EArchiveStatus.Created
                     });
@@ -548,7 +558,8 @@ namespace Light.Easy.Ds.BusinessLogic
                     new ConfirmSessionParam
                     {
                         Key = EConfirmParamKey.ORDER_ID.ToString(),
-                        Value = this.GetOrderId(order.Created, order.Creator)
+                        //Value = this.GetOrderId(order.Created, order.Creator)
+                        Value = order.EposId
                     },
                 },
                 Documents = new List<ConfirmSessionDocument>()
@@ -560,7 +571,9 @@ namespace Light.Easy.Ds.BusinessLogic
                 || order.BrandId == BrandKeys.Dsl
                 || order.BrandId == BrandKeys.Cable
                 || order.BrandId == BrandKeys.Cable2
-                || order.BrandId == BrandKeys.Unity)
+                || order.BrandId == BrandKeys.Unity
+                || order.BrandId == BrandKeys.Dsl2
+                || order.BrandId == BrandKeys.Tivano)
             {
                 if (!string.IsNullOrEmpty(order.ContractSummaryId))
                 {
@@ -594,7 +607,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     ch.Session.Params.Add(new ConfirmSessionParam { Key = EConfirmParamKey.NDC_MSISDN.ToString(), Value = $"{mo.NDC}_{mo.MSISDN}" });
                 }
             }
-            else if (order.BrandId == BrandKeys.Dsl)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Dsl2 || order.BrandId == BrandKeys.Tivano)
             {
                 if (order.Contract == null || string.IsNullOrEmpty(order.Contract.ContractId))
                 {
@@ -738,8 +751,9 @@ namespace Light.Easy.Ds.BusinessLogic
                     dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
                 }
             }
-            else if (order.BrandId == BrandKeys.Dsl)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Dsl2 || order.BrandId == BrandKeys.Tivano)
             {
+                // 2025-05-12 sm: dsl2 from https://lightds.atlassian.net/browse/LDEV-2144
                 if (order.ActivationType == EActivationType.actDefault || order.ActivationType == EActivationType.bookService)
                 {
                     dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();

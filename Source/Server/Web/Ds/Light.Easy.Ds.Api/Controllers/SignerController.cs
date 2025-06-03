@@ -28,6 +28,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
+    using Light.Easy.Domain.Shared.Attributes;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -79,6 +80,8 @@
                             model.CustomerBirthday,
                             model.NoIdScanRequired,
                             model.ShouldPerformSecurityCheck,
+                            model.Msisdn,
+                            model.UniqueContractId,
                             DsSettings = this.settings,
                         }, timeout: RequestTimeout.None);
 
@@ -222,6 +225,7 @@
         /// <returns>The header file complete.</returns>
         [HttpPut]
         [AuthorizeRoles(Roles.PortalAdministrator)]
+        [EnvironmentRestriction(Constants.Environments.Production)]
         [Route("~/[controller]/confirm/{id}/{backup}")]
         public async Task<IActionResult> Confirm(Guid id, EDsBackups backup) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
@@ -241,6 +245,7 @@
         /// <param name="backup">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
+        [EnvironmentRestriction(Constants.Environments.Production)]
         [AuthorizeRoles(Roles.PortalAdministrator)]
         [Route("~/[controller]/confirm/{id}/silent/{backup}")]
         public async Task<IActionResult> ConfirmSilent(Guid id, EDsBackups backup) =>

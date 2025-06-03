@@ -17,6 +17,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -29,19 +30,22 @@
         private readonly IBrandApiService brandApiService;
         private readonly ICmSupportCache cmSupportCache;
         private readonly IBus bus;
+        private readonly IHttpContextAccessor httpContextAccessor;
 
         public BookingController(
             IBookingService bookingService,
             IBrandApiService brandApiService,
             ILogger<BookingController> logger,
             ICmSupportCache cmSupportCache,
-            IBus bus)
+            IBus bus,
+            IHttpContextAccessor httpContextAccessor)
         {
             this.bookingService = bookingService;
             this.logger = logger;
             this.brandApiService = brandApiService;
             this.cmSupportCache = cmSupportCache;
             this.bus = bus;
+            this.httpContextAccessor = httpContextAccessor;
         }
 
         [HttpPost]
@@ -99,27 +103,32 @@
         {
             return await EasyWrapper<OrderHistoryDTO>.RunAutoAsync(
             async () =>
-        {
-            context.Principal = EasyPrincipal.FromContext(this.HttpContext);
-
-            OrderHistoryDTO contextModel = context.GetModel();
-
-            this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
-
-            var client = this.bus.CreateRequestClient<IOrderHistoryRequestResponse>();
-
-            using (var request = client.Create(new
             {
-                OrderHistory = context.GetModel(),
-            }))
-            {
-                var response = await request.GetResponse<IOrderHistoryRequestResponse>();
+                context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
-                return response.Message.OrderHistory;
-            }
-        },
-        context,
-        null);
+                OrderHistoryDTO contextModel = context.GetModel();
+
+                this.logger.LogInformation($"Add history: {context.Principal.Identity.Name} - {contextModel.OrderId} = {contextModel.Type} with kibana id {contextModel.KId}");
+
+                var ktmToken = EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor);
+
+                this.logger.LogInformation($"Booking Controller: Publishing order history on bus, KTM token of sufficient length: {ktmToken.Length > 20}");
+
+                var client = this.bus.CreateRequestClient<IOrderHistoryRequest>();
+
+                using (var request = client.Create(new
+                {
+                    KTMToken = ktmToken,
+                    OrderHistory = context.GetModel()
+                }))
+                {
+                    var response = await request.GetResponse<IOrderHistoryResponse>();
+
+                    return response.Message.OrderHistory;
+                }
+            },
+            context,
+            null);
         }
 
         [HttpGet]
@@ -212,6 +221,21 @@
                     });
 
                     var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+
+                    return new VoidResponseDTO();
+                },
+                null, null);
+        }
+
+        [HttpPatch("[action]")]
+        public async Task<IActionResult> SetEposId(OperationContextTyped<SetEposIdRequest> context)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    var model = context.GetModel();
+
+                    await this.bookingService.SetEposId(model.OrderId, model.EposId);
 
                     return new VoidResponseDTO();
                 },

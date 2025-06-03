@@ -36,7 +36,7 @@
 
         Task<OrderDTO> GetOrderAsync(Guid id);
 
-        Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory);
+        Task<OrderHistoryDTO> AddOrderHistoryAsync(OrderHistoryDTO orderHistory, string ktmToken = "");
 
         Task<ProcessDTO> GetProcessAsync(Guid id);
 
@@ -65,5 +65,9 @@
         Task<IEnumerable<OrderStateCable>> Get();
 
         Task<DigitalSignSkipReason> AddSkipReason(DigitalSignSkipReason skipReason);
+
+        Task<DigitalSignSkipReason> AutoSkipReason(DigitalSignSkipReason skipReason);
+
+        Task SetEposId(Guid orderId, string eposId);
     }
 }

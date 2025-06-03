@@ -28,6 +28,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
@@ -43,6 +44,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         private readonly ILegacyService legacyService;
 
+        private readonly ITmFacade tmFacade;
+
         private readonly ILogger<OteloBrandService> logger;
 
         public OteloBrandService(
@@ -53,6 +56,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBus bus,
             Abstractions.ICustomerService customerService,
             ILegacyService legacyService,
+            ITmFacade tmFacade,
             ILogger<OteloBrandService> logger)
             : base(brandApiService, bookingService, cache, bus)
         {
@@ -60,6 +64,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
             this.legacyService = legacyService;
             this.customerService = customerService;
+            this.tmFacade = tmFacade;
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
             this.logger = logger;
         }
@@ -438,6 +443,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         doc
                     };
                 }
+
+                // Transaction Manager Entry Point
+                this.tmFacade.AddFile(process, resultDocument);
             }
             catch (Exception e)
             {

@@ -1,13 +1,15 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using MassTransit;
-    using Microsoft.Extensions.Logging;
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
-    public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequestResponse>
+    public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequest>
     {
         private readonly ILogger logger;
         private readonly IBookingService bookingService;
@@ -20,20 +22,31 @@
             this.bookingService = bookingService;
         }
 
-        public async Task Consume(ConsumeContext<IOrderHistoryRequestResponse> context)
+        public async Task Consume(ConsumeContext<IOrderHistoryRequest> context)
         {
             try
             {
-                var orderHistory = await this.bookingService.AddOrderHistoryAsync(context.Message.OrderHistory);
+                var message = context.Message;
+                var ktmToken = message.KTMToken;
 
-                await context.RespondAsync<IOrderHistoryRequestResponse>(new
+                if (string.IsNullOrWhiteSpace(ktmToken))
                 {
-                    OrderHistory = orderHistory,
+                    var payloadDump = JsonConvert.SerializeObject(message);
+                    this.logger.LogError($"Order History Consumer: Missing KTM token in payload: {payloadDump}");
+
+                    ktmToken = EasyPrincipal.GetTokenValueForSystemPrincipal();
+                }
+
+                var orderHistory = await this.bookingService.AddOrderHistoryAsync(message.OrderHistory, ktmToken);
+
+                await context.RespondAsync<IOrderHistoryResponse>(new
+                {
+                    OrderHistory = orderHistory
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                this.logger.LogError("Unable to add order history");
+                this.logger.LogError(ex, "Unable to add order history");
                 throw;
             }
         }

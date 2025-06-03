@@ -13,6 +13,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using PdfSharp.Drawing;
     using PdfSharp.Pdf;
     using PdfSharp.Pdf.IO;
     using System;
@@ -77,6 +78,7 @@
 
                 string pdfString;
                 using PdfDocument outPdf = new PdfDocument();
+
                 for (int i = 1; i <= documents.Count; i++)
                 {
                     foreach (PdfPage page in documents[i - 1].Pages)

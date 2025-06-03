@@ -130,7 +130,7 @@
 
                 if (needNba && brand == BrandKeys.Vodafone)
                 {
-                    await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
+                   await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
                 }
             }
 
@@ -435,6 +435,11 @@
 
                             var tippData = await this.tippService.GetTippCellcode(result.NBAOfferID);
 
+                            if (tippData == null && vvlData == null)
+                            {
+                                continue;
+                            }
+
                             if (tippData != null)
                             {
                                 CategoryNBA categoryNBA = new CategoryNBA();
@@ -516,8 +521,7 @@
                                     {
                                         continue;
                                     }
-
-                                    var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
+                                    var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.Hardware.OsfKey == productSub.Sub && HardwareCacheHelper.GetHardwareCacheId(x) == product.BrandId);
 
                                     if (hardware == null)
                                     {
@@ -553,11 +557,16 @@
                                 }
 
                                 model.TariffTips.Add(nba);
-                                result.Void = currentDealer.Id;
-                                result.Msisdn = model.Msisdn;
                             }
 
+
+
+                            result.Void = currentDealer.Id;
+                            result.Msisdn = model.Msisdn;
+
                             result.Id = $"{result.Msisdn}-{result.NBAOfferID}";
+
+                            this.logger.LogInformation($"Attempting to upsert NBA result with Id: {result.Id}, Msisdn: {result.Msisdn}, OfferId: {result.NBAOfferID}, Void: {result.Void}");
 
                             var mongoFilter = Builders<RankedResult>.Filter.Eq("_id", result.Id) &
                                  Builders<RankedResult>.Filter.Eq(nameof(RankedResult.NBAOfferID), result.NBAOfferID) &

@@ -7,6 +7,7 @@
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Runtime.CompilerServices;
     using System.Text;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
@@ -30,7 +31,7 @@
 
     /// <summary>
     /// Author: sm
-    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged. 
+    /// Will provide an unambiguously way to create request and responses which are bieng automatically logged.
     /// </summary>
     public class BrandApiService : IBrandApiService
     {
@@ -89,7 +90,7 @@
             where T : IApiResponse<D>, new()
             where D : class, new()
         {
-            this.logger?.LogDebug($"Will call {request.Url}");
+            this.logger?.LogDebug($"Will call {request.Url}\r\n RequestId: {request.RequestId}");
 
             // 2023-10-01 sm add the model, since it may be changed during PrepareRequest
             var log = new LogWebRequest()
@@ -438,7 +439,7 @@
 
             if (s.Length < Defaults.MaxMessageBusSize)
             {
-               this.bus.Publish<LogWebRequest>(log);
+                this.bus.Publish<LogWebRequest>(log);
             }
 
             return result;
@@ -500,7 +501,107 @@
                 }
             }
 
+            this.logger.LogInformation("Request prepared successfuly.\n RequestId: {RequestId}", request.RequestId);
             return nr;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private T DeserializeFromJson<T>(string result)
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<T>(result);
+            }
+            catch (Exception ex)
+            {
+                this.logger?.LogError(ex, $"Failed to deserialize JSON: [{result}]");
+                this.logger?.LogError($"Deserialization failed for {typeof(T)}");
+                throw;
+            }
+        }
+
+        private void LogApiError(ApiError apiError)
+        {
+            if (this.logger == null)
+            {
+                return;
+            }
+
+            string serialized;
+
+            try
+            {
+                serialized = apiError.SerializeForLogging();
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, "Failed to properly serialize an API error, will dump the raw error instead.");
+
+                serialized = JsonConvert.SerializeObject(apiError, Formatting.Indented);
+            }
+
+            this.logger.LogError($"Request yielded an ApiError: {serialized}");
+        }
+
+        private ApiError DeserializeApiError(NetResult result)
+            => this.DeserializeFromJson<ApiError>(result.Raw);
+
+        private void ProcessApiError<T, D>(NetResult result, T response, ApiError deserializedApiError)
+            where T : IApiResponse<D>, new()
+            where D : class, new()
+        {
+            try
+            {
+                try
+                {
+                    response.Error = deserializedApiError ?? this.DeserializeApiError(result);
+
+                    response.Error.Inner = result.Request;
+                }
+                catch
+                {
+                    response.Error = new ApiError()
+                    {
+                        Detail = new ApiErrorDetail
+                        {
+                            Text = result.Raw,
+                        },
+                        Inner = result.Request,
+                        Status = Convert.ToInt32(result.StatusCode),
+                    };
+                }
+
+                if (response.Data == null)
+                {
+                    response.Data = new D();
+
+                    Easy.Domain.Shared.Error.EasyException errorData = null;
+
+                    if (response.Error.Detail == null && !string.IsNullOrEmpty(result.Raw))
+                    {
+                        errorData = new EasyException(ErrorCodes.Internal.ApiError, result.Raw);
+                    }
+                    else
+                    {
+                        errorData = new EasyException(ErrorCodes.Internal.ApiError, response.Error);
+                    }
+
+                    if (response.Data is IContainsError)
+                    {
+                        ((IContainsError)response.Data).AppendError(errorData);
+                    }
+                    else
+                    {
+                        var dyn = response.Data.ToDynamic();
+
+                        dyn.Error = errorData;
+                    }
+                }
+            }
+            catch
+            {
+                // no need to further processing is being stored.
+            }
         }
 
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
@@ -509,19 +610,20 @@
         {
             var response = new T();
 
-            // result.StatusCode = System.Net.HttpStatusCode.OK;
-            // result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}";
+            var isOkResponse = request.SuccessCodes.ToList().Contains((int)result.StatusCode);
+            var isApiError = !isOkResponse;
+            ApiError deserializedApiError = null;
 
             try
             {
-                if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
+                if (isOkResponse)
                 {
                     // v.g. check if the second pdf check will not kill otelo
-                    if (result.StatusCode != System.Net.HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
+                    if (result.StatusCode != HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
-                            response = JsonConvert.DeserializeObject<T>(result.Raw);
+                            response = this.DeserializeFromJson<T>(result.Raw);
                         }
                     }
 
@@ -537,23 +639,33 @@
                     {
                         if (response.Data == null)
                         {
-                            // ins some cases the response for a api is not the same and is being worked in ApplyAfter
+                            // in some cases the response for a api is not the same and is being worked in ApplyAfter
                             try
                             {
                                 if (typeof(IDynamicFieldResponse).IsAssignableFrom(typeof(T)))
                                 {
                                     var jsonParsed = JObject.Parse(result.Raw);
                                     var actualData = jsonParsed.Properties().First().Value.ToString();
-                                    response.Data = JsonConvert.DeserializeObject<D>(actualData);
+                                    response.Data = this.DeserializeFromJson<D>(actualData);
                                 }
                                 else
                                 {
-                                    response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                                    response.Data = this.DeserializeFromJson<D>(result.Raw);
                                 }
+                            }
+
+                            // MS: LDEV-2244: Sometimes, a code 422 for Otelo is an API Error, and sometimes it's an OK response
+                            // A dirty fix for now, if we can't deserialize a supposed OK response, we'll try to deserialize an error instead.
+                            catch (JsonSerializationException)
+                            {
+                                deserializedApiError = this.DeserializeApiError(result);
+                                this.logger.LogInformation($"Not an OK response, it has the structure of an APIError: {result.StatusCode}");
+                                isApiError = true;
                             }
                             catch (Exception ex)
                             {
                                 System.Diagnostics.Trace.WriteLine(ex);
+                                this.logger.LogError(ex, ex.Message);
                             }
                         }
 
@@ -568,67 +680,40 @@
                         }
                     }
                 }
-                else
+
+                if (isApiError)
                 {
-                    try
+                    response.Ok = false;
+                    response.Result = null;
+                    response.Data = null;
+
+                    this.ProcessApiError<T, D>(result, response, deserializedApiError);
+                }
+
+                // Log the response error
+                try
+                {
+                    var responseError = response.Error;
+
+                    if (responseError != null)
                     {
-                        try
-                        {
-                            response.Error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
-
-                            response.Error.Inner = result.Request;
-                        }
-                        catch
-                        {
-                            response.Error = new ApiError()
-                            {
-                                Detail = new ApiErrorDetail
-                                {
-                                    Text = result.Raw,
-                                },
-                                Inner = result.Request,
-                                Status = Convert.ToInt32(result.StatusCode),
-                            };
-                        }
-
-                        if (response.Data == null)
-                        {
-                            response.Data = new D();
-
-                            Easy.Domain.Shared.Error.EasyException errorData = null;
-
-                            if (response.Error.Detail == null && !string.IsNullOrEmpty(result.Raw))
-                            {
-
-                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw);
-                            }
-                            else
-                            {
-
-                                errorData = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error);
-                            }
-
-                            if (response.Data is IContainsError)
-                            {
-                                ((IContainsError)response.Data).AppendError(errorData);
-                            }
-                            else
-                            {
-                                var dyn = response.Data.ToDynamic();
-
-                                dyn.Error = errorData;
-                            }
-                        }
+                        this.LogApiError(responseError);
                     }
-                    catch
-                    {
-                        // no need to further processing is being stored.
-                    }
+                }
+                catch
+                {
+                    // No-op (If serialization/logging failed, there's nothing to do.)
                 }
             }
             catch (Exception ex)
             {
-                this.logger.LogError(ex.ToString());
+                var requestStr = request != null
+                                ? JsonHelper.Serialize(request.Model, JsonHelper.LogReduced)
+                                : "NULL";
+
+                this.logger.LogError(
+                                        ex,
+                                        $"Exception occured when trying to process response\r\nRequest:{requestStr}\r\nResult:\r\n {result?.Raw}");
             }
 
             response.Headers = result.Headers;
@@ -646,7 +731,7 @@
 
                 string s = System.IO.File.ReadAllText(name);
 
-                var mo = JsonConvert.DeserializeObject<MockObject>(s);
+                var mo = this.DeserializeFromJson<MockObject>(s);
 
                 var nr = new NetResult()
                 {

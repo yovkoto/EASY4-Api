@@ -15,14 +15,13 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Fibre.BusinessLogic.Abstractions;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Requests;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses.ValidateOrderConstraints;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Tivano.BusinessLogic.Abstractions;
-    using Light.Easy.Tivano.Domain.Response;
+    using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -37,8 +36,10 @@
         private readonly ICache cache;
         private readonly IBus bus;
         private readonly JournalBusService journalService;
+        private readonly ITmFacade tmFacade;
 
-        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus)
+        public TivanoBrandServiceClient(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandServiceClient> logger, IBookingService bookingService, ICache cache, IBus bus, ITmFacade tmFacade)
+
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -47,6 +48,7 @@
             this.bookingService = bookingService;
             this.bus = bus;
             journalService = new JournalBusService(this.bus);
+            this.tmFacade = tmFacade;
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
@@ -216,6 +218,9 @@
                 Name = res.PdfName,
                 Content = Convert.ToBase64String(res.Pdf)
             });
+
+            // Transaction Manager Entry Point
+            this.tmFacade.AddFile(target, res);
         }
 
         public Task PublishJournalAsync(

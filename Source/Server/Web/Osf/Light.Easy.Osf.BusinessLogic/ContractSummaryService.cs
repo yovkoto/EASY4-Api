@@ -1835,7 +1835,7 @@
                         var prod = order.GetProducts().ToList();
                         var pcat = this.pcatService.GetProductAsync(hw.SourceId).Result;
                         var epm = ContractSummaryService.containerCache.Hardware
-                            .Where(x => x.Id == product.Hardware[0].Id)
+                            .Where(x => HardwareCacheHelper.GetHardwareCacheId(x) == product.Hardware[0].Id)
                             .FirstOrDefault();
 
                         if (pcat != null && prod.Count() > 0)
@@ -1850,7 +1850,7 @@
                             {
                                 for (int i = 0; i < int.Parse(pcat.SlidingCalculator); i++)
                                 {
-                                    option.Prices.Values[i] = ((decimal)epm.MonthlyFee.Price) / 100;
+                                    option.Prices.Values[i] = ((decimal)epm.Hardware.MonthlyFee.Price) / 100;
                                 }
                             }
 

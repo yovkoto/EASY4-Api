@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Tivano.Domain.Response
+﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Responses
 {
     using System;
     using System.Collections.Generic;
@@ -13,16 +13,16 @@
         public new ActivationOrderPrintResponseRaw Data { get; set; }
         public void ApplyAfter(IApiRequest request)
         {
-            if (this.Result.StatusCode == System.Net.HttpStatusCode.NotAcceptable)
+            if (Result.StatusCode == System.Net.HttpStatusCode.NotAcceptable)
             {
-                var api = JsonConvert.DeserializeObject<ActivationOrderValidationError>(this.Result.Raw);
-                this.Data = new ActivationOrderPrintResponseRaw();
-                this.Data.AppendError(new Easy.Domain.Shared.Error.EasyException("406", api));
+                var api = JsonConvert.DeserializeObject<ActivationOrderValidationError>(Result.Raw);
+                Data = new ActivationOrderPrintResponseRaw();
+                Data.AppendError(new EasyException("406", api));
             }
-            else if (this.Result.StatusCode == System.Net.HttpStatusCode.OK)
+            else if (Result.StatusCode == System.Net.HttpStatusCode.OK)
             {
-                this.Data = new ActivationOrderPrintResponseRaw();
-                this.Data.Pdf = this.Result.ResponseAsBytes;
+                Data = new ActivationOrderPrintResponseRaw();
+                Data.Pdf = Result.ResponseAsBytes;
             }
         }
     }
@@ -35,7 +35,7 @@
         public object Context { get; set; }
         public byte[] Pdf { get; set; }
         public string PdfName { get; set; }
-        public void AppendError(EasyException error) => this.Error = error;
+        public void AppendError(EasyException error) => Error = error;
         public object GetData() => throw new NotImplementedException();
     }
 

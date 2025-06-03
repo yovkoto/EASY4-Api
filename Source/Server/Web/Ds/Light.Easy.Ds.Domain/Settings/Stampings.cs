@@ -8,6 +8,8 @@
 
         public DsStamping Dsl { get; set; }
 
+        public DsStamping DslBookService { get; set; }
+
         public DsStamping DslConsent { get; set; }
 
         public DsStamping Vf { get; set; }
@@ -28,15 +30,17 @@
 
         public DsStamping CableSepa { get; set; }
 
-        public DsStamping TivanoPorting1 { get; set; }
+        public DsStamping TivanoDsl2Porting1 { get; set; }
 
-        public DsStamping TivanoPorting2 { get; set; }
+        public DsStamping TivanoDsl2Porting2 { get; set; }
 
-        public DsStamping TivanoActivation1 { get; set; }
+        public DsStamping TivanoDsl2Activation1 { get; set; }
 
-        public DsStamping TivanoActivation2 { get; set; }
+        public DsStamping TivanoDsl2Activation2 { get; set; }
 
         public DsStamping TivanoConsent { get; set; }
+
+        public DsStamping Dsl2Consent { get; set; }
 
         public string VfCustomerTag { get; set; }
 

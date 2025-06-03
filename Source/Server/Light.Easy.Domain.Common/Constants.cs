@@ -66,6 +66,15 @@
             public const string MongoDefault = "MongoDefault";
         }
 
+        public static class Environments
+        {
+            public const string Production = "Production";
+            public const string Test = "Test";
+            public const string Staging = "Staging";
+            public const string Development = "Development";
+            public static string[] ProdStage = new string[] { Production, Staging };
+        }
+
         public static class CacheLifetimes
         {
             public const int CacheOneDayMinutes = 1440; // 60 minutes * 24 (1 day) hours = 1440 minutes
@@ -121,6 +130,8 @@
                 public const string UnsupportedType = "99x0000004-500";
 
                 public const string InvalidApiResponse = "99d0000005-{0}";
+
+                public const string UnsupportedEnvironment = "99x0000006-400";
             }
 
             public static class Brand
@@ -189,6 +200,8 @@
                     public const string CreateLeadRequestError = "7x0600035-400";
                     public const string UpdateLeadRequestError = "7x0600036-400";
                     public const string RvnIdMissing = "7x0600037-400";
+
+                    public const string OsfContractSummaryConfirmationNotAllowedOnStage = "7x0600038-403";
                 }
 
                 public static class Ds
@@ -208,6 +221,9 @@
                     public const string ArchiveZipFailed = "7x1600013-500";
                     public const string DsConfigurationError = "7x1600014-500";
                     public const string DSArchiveFileCleaningError = "7x1600015-500";
+                    public const string NoArchiveOnStage = "7x1600016-403";
+                    public const string CallbackUrlNotResitered = "7x1600017-500";
+                    public const string CallbackDataNotAvailable = "7x1600018-500";
                 }
 
                 public static class Tivano
@@ -337,6 +353,8 @@
                     public const string UserHasPenalty = "7x0900049-403";
                     public const string ElearningNotFound = "7x0900050-500";
                     public const string ActivationCodeHasConflicted = "7x0900051-409";
+                    public const string ConfigRulesIsNotAllowedForVoid = "7x0900052-401";
+
                 }
             }
 

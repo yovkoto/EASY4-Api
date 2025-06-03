@@ -1144,7 +1144,6 @@ begin
 			[State] [int] NULL,
 			[ParkingEnabled] [bit] NOT NULL,
 			[TanAuthDateSet] [datetime2](7) NULL,
-			[KabelOrderState] [bit] NOT NULL,
 			[BookHardwarelistBNTmnpDCS] [bit] NOT NULL,
 			[FraudCounter] [bit] NOT NULL,
 			[BuvLimit] [bit] NOT NULL,
@@ -1167,8 +1166,6 @@ begin
 		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__VfVvl__1C0818FF]  DEFAULT (CONVERT([bit],(0))) FOR [VfVvlHardware];
 
 		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__Parki__20CCCE1C]  DEFAULT (CONVERT([bit],(0))) FOR [ParkingEnabled];
-
-		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__Kabel__2E26C93A]  DEFAULT (CONVERT([bit],(0))) FOR [KabelOrderState];
 
 		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__BookH__2F1AED73]  DEFAULT (CONVERT([bit],(0))) FOR [BookHardwarelistBNTmnpDCS];
 

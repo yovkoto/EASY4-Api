@@ -36,7 +36,7 @@
 
         public HashSet<ProductDTO> Products { get; set; }
 
-        public HashSet<HardwareDTO> Hardware { get; set; }
+        public HashSet<HardwareGroupedByKeyAndBrand> Hardware { get; set; }
 
         public HashSet<OptionDTO> Options { get; set; }
 
@@ -102,7 +102,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.Hardware = JsonConvert.DeserializeObject<HashSet<HardwareDTO>>(res.Raw);
+                    this.Hardware = JsonConvert.DeserializeObject<HashSet<HardwareGroupedByKeyAndBrand>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()

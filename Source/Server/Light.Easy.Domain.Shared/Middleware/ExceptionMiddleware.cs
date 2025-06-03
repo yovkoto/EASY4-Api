@@ -72,6 +72,13 @@
 
                 this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
 
+                var innerEx = e.InnerException;
+
+                if (innerEx != null)
+                {
+                    this.logger.LogError(innerEx, $"Inner exception in Exception Middleware: {innerEx.Message}");
+                }
+
                 await this.HandleExceptionAsync(httpContext, e);
             }
         }

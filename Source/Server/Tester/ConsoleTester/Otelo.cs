@@ -15,6 +15,7 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
@@ -23,13 +24,15 @@
         private readonly IBookingService bookingService;
         private readonly OteloBrandService brandOtelo;
         private readonly IBus bus;
+        private readonly ITrnManagerServiceClient trnManagerService;
 
-        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ILogger<OteloBrandService> logger)
+        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ITrnManagerServiceClient trnManagerService, ILogger<OteloBrandService> logger)
             : base("otelo", mapper)
         {
             this.bookingService = bookingService;
             this.bus = bus;
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null, null, logger);
+            this.trnManagerService = trnManagerService;
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null, null, this.trnManagerService, logger);
         }
 
         public override async Task Run()

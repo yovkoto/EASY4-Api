@@ -59,6 +59,10 @@
 
         public bool ShouldPerformSecurityCheck { get; set; }
 
+        public string Msisdn { get; set; }
+
+        public string UniqueContractId { get; set; }
+
         public object GetTags(DocumentDTO file, Stampings stampings)
         {
             if (stampings == null)
@@ -68,13 +72,20 @@
 
             if (this.Brand == BrandKeys.Dsl)
             {
+                var stampingTag = stampings.Dsl;
+
+                if (this.BusinessCase == EBusinessCase.bookService)
+                {
+                    stampingTag = stampings.DslBookService;
+                }
+
                 if (this.Consent)
                 {
-                    return new object[] { stampings.Dsl, stampings.DslConsent };
+                    return new object[] { stampingTag, stampings.DslConsent };
                 }
 
                 // prev: return this.GetTagsEpos();
-                return new object[] { stampings.Dsl };
+                return new object[] { stampingTag };
             }
             else if (this.Brand == BrandKeys.Vodafone)
             {
@@ -159,19 +170,19 @@
                 {
                     if (this.Consent)
                     {
-                        return new object[] { stampings.TivanoPorting1, stampings.TivanoPorting2, stampings.TivanoConsent };
+                        return new object[] { stampings.TivanoDsl2Porting1, stampings.TivanoDsl2Porting2, this.Brand == BrandKeys.Tivano ? stampings.TivanoConsent : stampings.Dsl2Consent };
                     }
 
-                    return new object[] { stampings.TivanoPorting1, stampings.TivanoPorting2 };
+                    return new object[] { stampings.TivanoDsl2Porting1, stampings.TivanoDsl2Porting2 };
                 }
                 else
                 {
                     if (this.Consent)
                     {
-                        return new object[] { stampings.TivanoActivation1, stampings.TivanoActivation2, stampings.TivanoConsent };
+                        return new object[] { stampings.TivanoDsl2Activation1, stampings.TivanoDsl2Activation2, this.Brand == BrandKeys.Tivano ? stampings.TivanoConsent : stampings.Dsl2Consent };
                     }
 
-                    return new object[] { stampings.TivanoActivation1, stampings.TivanoActivation2 };
+                    return new object[] { stampings.TivanoDsl2Activation1, stampings.TivanoDsl2Activation2 };
                 }
             }
             else

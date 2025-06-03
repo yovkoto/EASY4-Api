@@ -14,13 +14,10 @@
   </ItemGroup>
 
   <ItemGroup>
-      <PackageReference Include="NEST" Version="7.17.5" />
       <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.20.1" />
-    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.2" />
   </ItemGroup>
 
   <ItemGroup>
@@ -47,6 +44,8 @@
     <ProjectReference Include="..\..\Bridge\Light.Easy.Bridge.Abstractions\Light.Easy.Bridge.Abstractions.csproj" />
     <ProjectReference Include="..\..\Bridge\Light.Easy.Bridge.BusinessLogic\Light.Easy.Bridge.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\Epm\Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.BusinessLogic\Light.Easy.Web.Support.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Gateway.Abstractions\Light.Easy.Gateway.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Gateway.BusinessLogic\Light.Easy.Gateway.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
