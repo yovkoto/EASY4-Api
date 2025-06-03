@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Consumers
 {
-    using Amazon.Runtime.Internal.Transform;
     using Easy.Domain.Common.Enums;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;

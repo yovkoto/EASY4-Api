@@ -205,7 +205,8 @@ namespace Light.Easy.Ds.BusinessLogic
                         Details = JsonObject.ToString(responseJson)
                     });
 
-                    await this.easyService.SetOrderEposId(new SetEposIdRequest {
+                    await this.easyService.SetOrderEposId(new SetEposIdRequest
+                    {
                         OrderId = Guid.Parse(signStartRequest.OrderId),
                         EposId = signStartRequest.UniqueContractId
                     });
@@ -371,7 +372,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 result.AddFile(new ArchiveFile
                 {
                     IsHeader = false,
-                    FileName = d.Name,
+                    // 2025-06-03 sm: ensure the new prolongated name does not go to pares
+                    FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty),
                     BinaryData = d.Content
                 });
             }
@@ -556,8 +558,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     new ConfirmSessionParam
                     {
                         Key = EConfirmParamKey.ORDER_ID.ToString(),
-                        //Value = this.GetOrderId(order.Created, order.Creator)
-                        Value = order.EposId
+                        Value = this.GetOrderId(order)
                     },
                 },
                 Documents = new List<ConfirmSessionDocument>()
@@ -652,8 +653,22 @@ namespace Light.Easy.Ds.BusinessLogic
             return ch;
         }
 
-        private string GetOrderId(DateTime date, string username) => $"{date.ToString(Defaults.EposOrderDate)}{username.Replace("-", string.Empty)}";
+        private string GetOrderId(OrderDTO order)
+        {
+            if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness || order.BrandId == BrandKeys.Dsl)
+            {
+                if (string.IsNullOrEmpty(order.EposId))
+                {
+                    throw new EasyException(ErrorCodes.Container.Ds.EposIdEmpty);
+                }
 
+                return order.EposId;
+            }
+            else
+            {
+                return $"{order.Created.ToString(Defaults.EposOrderDate)}{order.Creator.Replace("-", string.Empty)}";
+            }
+        }
         /// <summary>
         /// Fallback function to handle direct uploads and not a bus push.
         /// </summary>
