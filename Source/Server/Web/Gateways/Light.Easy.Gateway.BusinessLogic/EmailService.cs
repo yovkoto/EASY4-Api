@@ -5,17 +5,14 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Domain.Email;
-    using System;
     using System.Collections;
     using System.IO;
     using System.Linq;
     using System.Net;
     using System.Net.Mail;
     using System.Reflection;
-    using System.Security;
     using System.Text;
     using System.Threading.Tasks;
-    using ZstdSharp;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EmailService : IEmailService

@@ -22,14 +22,17 @@
     {
         private readonly IHubContext<EmailNotificationHub, IEmailNotificationHub> hubContext;
         private readonly IBus bus;
+        private readonly IEmailNotificationService service;
 
         public EmailNotificationController(
             IHubContext<EmailNotificationHub,
             IEmailNotificationHub> hubContext,
-            IBus bus)
+            IBus bus,
+            IEmailNotificationService service)
         {
             this.hubContext = hubContext;
             this.bus = bus;
+            this.service = service;
         }
 
         [HttpGet("[action]")]
@@ -40,9 +43,7 @@
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
                 async () =>
                 {
-                    var passwordsToBeChangedEmails = new List<string>() { };
-                    var blockedUserLoginEmails = new List<string>() { };
-                    var deletedAccountEmails = new List<string>() { };
+                    await this.service.SendEmailReminders();
 
                     return new VoidResponseDTO();
                 }, null, null);
