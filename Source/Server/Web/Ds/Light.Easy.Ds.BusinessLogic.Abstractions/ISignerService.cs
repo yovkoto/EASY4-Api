@@ -20,9 +20,9 @@
 
         Task<OrderDTO> Archive(ArchiveModel config);
 
-        Task<Archive> PrepareArchive(string externalOrderId);
+        Task<Archive> PrepareArchive(string externalOrderId, DigitalSignArchiveDTO archive = null);
 
-        Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId);
+        Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId);
 
         Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId);
     }

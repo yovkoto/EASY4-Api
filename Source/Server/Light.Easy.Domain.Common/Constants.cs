@@ -224,6 +224,7 @@
                     public const string NoArchiveOnStage = "7x1600016-403";
                     public const string CallbackUrlNotResitered = "7x1600017-500";
                     public const string CallbackDataNotAvailable = "7x1600018-500";
+                    public const string EposIdEmpty = "7x1600019-500";
                 }
 
                 public static class Tivano

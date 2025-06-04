@@ -1240,6 +1240,8 @@
                 user.Email = deletedAt;
                 user.Mobile = deletedAt;
 
+                user.Status = EUserStatus.inactive;
+
                 this.logger.LogInformation($"Preparing to update user with Id {user.Id}");
             }
 

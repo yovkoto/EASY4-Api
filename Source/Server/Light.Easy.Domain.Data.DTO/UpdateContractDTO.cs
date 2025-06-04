@@ -15,6 +15,8 @@
         [Required]
         public Guid OrderId { get; set; }
 
+        public string EposId { get; set; }
+
         public string CustomerId { get; set; }
 
         public string ContractId { get; set; }
