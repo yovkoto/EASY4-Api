@@ -681,6 +681,10 @@
                     }
                 }
 
+                // The ApplyAfter() set the Data property on some occasions, so that can be considered a hint that the error is not an error
+                // see ValidateAddressResponse (Otelo) for reference.
+                isApiError = isApiError && response.Data == null;
+
                 if (isApiError)
                 {
                     response.Ok = false;
