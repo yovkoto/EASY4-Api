@@ -351,6 +351,11 @@ namespace Light.Easy.Ds.BusinessLogic
                 .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.IdAdditional)
                 .ToList();
 
+            if (docs == null || docs.Count == 0)
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.MissingDocuments);
+            }
+
             await this.Load(docs);
 
             Archive result = new Archive(order.Data);
@@ -669,6 +674,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 return $"{order.Created.ToString(Defaults.EposOrderDate)}{order.Creator.Replace("-", string.Empty)}";
             }
         }
+
         /// <summary>
         /// Fallback function to handle direct uploads and not a bus push.
         /// </summary>

@@ -33,7 +33,7 @@
             }
 
             // if the idnowid is given the take only this files in consideration.
-            var t = filter.IsNullOrEmpty() ? this.Documents : this.Documents.Where(x => x.Name.Contains(filter)).ToList();
+            var t = filter.IsNullOrEmpty() ? this.Documents : this.Documents.Where(x => x.Name.ToLower().Contains(filter.ToLower())).ToList();
 
             return t.GroupBy(x => x.Type)
                 .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.Created).First())
