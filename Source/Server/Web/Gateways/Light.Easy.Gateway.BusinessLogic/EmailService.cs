@@ -12,8 +12,10 @@
     using System.Net;
     using System.Net.Mail;
     using System.Reflection;
+    using System.Security;
     using System.Text;
     using System.Threading.Tasks;
+    using ZstdSharp;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EmailService : IEmailService
@@ -37,8 +39,8 @@
                                    ?? throw new EasyException("Executive assemble path not found");
             var templateLayout = EEmailType.Layout.GetDescription() + ".html";
 
-            var templateLayoutPath = Path.Combine(execAssemblyPath, "../../../StaticData/EmailTemplates/Shared",
-                templateLayout);
+            var templateLayoutPath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\Shared",
+                templateLayout));
 
             if (!File.Exists(templateLayoutPath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -46,7 +48,7 @@
 
             var emailTemplateName = emailRequest.EmailType.GetDescription() + ".html";
             var emailTemplatePath =
-                Path.Combine(execAssemblyPath, @"../../../StaticData/EmailTemplates/", emailTemplateName);
+                Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\", emailTemplateName));
 
             if (!File.Exists(emailTemplatePath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -65,8 +67,8 @@
                 if (!(kvp.Value is string) && kvp.Value is IEnumerable)
                 {
                     var emailTemplatePartialName = emailRequest.EmailType.GetDescription() + "Partial.html";
-                    var emailTemplatePartialPath = Path.Combine(execAssemblyPath,
-                        @"../../../StaticData/EmailTemplates/Partial/", emailTemplatePartialName);
+                    var emailTemplatePartialPath = Path.GetFullPath(Path.Combine(execAssemblyPath,
+                        @"..\..\..\StaticData\EmailTemplates\Partial\", emailTemplatePartialName));
 
                     if (!File.Exists(emailTemplatePath))
                         throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -93,8 +95,8 @@
                 }
             }
 
-            var stylesTemplatePath = Path.Combine(execAssemblyPath, "../../../StaticData/EmailTemplates/Styles/",
-                Email.TemplateNames.Styles);
+            var stylesTemplatePath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\Styles\",
+                Email.TemplateNames.Styles));
 
             if (!File.Exists(stylesTemplatePath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -103,19 +105,45 @@
             var layoutStringBuilder = new StringBuilder(File.ReadAllText(templateLayoutPath));
             layoutStringBuilder.Replace(Email.Placeholders.Style, File.ReadAllText(stylesTemplatePath));
             layoutStringBuilder.Replace(Email.Placeholders.Title,
-                emailRequest.Properties.Keys.First(x => x.ToLower() == Email.Properties.Title));
+                emailRequest.Properties.First(x => x.Key.ToLower() == Email.Properties.Title).Value);
             layoutStringBuilder.Replace(Email.Placeholders.Template, templateStringBuilder.ToString());
 
             var mailMessage = new MailMessage
             {
                 From = new MailAddress(fromAddress),
-                Subject = emailRequest.EmailType.GetDescription(),
+                Subject = this.GetSubject(emailRequest.EmailType),
                 Body = layoutStringBuilder.ToString(),
                 IsBodyHtml = true
             };
             mailMessage.To.Add(emailRequest.To);
-            
+
             await smtpClient.SendMailAsync(mailMessage);
+        }
+
+        private string GetSubject(EEmailType emailType)
+        {
+            return emailType switch
+            {
+                EEmailType.DeleteUser => "vf-EASY - Zugang wird gelöscht!",
+                EEmailType.Layout => emailType.GetDescription(),
+                EEmailType.CancellationRelease => "vf-EASY",
+                EEmailType.CancellationReminder => "vf-EASY",
+                EEmailType.Fraud => "vf-EASY",
+                EEmailType.NginxRestart => "vf-EASY",
+                EEmailType.Password => "vf-EASY",
+                EEmailType.Password7Days => "vf-EASY - Kennwort läuft ab!",
+                EEmailType.Raw => "vf-EASY",
+                EEmailType.RawSubject => "vf-EASY",
+                EEmailType.ResetPassword => "vf-EASY",
+                EEmailType.TemoInitialOteloDyn => "vf-EASY - Temo",
+                EEmailType.TemoInitialVfDyn => "vf-EASY - Temo",
+                EEmailType.TemoReminderDyn => "vf-EASY - Temo",
+                EEmailType.TemoReminderOteloDyn => "vf-EASY - Temo",
+                EEmailType.TemoReminderVfDyn => "vf-EASY - Temo",
+                EEmailType.Welcome => "vf-EASY",
+                EEmailType.LoadBalancerWarning => "vf-EASY",
+                _ => "vf-EASY"
+            };
         }
     }
 }

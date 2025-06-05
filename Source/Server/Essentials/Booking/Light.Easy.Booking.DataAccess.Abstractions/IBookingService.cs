@@ -67,5 +67,7 @@
         Task<DigitalSignSkipReason> AddSkipReason(DigitalSignSkipReason skipReason);
 
         Task<DigitalSignSkipReason> AutoSkipReason(DigitalSignSkipReason skipReason);
+
+        Task SetEposId(Guid orderId, string eposId);
     }
 }

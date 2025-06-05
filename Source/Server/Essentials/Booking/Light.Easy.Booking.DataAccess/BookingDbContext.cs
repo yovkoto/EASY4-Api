@@ -59,6 +59,8 @@
 
         public DbSet<HardwareContract> HardwareContract { get; set; }
 
+        public DbSet<DigitalSignArchive> DigitalSignArchive { get; set; }
+
         public DbSet<Hardware> Hardware { get; set; }
 
         public DbSet<Contract> Contract { get; set; }

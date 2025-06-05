@@ -100,5 +100,18 @@
                 Model = item
             }
         });
+
+        public async Task SetOrderEposId(SetEposIdRequest item) => await this.apiService.RunAsync<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest()
+        {
+            Url = NetPath.Combine(this.gate.Url, "booking/setEposId"),
+            Method = HttpMethod.Patch,
+            NoBrandRelatedRequest = true,
+            Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem()),
+            Model = new OperationContext()
+            {
+                Id = Guid.NewGuid(),
+                Model = item
+            }
+        });
     }
 }
