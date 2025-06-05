@@ -81,6 +81,7 @@
                             model.NoIdScanRequired,
                             model.ShouldPerformSecurityCheck,
                             model.Msisdn,
+                            model.UniqueContractId,
                             DsSettings = this.settings,
                         }, timeout: RequestTimeout.None);
 
@@ -129,9 +130,9 @@
             }
         }
 
-        [HttpGet("[action]/{orderId}")]
+        [HttpGet("[action]/{orderId}/{idnowOrderId}")]
         [AuthorizeRoles(Roles.PortalAdministrator)]
-        public async Task<IActionResult> ReDownload(Guid orderId, [FromQuery] bool clear) =>
+        public async Task<IActionResult> ReDownload(Guid orderId, string idnowOrderId, [FromQuery] bool clear) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
@@ -148,17 +149,17 @@
                         });
                     }
 
-                    return BaseWrapperResponse.Ok(await this.signerService.TriggerDownload(orderId));
+                    return BaseWrapperResponse.Ok(await this.signerService.TriggerDownload(orderId, idnowOrderId));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
 
         /// <summary>
-            /// Will be called after a document was successfully signed on the remote side.
-            /// </summary>
-            /// <param name="orderId">Remote orderid.</param>
-            /// <param name="ref">Easy orderid.</param>
-            /// <returns>200 on success.</returns>
+        /// Will be called after a document was successfully signed on the remote side.
+        /// </summary>
+        /// <param name="orderId">Remote orderid.</param>
+        /// <param name="ref">Easy orderid.</param>
+        /// <returns>200 on success.</returns>
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [HttpGet("[action]")]
@@ -241,17 +242,17 @@
         /// This method will exeute the confirmation on the remote system.
         /// </summary>
         /// <param name="id">The id of the order being confirmed.</param>
-        /// <param name="target">The strategy which will be used.</param>
+        /// <param name="backup">The strategy which will be used.</param>
         /// <returns>The header file complete.</returns>
         [HttpPut]
         [EnvironmentRestriction(Constants.Environments.Production)]
         [AuthorizeRoles(Roles.PortalAdministrator)]
         [Route("~/[controller]/confirm/{id}/silent/{backup}")]
-        public async Task<IActionResult> ConfirmSilent(Guid id, EDsBackups target) =>
+        public async Task<IActionResult> ConfirmSilent(Guid id, EDsBackups backup) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    var a = await this.signerService.Archive(this.CreateModel(id, target));
+                    var a = await this.signerService.Archive(this.CreateModel(id, backup));
 
                     return BaseWrapperResponse.Ok(new { OrderId = id, Creator = a.Creator, SessionId = a.ArchiveSessionId});
                 },

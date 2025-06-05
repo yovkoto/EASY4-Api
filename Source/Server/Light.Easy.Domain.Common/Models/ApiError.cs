@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Common.Models
 {
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
@@ -73,8 +74,10 @@
                         ObfuscateContents(credentials, "password");
                     }
 
-                    // Add other structures below.
-                    return jo.ToString(Formatting.Indented);
+                    var obfuscatedApiError = this.CloneJson();
+                    obfuscatedApiError.Inner = jo.ToString(Formatting.Indented);
+
+                    return JsonConvert.SerializeObject(obfuscatedApiError, Formatting.Indented);
                 }
             }
 

@@ -226,5 +226,20 @@
                 },
                 null, null);
         }
+
+        [HttpPatch("[action]")]
+        public async Task<IActionResult> SetEposId(OperationContextTyped<SetEposIdRequest> context)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    var model = context.GetModel();
+
+                    await this.bookingService.SetEposId(model.OrderId, model.EposId);
+
+                    return new VoidResponseDTO();
+                },
+                null, null);
+        }
     }
 }

@@ -6,6 +6,7 @@
     using System.ComponentModel.DataAnnotations.Schema;
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Base;
@@ -22,16 +23,19 @@
         /// <summary>
         /// Will deliver the newst document by type.
         /// </summary>
+        /// <param name="filter">Additional filter for the set of data.</param>
         /// <returns>List<see cref="DocumentDTO"/>.</returns>
-        public List<DocumentDTO> GetActual()
+        public List<DocumentDTO> GetActual(string filter = null)
         {
             if (this.Documents == null)
             {
                 return null;
             }
 
-            return this.Documents
-                .GroupBy(x => x.Type)
+            // if the idnowid is given the take only this files in consideration.
+            var t = filter.IsNullOrEmpty() ? this.Documents : this.Documents.Where(x => x.Name.Contains(filter)).ToList();
+
+            return t.GroupBy(x => x.Type)
                 .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.Created).First())
                 .Select(x => x.Value)
                 .ToList();
