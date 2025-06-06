@@ -618,8 +618,10 @@
             {
                 if (isOkResponse)
                 {
+                    var httpStatusCode = result.StatusCode;
+
                     // v.g. check if the second pdf check will not kill otelo
-                    if (result.StatusCode != HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
+                    if (httpStatusCode != HttpStatusCode.NoContent && !(response is IApiSkipDirectTypeSer))
                     {
                         if (result.Response == null || (result.Response != null && result.Response.ContentType != HttpContentType.ApplicationPdfUTF))
                         {
@@ -650,7 +652,15 @@
                                 }
                                 else
                                 {
-                                    response.Data = this.DeserializeFromJson<D>(result.Raw);
+                                    // MS:06.06.2025 - See ValidateAddressResponse (Otelo) for reference (422).
+                                    if (response is IHasCustomResponseProcessing ihcrp && ihcrp.CustomProcessors.ContainsKey(httpStatusCode))
+                                    {
+                                        ihcrp.CustomProcessors[httpStatusCode](request);
+                                    }
+                                    else
+                                    {
+                                        response.Data = this.DeserializeFromJson<D>(result.Raw);
+                                    }
                                 }
                             }
 
