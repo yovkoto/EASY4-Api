@@ -15,6 +15,8 @@
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
@@ -103,6 +105,9 @@
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
         {
+            // g.p. remove the callback as active in order to stop sending requests for this order
+            this.RemoveActiveDsCallback(process.Current.Id);
+
             var existing = await this.GetProcess(process.Id);
 
             var postDelete = new List<object>();
@@ -1066,6 +1071,11 @@
             }
 
             return forRemoval;
+        }
+
+        private void RemoveActiveDsCallback(Guid orderId)
+        {
+            DsCallbackHandlerService.RemoveCallbackRequestData(orderId);
         }
     }
 }
