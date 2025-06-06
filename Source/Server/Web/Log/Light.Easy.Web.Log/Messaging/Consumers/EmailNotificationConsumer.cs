@@ -24,7 +24,7 @@
         {
             try
             {
-                this.logger.LogInformation($"Logger:EmailNotificationModel for {context.Message.Email}");
+                this.logger.LogInformation($"Logger:Log EmailNotification for {context.Message.Email}");
 
                 await this.emailNotificationService.Log(context.Message);
             }

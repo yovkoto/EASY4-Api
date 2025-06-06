@@ -1,14 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
     using System;
-
-    public enum ENotificationType
-    {
-        Undefined = 0,
-        PasswordChange = 1,
-        UserBlock = 2,
-        UserDelete = 4
-    }
+    using Light.Easy.Domain.Common.Enums;
 
     public class SentEmailNotificationEntity : LogEntityBase
     {
@@ -23,7 +16,7 @@
 
         public string Email { get; set; }
 
-        public ENotificationType Type { get; set; }
+        public EEmailNotificationType Type { get; set; }
 
         public string Subject { get; set; }
     }
