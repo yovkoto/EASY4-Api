@@ -36,8 +36,7 @@
         }
 
         [HttpGet("[action]")]
-        [AllowAnonymous]
-        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> StartReminder()
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
@@ -50,8 +49,7 @@
         }
 
         [HttpPost("[action]")]
-        [AllowAnonymous]
-        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Log(EmailNotificationModel model)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(

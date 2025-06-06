@@ -1,10 +1,13 @@
 ﻿namespace Light.Easy.Gateway.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Domain.Email;
+    using Microsoft.Extensions.Configuration;
+    using System;
     using System.Collections;
     using System.IO;
     using System.Linq;
@@ -19,6 +22,10 @@
     {
         private readonly SmtpClient smtpClient;
         private readonly string fromAddress;
+        private readonly string host;
+        private readonly int port;
+        private readonly string username;
+        private readonly string password;
 
         public EmailService(string host, int port, string fromAddress, string username, string password)
         {
@@ -28,6 +35,10 @@
                 EnableSsl = true
             };
             this.fromAddress = fromAddress;
+            this.host = host;
+            this.port = port;
+            this.username = username; 
+            this.password = password;
         }
 
         public async Task<MailMessage> SendEmailAsync(SendEmailRequest emailRequest)
@@ -112,9 +123,17 @@
                 Body = layoutStringBuilder.ToString(),
                 IsBodyHtml = true
             };
+
             mailMessage.To.Add(emailRequest.To);
 
-            await smtpClient.SendMailAsync(mailMessage);
+            using (var smtp = new SmtpClient(host, port))
+            {
+                smtp.Credentials = new NetworkCredential(username, password);
+                smtp.EnableSsl = true;
+
+                await smtp.SendMailAsync(mailMessage);
+            }
+            
             return mailMessage;
         }
 
