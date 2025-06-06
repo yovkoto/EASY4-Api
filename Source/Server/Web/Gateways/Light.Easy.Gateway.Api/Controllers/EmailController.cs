@@ -6,6 +6,7 @@
     using Light.Easy.Gateway.Domain.Email;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using static NPOI.HSSF.Util.HSSFColor;
 
     public class EmailController(IEmailService emailService, IBus bus) : EasyBaseController
     {
@@ -18,10 +19,8 @@
 
             using (var req = client.Create(new EmailSenderMessageRequest { EmailRequest = emailRequest, }, timeout: RequestTimeout.None))
             {
-                var response = await req.GetResponse<EmailSenderMessageResponse>();
+                return this.Ok(await req.GetResponse<EmailSenderMessageResponse>());
             }
-
-            return Ok("Email sent successfully");
         }
     }
 }

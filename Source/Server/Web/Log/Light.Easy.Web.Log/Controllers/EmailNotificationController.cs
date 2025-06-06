@@ -12,6 +12,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -21,19 +22,34 @@
     {
         private readonly IHubContext<EmailNotificationHub, IEmailNotificationHub> hubContext;
         private readonly IBus bus;
+        private readonly IEmailNotificationService service;
 
         public EmailNotificationController(
             IHubContext<EmailNotificationHub,
             IEmailNotificationHub> hubContext,
-            IBus bus)
+            IBus bus,
+            IEmailNotificationService service)
         {
             this.hubContext = hubContext;
             this.bus = bus;
+            this.service = service;
+        }
+
+        [HttpGet("[action]")]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> StartReminder()
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
+                {
+                    await this.service.SendEmailReminders();
+
+                    return new VoidResponseDTO();
+                }, null, null);
         }
 
         [HttpPost("[action]")]
-        [AllowAnonymous]
-        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Log(EmailNotificationModel model)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
