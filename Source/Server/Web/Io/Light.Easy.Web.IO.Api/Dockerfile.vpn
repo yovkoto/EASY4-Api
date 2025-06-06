@@ -1,0 +1,37 @@
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+
+WORKDIR /build2
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    charon-systemd \
+    strongswan-swanctl \
+    libstrongswan-standard-plugins \
+    libstrongswan-extra-plugins \
+    iptables \
+    net-tools \
+    iputils-ping \
+    procps \
+    iproute2 netcat-openbsd \
+    && rm -rf /var/lib/apt/lists/*
+
+ARG BuildPathSuffix
+COPY ${BuildPathSuffix} .
+
+# EXPOSE 5017
+
+# EXPOSE 500/udp
+# EXPOSE 4500/udp
+
+COPY ./vpn/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY ./vpn/swanctl.conf /etc/swanctl/swanctl.conf
+COPY ./vpn/snat-updown.sh /etc/swanctl/snat-updown.sh
+
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENTRYPOINT ["bash", "/usr/local/bin/entrypoint.sh"]
+
+# cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Io\Light.Easy.Web.IO.Api
+# docker build --build-arg BuildPathSuffix=./bin/Debug/net8.0 -t ioms:latest -f Dockerfile.vpn .
+# docker run --rm --name ioms --privileged --network easy4-dev_backend --cap-add=NET_ADMIN -p 500:500/udp -p 4500:4500/udp -p 5017:5017 -e ASPNETCORE_ENVIRONMENT=Development -e ASPNETCORE_URLS=http://+:5017 -v "$env:USERPROFILE/appsettings.Docker.Shared.json:/root/appsettings.Shared.json" -v "${PWD}/bin/Debug/net8.0:/build2" -v "$appdata/Microsoft/UserSecrets/io/secrets.json:/root/.microsoft/usersecrets/io/secrets.json" ioms:latest
+
+# docker run --rm --name ioms --network easy4-dev_backend --privileged -p 5017:5017 -p 500:500/udp -p 4500:4500/udp --cap-add=NET_ADMIN -e ASPNETCORE_ENVIRONMENT=Development -e ASPNETCORE_URLS=http://0.0.0.0:5017 -v "$env:USERPROFILE/appsettings.Docker.Shared.json:/root/appsettings.Shared.json" -v "${PWD}/bin/Debug/net8.0:/build2" -v "$appdata/Microsoft/UserSecrets/io/secrets.json:/root/.microsoft/usersecrets/io/secrets.json" ioms:latest
