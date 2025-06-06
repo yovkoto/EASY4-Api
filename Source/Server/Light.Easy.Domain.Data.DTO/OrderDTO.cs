@@ -32,8 +32,19 @@
                 return null;
             }
 
+            bool isopt = false;
+            if (this.Documents != null)
+            {
+                var d = this.Documents.Where(x => x.Type == EDocumentType.IdSignedContract).First();
+
+                if (d.Name.Split("-").Count() > 5)
+                {
+                    isopt = true;
+                }
+            }
+
             // if the idnowid is given the take only this files in consideration.
-            var t = filter.IsNullOrEmpty() ? this.Documents : this.Documents.Where(x => x.Name.ToLower().Contains(filter.ToLower())).ToList();
+            var t = filter.IsNullOrEmpty() || !isopt ? this.Documents : this.Documents.Where(x => x.Name.ToLower().Contains(filter.ToLower())).ToList();
 
             return t.GroupBy(x => x.Type)
                 .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.Created).First())
