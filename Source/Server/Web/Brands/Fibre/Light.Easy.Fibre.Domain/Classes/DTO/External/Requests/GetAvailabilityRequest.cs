@@ -12,7 +12,7 @@
             Method = HttpMethod.Get;
             var m = context.Model as Easy.Domain.Shared.Models.Address;
 
-            Url = $"/products-with-details/{Void}/{m.Zip}/{m.City}/{m.Street}/" + m.Nr + m.Nre;
+            Url = WebUtility.UrlEncode($"/products-with-details/{Void}/{m.Zip}/{m.City}/{m.Street}/" + m.Nr + m.Nre);
             Operation = context;
 
             SuccessCodes = new List<int>()
