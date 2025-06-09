@@ -378,7 +378,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     IsHeader = false,
                     // 2025-06-03 sm: ensure the new prolongated name does not go to pares
-                    FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty),
+                    FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty, StringComparison.OrdinalIgnoreCase),
                     BinaryData = d.Content
                 });
             }
