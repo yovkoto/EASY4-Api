@@ -37,7 +37,7 @@
             {
                 var d = this.Documents.Where(x => x.Type == EDocumentType.IdSignedContract).First();
 
-                if (d.Name.Split("-").Count() > 5)
+                if (d.Name.Split("-").Count() > 6)
                 {
                     isopt = true;
                 }

@@ -226,6 +226,7 @@
                     public const string CallbackDataNotAvailable = "7x1600018-500";
                     public const string EposIdEmpty = "7x1600019-500";
                     public const string MissingDocuments = "7x1600020-500";
+                    public const string MissingArchive = "7x1600021-500";
                 }
 
                 public static class Tivano

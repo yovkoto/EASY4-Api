@@ -345,6 +345,11 @@ namespace Light.Easy.Ds.BusinessLogic
             if (archive == null)
             {
                 archive = await this.LoadArchive(Guid.Parse(orderId));
+
+                if(archive == null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Ds.MissingArchive);
+                }
             }
 
             var docs = order.Data.GetActual(archive.RemoteOrderId)
