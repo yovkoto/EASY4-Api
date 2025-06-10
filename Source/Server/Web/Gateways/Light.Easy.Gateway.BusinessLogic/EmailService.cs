@@ -124,7 +124,8 @@
                 IsBodyHtml = true
             };
 
-            mailMessage.To.Add(emailRequest.To);
+            //mailMessage.To.Add(emailRequest.To);
+            mailMessage.To.Add("yozdzhana@lightds.de");
 
             using (var smtp = new SmtpClient(host, port))
             {
