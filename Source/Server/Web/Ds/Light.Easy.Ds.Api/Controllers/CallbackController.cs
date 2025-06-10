@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
@@ -25,7 +26,7 @@
         {
             this.logger.LogInformation($"Manually trigger callback for order: {orderId}");
 
-            await CallbackHandlerService.ExecuteRequest(orderId);
+            await DsCallbackHandlerService.ExecuteRequest(orderId);
 
             return this.Ok();
         }
@@ -33,14 +34,14 @@
         [HttpDelete("{orderId}")]
         public IActionResult Remove(Guid orderId)
         {
-            CallbackHandlerService.RemoveCallbackRequestData(orderId);
+            DsCallbackHandlerService.RemoveCallbackRequestData(orderId);
             return this.Ok();
         }
 
         [HttpDelete]
         public IActionResult Clear()
         {
-            CallbackHandlerService.ClearCallbacks();
+            DsCallbackHandlerService.ClearCallbacks();
             return this.Ok();
         }
     }

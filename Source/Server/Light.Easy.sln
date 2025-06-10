@@ -382,6 +382,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Fibre.BusinessLo
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.Log", "Essentials\Connectivity\Light.Easy.Connectivity.Log\Light.Easy.Connectivity.Log.csproj", "{5E3625AC-A4E5-47D2-BAEB-37FD295B71DB}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf", "Web\Brands\Vf\Light.Easy.Web.Vf\Light.Easy.Web.Vf.csproj", "{DA6A3AFE-75CD-48A5-B7C3-52AD62DAE061}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -928,6 +930,10 @@ Global
 		{5E3625AC-A4E5-47D2-BAEB-37FD295B71DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5E3625AC-A4E5-47D2-BAEB-37FD295B71DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5E3625AC-A4E5-47D2-BAEB-37FD295B71DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA6A3AFE-75CD-48A5-B7C3-52AD62DAE061}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA6A3AFE-75CD-48A5-B7C3-52AD62DAE061}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA6A3AFE-75CD-48A5-B7C3-52AD62DAE061}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA6A3AFE-75CD-48A5-B7C3-52AD62DAE061}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1090,6 +1096,7 @@ Global
 		{2BB5E150-2D08-4F2F-8752-C97D8EA1B518} = {01129991-E123-4347-8404-ADAAAA51A053}
 		{5036574F-791F-4241-B693-423E4E325228} = {01129991-E123-4347-8404-ADAAAA51A053}
 		{5E3625AC-A4E5-47D2-BAEB-37FD295B71DB} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
+		{DA6A3AFE-75CD-48A5-B7C3-52AD62DAE061} = {67C0F31D-6749-468C-9C03-B961E1D3E405}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

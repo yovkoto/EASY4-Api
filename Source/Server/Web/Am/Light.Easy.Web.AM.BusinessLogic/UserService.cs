@@ -138,6 +138,10 @@
             //    if(model.TypeId != (int)EUserType.vodafone)
             //        throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
             // }
+
+            userEntity.Created = DateTime.Now;
+            userEntity.UnlockDate = DateTime.Now;
+
             var user = await this.mainRepository.Add(userEntity);
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
@@ -153,7 +157,9 @@
         public async Task<IEnumerable<UserDTO>> AddRange(IEnumerable<UserDTO> models)
         {
             var userEntities = MappingProfile.MapperInstance.Map<IEnumerable<UserDTO>, IEnumerable<User>>(models);
+
             var users = await this.mainRepository.AddRange(userEntities);
+
             return models;
         }
 
