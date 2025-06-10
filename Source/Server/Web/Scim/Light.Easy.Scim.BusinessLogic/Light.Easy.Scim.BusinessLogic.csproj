@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Drawing.Common" Version="9.0.4" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+    <PackageReference Include="DotNetCore.NPOI" Version="1.2.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
+    <ProjectReference Include="..\..\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Store\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj" />
+    <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Domain\Light.Easy.Web.Support.Domain.csproj" />
+    <ProjectReference Include="..\Light.Easy.Scim.BusinessLogic.Abstractions\Light.Easy.Scim.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Scim.Domain\Light.Easy.Scim.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
