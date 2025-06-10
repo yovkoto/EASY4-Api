@@ -46,9 +46,8 @@
             var execAssemblyPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)
                                    ?? throw new EasyException("Executive assemble path not found");
             var templateLayout = EEmailType.Layout.GetDescription() + ".html";
-
-            var templateLayoutPath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\StaticData\EmailTemplates\Shared",
-                templateLayout));
+            string emailTemplatesSubPath = "StaticData/EmailTemplates";
+            var templateLayoutPath = Path.GetFullPath(Path.Combine(execAssemblyPath, emailTemplatesSubPath, "Shared", templateLayout));
 
             if (!File.Exists(templateLayoutPath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -56,7 +55,7 @@
 
             var emailTemplateName = emailRequest.EmailType.GetDescription() + ".html";
             var emailTemplatePath =
-                Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\StaticData\EmailTemplates\", emailTemplateName));
+                Path.GetFullPath(Path.Combine(execAssemblyPath, emailTemplatesSubPath, emailTemplateName));
 
             if (!File.Exists(emailTemplatePath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -76,7 +75,7 @@
                 {
                     var emailTemplatePartialName = emailRequest.EmailType.GetDescription() + "Partial.html";
                     var emailTemplatePartialPath = Path.GetFullPath(Path.Combine(execAssemblyPath,
-                        @"..\StaticData\EmailTemplates\Partial\", emailTemplatePartialName));
+                        emailTemplatesSubPath, "Partial", emailTemplatePartialName));
 
                     if (!File.Exists(emailTemplatePath))
                         throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -103,7 +102,7 @@
                 }
             }
 
-            var stylesTemplatePath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\StaticData\EmailTemplates\Styles\",
+            var stylesTemplatePath = Path.GetFullPath(Path.Combine(execAssemblyPath, emailTemplatesSubPath, "Styles",
                 Email.TemplateNames.Styles));
 
             if (!File.Exists(stylesTemplatePath))
