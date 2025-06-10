@@ -47,7 +47,7 @@
                                    ?? throw new EasyException("Executive assemble path not found");
             var templateLayout = EEmailType.Layout.GetDescription() + ".html";
 
-            var templateLayoutPath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\Shared",
+            var templateLayoutPath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"/StaticData/EmailTemplates/Shared",
                 templateLayout));
 
             if (!File.Exists(templateLayoutPath))
@@ -56,7 +56,7 @@
 
             var emailTemplateName = emailRequest.EmailType.GetDescription() + ".html";
             var emailTemplatePath =
-                Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\", emailTemplateName));
+                Path.GetFullPath(Path.Combine(execAssemblyPath, @"/StaticData/EmailTemplates/", emailTemplateName));
 
             if (!File.Exists(emailTemplatePath))
                 throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -76,7 +76,7 @@
                 {
                     var emailTemplatePartialName = emailRequest.EmailType.GetDescription() + "Partial.html";
                     var emailTemplatePartialPath = Path.GetFullPath(Path.Combine(execAssemblyPath,
-                        @"..\..\..\StaticData\EmailTemplates\Partial\", emailTemplatePartialName));
+                        @"/StaticData/EmailTemplates/Partial/", emailTemplatePartialName));
 
                     if (!File.Exists(emailTemplatePath))
                         throw new EasyException(ErrorCodes.Internal.EmailTemplateNotFound,
@@ -103,7 +103,7 @@
                 }
             }
 
-            var stylesTemplatePath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"..\..\..\StaticData\EmailTemplates\Styles\",
+            var stylesTemplatePath = Path.GetFullPath(Path.Combine(execAssemblyPath, @"/StaticData/EmailTemplates/Styles/",
                 Email.TemplateNames.Styles));
 
             if (!File.Exists(stylesTemplatePath))
