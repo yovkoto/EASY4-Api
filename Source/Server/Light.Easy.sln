@@ -384,6 +384,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.Log
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf", "Web\Brands\Vf\Light.Easy.Web.Vf\Light.Easy.Web.Vf.csproj", "{DA6A3AFE-75CD-48A5-B7C3-52AD62DAE061}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scim", "Scim", "{F192D7A2-E539-4338-9C83-FD602DDF3516}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Scim.Web", "Web\Scim\Light.Easy.Scim.Web\Light.Easy.Scim.Web.csproj", "{267CDC15-E7A3-4C8E-8E27-A94BD930C5D4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Scim.BusinessLogic", "Web\Scim\Light.Easy.Scim.BusinessLogic\Light.Easy.Scim.BusinessLogic.csproj", "{9468E487-BDC8-4158-9280-5DB6A3AA437C}"
