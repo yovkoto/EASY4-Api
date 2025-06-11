@@ -6,7 +6,6 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Scim.Domain.Enumerations;
 
     public class AvailabilityProductsResponse :
         TivanoBrandServiceClientBaseResponse,
@@ -85,9 +84,6 @@
         public string name { get; set; }
 
         public string vo { get; set; }
-
-        [XmlText]
-        public ProductCategories productCategory { get; set; }
     }
 
     public class Bandwidth

@@ -1,6 +1,5 @@
 namespace Light.Easy.Scim.Web;
 
-using Light.Easy.Booking.BusinessLogic;
 using Light.Easy.Booking.DataAccess;
 using Light.Easy.Booking.DataAccess.Abstractions;
 using Light.Easy.Brand.Abstractions;
@@ -10,7 +9,6 @@ using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Scim.BusinessLogic;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
 using Light.Easy.Scim.BusinessLogic.Clients;
-using Light.Easy.Scim.BusinessLogic.Profiles;
 using Light.Easy.Store.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -31,7 +29,7 @@ public class Startup : EasyStartupBase
 
     public void ConfigureServices(IServiceCollection services)
     {
-        this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
+        this.ConfigureServicesBase(services /*, profileAssemblyMarkerTypes: typeof(OrderProfile)*/);
 
         services.AddScoped<IScimService, ScimService>();
 

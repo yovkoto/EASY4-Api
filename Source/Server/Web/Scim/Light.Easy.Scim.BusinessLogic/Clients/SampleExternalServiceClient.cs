@@ -2,7 +2,6 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
@@ -16,7 +15,6 @@
     using Light.Easy.Scim.Domain.Classes.DTO.External.Responses.ValidateOrderConstraints;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
 
