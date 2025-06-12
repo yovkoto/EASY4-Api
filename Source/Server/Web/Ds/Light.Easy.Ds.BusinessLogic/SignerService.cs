@@ -369,7 +369,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 IsHeader = true,
                 FileName = "HeaderFile.xml",
-                BinaryData = this.GetHeader(result, order.Data, docs).ToString()
+                BinaryData = this.GetHeader(result, order.Data, docs, archive).ToString()
             });
 
             foreach (var d in docs)
@@ -555,7 +555,8 @@ namespace Light.Easy.Ds.BusinessLogic
         private ConfirmHeader GetHeader(
             Archive archive,
             OrderDTO order,
-            List<DocumentDTO> documents)
+            List<DocumentDTO> documents,
+            DigitalSignArchiveDTO archiveDto)
         {
             var ch = new ConfirmHeader();
 
@@ -640,7 +641,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     PageNames = new List<string>
                     {
-                        d.Name
+                        d.Name.Replace($"-{archiveDto.RemoteOrderId}", string.Empty, StringComparison.OrdinalIgnoreCase)
                     }
                 };
 
