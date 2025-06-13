@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using Light.Easy.Web.Otelo.BusinessLogic.ConfigSettings;
+    using Light.Easy.Domain.Shared.GlobalConfigSettings;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
@@ -9,23 +9,23 @@
     [Route("api/[controller]")]
     public class SettingsController : ControllerBase
     {
-        private readonly IConfiguration _configuration;
+        private readonly IConfiguration _config;
 
-        public SettingsController(IConfiguration configuration)
+        public SettingsController(IConfiguration config)
         {
-            this._configuration = configuration;
+            this._config = config;
         }
 
         [HttpGet("all")]
         [AllowAnonymous]
         public IActionResult GetConfig()
         {
-            var appSettings = new OteloSettingsDTO();
+            var appSettings = new AppSettingsDTO();
 
-            this._configuration.GetSection("StaticOteloGlobal").Bind(appSettings.StaticOteloGlobal = new StaticOteloGlobalSettings());
-            this._configuration.GetSection("Swagger").Bind(appSettings.Swagger = new SwaggerSettings());
-            this._configuration.GetSection("Serilog").Bind(appSettings.Serilog = new SerilogSettings());
-            this._configuration.GetSection("Easy").Bind(appSettings.Easy = new EasySettings());
+            this._config.GetSection("StaticOteloGlobal").Bind(appSettings.StaticOteloGlobal = new StaticOteloGlobalSettings());
+            this._config.GetSection("Swagger").Bind(appSettings.Swagger = new SwaggerSettings());
+            this._config.GetSection("Serilog").Bind(appSettings.Serilog = new SerilogSettings());
+            this._config.GetSection("Easy").Bind(appSettings.Easy = new EasySettings());
 
             return this.Ok(appSettings);
         }

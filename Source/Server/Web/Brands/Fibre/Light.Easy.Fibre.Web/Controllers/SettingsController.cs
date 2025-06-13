@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Fibre.Web.Controllers
 {
-    using Light.Easy.Fibre.BusinessLogic.FibreConfigSettings;
+    using Light.Easy.Domain.Shared.GlobalConfigSettings;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 

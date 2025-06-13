@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Otelo.BusinessLogic.ConfigSettings
+﻿namespace Light.Easy.Domain.Shared.GlobalConfigSettings
 {
     public class SwaggerSettings
     {
