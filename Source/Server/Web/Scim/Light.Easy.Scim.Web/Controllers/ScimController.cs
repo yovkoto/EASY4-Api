@@ -6,6 +6,8 @@
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
     using static Light.Easy.Domain.Common.Constants;
+    using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]
