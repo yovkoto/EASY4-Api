@@ -13,6 +13,7 @@
     using Light.Easy.Scim.Domain.Classes.DTO.External.Requests.XML;
     using Light.Easy.Models.DTO.Booking;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Net.Http;
 
     public class ActivationOrderPrintRequest : ApiRequest
     {

@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Scim.Domain.Classes.DTO.External.Requests.XML
 {
+    using System.Collections.Generic;
     using System.Xml.Serialization;
+    using System;
 
     [Serializable]
     [XmlRoot(ElementName = "product-and-location")]
@@ -30,14 +32,14 @@
         public Address Address { get; set; }
 
         [XmlElement("previous-provider", IsNullable = true)]
-        public string? PreviousProvider { get; set; }
+        public string PreviousProvider { get; set; }
 
         [XmlElement("ownership-status", IsNullable = true)]
-        public string? OwnershipStatus { get; set; }
+        public string OwnershipStatus { get; set; }
 
 
         [XmlElement("existing-phone-numbers", IsNullable = true)]
-        public List<ValidatedPhoneNumber>? ExistingPhoneNumbers { get; set; }
+        public List<ValidatedPhoneNumber> ExistingPhoneNumbers { get; set; }
     }
 
     [Serializable()]    

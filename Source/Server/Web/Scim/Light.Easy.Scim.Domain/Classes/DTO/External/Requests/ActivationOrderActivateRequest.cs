@@ -2,6 +2,7 @@
 {
     using System.Collections.Generic;
     using System.Net;
+    using System.Net.Http;
     using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;

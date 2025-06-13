@@ -5,8 +5,8 @@
 
     public class TivanoBrandServiceClientBaseResponse : ApiResponse<object>
     {
-        public ApiError Error { get; set; }
+        public override ApiError Error { get; set; }
 
-        public bool Ok { get; set; }
+        public override bool Ok { get; set; }
     }
 }

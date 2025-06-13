@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Responses
 {
+    using System.Collections.Generic;
+
     public class ValidateOrderConstraintsResponse
     {
         public List<OrderConstraintValidationMessage> ValidationMessages { get; set; }
