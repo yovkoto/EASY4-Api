@@ -57,5 +57,8 @@
 
         [Description("LoadBalancerWarning")]
         LoadBalancerWarning = 17,
+
+        [Description("BlockInactiveUserReminder")]
+        BlockInactiveUserReminder = 18,
     }
 }
