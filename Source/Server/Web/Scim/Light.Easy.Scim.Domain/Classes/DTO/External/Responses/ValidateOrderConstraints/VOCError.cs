@@ -2,8 +2,8 @@
 {
     public class VOCError
     {
-        public string? Code { get; set; }
-        public VOCDetail[]? Details { get; set; }
-        public string? Text { get; set; }
+        public string Code { get; set; }
+        public VOCDetail[] Details { get; set; }
+        public string Text { get; set; }
     }
 }

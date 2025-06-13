@@ -2,6 +2,6 @@
 {
     public class VOCResult
     {
-        public VOCError? Error { get; set; }
+        public VOCError Error { get; set; }
     }
 }

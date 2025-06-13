@@ -59,9 +59,9 @@
 
         Task<OrderDTO> IBrandContainerService.InitiateAsync(OperationContext context) => throw new NotImplementedException();
 
-        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
+        public Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            return null;
+            return Task.FromResult<ContractDTO>(null);
         }
 
 

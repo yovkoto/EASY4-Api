@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Scim.BusinessLogic.Clients
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Text;
     using Light.Easy.Brand.Abstractions;
