@@ -1264,8 +1264,8 @@
             var users = new List<User>();
             foreach (var type in Enum.GetValues(typeof(EEmailNotificationType)))
             {
-                // Skipping undefined value
-                if ((EEmailNotificationType)type == EEmailNotificationType.Undefined)
+                // Skipping undefined and delete values
+                if ((EEmailNotificationType)type == EEmailNotificationType.Undefined || (EEmailNotificationType)type == EEmailNotificationType.UserDelete)
                 {
                     continue;
                 }
@@ -1285,22 +1285,35 @@
 
                 if (users.Count > 0)
                 {
+                    var emailTitle = string.Empty;
+                    var emailType = EEmailType.Layout;
+
                     foreach (var user in users)
                     {
+                        emailType = (EEmailNotificationType)type switch
+                        {
+                            EEmailNotificationType.PasswordChange => EEmailType.Password7Days,
+                            EEmailNotificationType.UserBlock => EEmailType.BlockInactiveUserReminder,
+                            // We omit this case until further discusion is made
+                            //EEmailNotificationType.UserDelete => EEmailType.DeleteUser
+                        };
+
+                        emailTitle = (EEmailNotificationType)type switch
+                        {
+                            EEmailNotificationType.PasswordChange => "Dein Kennwort läuft ab",
+                            EEmailNotificationType.UserBlock => "Dein Zugang wird gesperrt",
+                            //EEmailNotificationType.UserDelete => EEmailType.DeleteUser
+                        };
+
                         SendEmailRequest emailRequest = new SendEmailRequest()
                         {
-                            EmailType = (EEmailNotificationType)type switch
-                            {
-                                EEmailNotificationType.PasswordChange => EEmailType.Password7Days,
-                                EEmailNotificationType.UserBlock => EEmailType.DeleteUser,
-                                EEmailNotificationType.UserDelete => EEmailType.ResetPassword
-                            },
+                            EmailType = emailType,
                             To = user.Email,
                             Properties = new Dictionary<string, dynamic>
                         {
                             { "Firstname", user.Firstname },
                             { "Username", user.Username },
-                            { "title", "Benachrichtigung" },
+                            { "title", emailTitle },
 
                         },
                         };
@@ -1353,9 +1366,9 @@
                     query = query.Where(x => EF.Functions.DateDiffDay(x.PwChangedDate, DateTime.Today.AddDays(-23)) == 0);
                     break;
 
-                // User will be blocked after 7 days
+                // User will be blocked after 5 days
                 case EEmailNotificationType.UserBlock:
-                    query = query.Where(x => EF.Functions.DateDiffDay(x.LastLoginDate, DateTime.Today.AddDays(-83)) == 0);
+                    query = query.Where(x => EF.Functions.DateDiffDay(x.LastLoginDate, DateTime.Today.AddDays(-85)) == 0);
                     break;
 
                 // User is deleted after being inactive for more than 90 days in the past year
