@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
 
   easy4-ds:
@@ -69,6 +67,49 @@ services:
         - mongodb
         - redis
         - rabbit
+
+  easy4-io:
+      image: easy4-io
+      working_dir: /build2
+      # command: dotnet Light.Easy.Web.IO.Api.dll
+      container_name: easy4-io
+      # user: root
+      # build:
+      #   context: ./Web/Io/Light.Easy.Web.IO.Api
+      #   dockerfile: Dockerfile.vpn
+      #   args:
+      #     - BuildPathSuffix=./bin/Debug/net8.0
+      networks:
+        backend:
+          ipv4_address: 172.27.0.12
+      devices: 
+        - /dev/net/tun
+      cap_add:
+        - NET_ADMIN
+      ports:
+        - 5017:5017
+      entrypoint: /bin/bash /entrypoint.sh
+      environment:
+        - ASPNETCORE_ENVIRONMENT=Development
+        - ASPNETCORE_URLS=http://+:5017
+      volumes:
+        - "$userprofile/appsettings.Docker.Shared.json:/root/appsettings.Shared.json"
+        - "$appdata/Microsoft/UserSecrets/io/secrets.json:/root/.microsoft/usersecrets/io/secrets.json"
+        - "./Web/Io/Light.Easy.Web.IO.Api/vpn/swanctl.conf:/etc/swanctl/swanctl.conf"
+        - "./Web/Io/Light.Easy.Web.IO.Api/vpn/entrypoint.sh:/entrypoint.sh"
+        - "./Web/Io/Light.Easy.Web.IO.Api/bin/Debug/net8.0:/build2"
+      depends_on:
+        mongodb:
+          condition: service_healthy
+        redis:
+          condition: service_healthy
+        rabbit:
+          condition: service_healthy
+      links: 
+          - mongodb
+          - redis
+          - rabbit
+    
         
   easy4-otelo:
     image: mcr.microsoft.com/dotnet/aspnet:8.0
@@ -333,6 +374,7 @@ services:
     ports:
       - "6379:6379"
     container_name: redis
+    hostname: redis
     restart: on-failure
     networks:
       - backend
@@ -512,5 +554,9 @@ services:
 networks:
   backend:
     driver: bridge
+    ipam:
+     config:
+       - subnet: 172.27.0.0/24
+         gateway: 172.27.0.1
   load:
     driver: bridge
