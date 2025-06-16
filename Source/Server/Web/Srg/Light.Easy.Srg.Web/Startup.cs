@@ -27,10 +27,7 @@ public class Startup : EasyStartupBase
     {
         ConfigureBase(app, env);
 
-        var webApp = (ApplicationBuilder)app;
-
-        MasterHubDispatcher.Register<PeshoHub, PeshoHubWrapper>(webApp, "/peshoHub");
-        MasterHubDispatcher.Register<GoshoHub, GoshoHubWrapper>(webApp, "/goshoHub");
+        MasterHubDispatcher.OnConfigure(app);
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -55,9 +52,6 @@ public class Startup : EasyStartupBase
             .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
             .AddSqlServerDb<BookingDbContext, BookingDbContext>();
 
-        services.AddSignalR();
-
-        services.AddSingleton<PeshoHubWrapper>();
-        services.AddSingleton<GoshoHubWrapper>();
+        MasterHubDispatcher.OnConfigureServices(services);
     }
 }
