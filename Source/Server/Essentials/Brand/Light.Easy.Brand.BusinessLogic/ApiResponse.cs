@@ -17,9 +17,9 @@
     {
         public T Data { get; set; }
 
-        public ApiError Error { get; set; }
+        public virtual ApiError Error { get; set; }
 
-        public bool Ok { get; set; }
+        public virtual bool Ok { get; set; }
 
         public Dictionary<string, string> Headers { get; set; }
 
