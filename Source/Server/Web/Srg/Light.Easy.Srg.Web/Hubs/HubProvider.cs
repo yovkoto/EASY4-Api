@@ -1,4 +1,9 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using Light.Easy.Srg.Web.Hubs.Base;
+using Light.Easy.Srg.Web.Hubs.Gosho;
+using Light.Easy.Srg.Web.Hubs.Pesho;
+using Light.Easy.Srg.Web.Hubs.Receivers;
+using Light.Easy.Srg.Web.Hubs.Senders;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,28 +12,28 @@ using System.Collections.Generic;
 
 namespace Light.Easy.Srg.Web.Hubs
 {
-    public static class MasterHubDispatcher
+    public static class HubProvider
     {
-        private static Dictionary<Type, object> wrappers = new Dictionary<Type, object>();
         private static Dictionary<string, HubInfo> hubInfos = new Dictionary<string, HubInfo>();
-        public static PeshoHubWrapper Pesho => GetWrapper<PeshoHub, PeshoHubWrapper>();
-        public static GoshoHubWrapper Gosho => GetWrapper<GoshoHub, GoshoHubWrapper>();
+        private static Dictionary<Type, object> hubListenersToSenders = new Dictionary<Type, object>();
+        public static PeshoHubSender PeshoSender => GetSender<PeshoHubListener, PeshoHubSender>();
+        public static GoshoHubSender GoshoSender => GetSender<GoshoHubListener, GoshoHubSender>();
 
-        private static THubWrapper GetWrapper<THub, THubWrapper>()
+        private static THubSender GetSender<THubListener, THubSender>()
         {
-            return (THubWrapper)GetWrapper(typeof(THub));
+            return (THubSender)GetSender(typeof(THubListener));
         }
 
-        public static IHubWrapper GetWrapper(Type hubType)
+        public static IHubSender GetSender(Type hubListenerType)
         {
-            return (IHubWrapper)wrappers[hubType];
+            return (IHubSender)hubListenersToSenders[hubListenerType];
         }
 
-        private static void DefineHub<THub, THubWrapper>(string url)
-            where THub : Hub
+        private static void DefineHub<THubListener, THubSender>(string url)
+            where THubListener : Hub
         {
-            var hubType = typeof(THub);
-            var wrapperType = typeof(THubWrapper);
+            var hubType = typeof(THubListener);
+            var wrapperType = typeof(THubSender);
 
             var info = new HubInfo()
             {
@@ -42,8 +47,8 @@ namespace Light.Easy.Srg.Web.Hubs
 
         private static void DefineHubs()
         {
-            DefineHub<PeshoHub, PeshoHubWrapper>("/peshoHub");
-            DefineHub<GoshoHub, GoshoHubWrapper>("/goshoHub");
+            DefineHub<PeshoHubListener, PeshoHubSender>("/peshoHub");
+            DefineHub<GoshoHubListener, GoshoHubSender>("/goshoHub");
         }
 
         public static void OnConfigure(IApplicationBuilder app)
@@ -67,7 +72,7 @@ namespace Light.Easy.Srg.Web.Hubs
 
                     //Get the hub wrapper instance
                     var singleton = app.ApplicationServices.GetService(wrapperType);
-                    wrappers.Add(hubType, singleton);
+                    hubListenersToSenders.Add(hubType, singleton);
 
                     //There's currently no non-generic overload for the MapHub method,
                     //So the sane way to just use the hub type from the map atm is not an option.

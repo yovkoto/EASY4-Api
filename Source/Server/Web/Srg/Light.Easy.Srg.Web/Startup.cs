@@ -27,7 +27,7 @@ public class Startup : EasyStartupBase
     {
         ConfigureBase(app, env);
 
-        MasterHubDispatcher.OnConfigure(app);
+        HubProvider.OnConfigure(app);
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -52,6 +52,6 @@ public class Startup : EasyStartupBase
             .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
             .AddSqlServerDb<BookingDbContext, BookingDbContext>();
 
-        MasterHubDispatcher.OnConfigureServices(services);
+        HubProvider.OnConfigureServices(services);
     }
 }

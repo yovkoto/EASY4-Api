@@ -2,27 +2,22 @@
 using System;
 using System.Threading.Tasks;
 
-namespace Light.Easy.Srg.Web.Hubs
+namespace Light.Easy.Srg.Web.Hubs.Base
 {
-    public class ConnectionDto
+    public class HubListenerBase : Hub
     {
-        public string UserIdentifier { get; set; }
-    }
+        private readonly IHubSender hubWrapper;
 
-    public class HubBase : Hub
-    {
-        private readonly IHubWrapper hubWrapper;
-
-        public HubBase()
+        public HubListenerBase()
         {
-            hubWrapper = MasterHubDispatcher.GetWrapper(GetType());
+            hubWrapper = HubProvider.GetSender(GetType());
         }
 
         public override Task OnConnectedAsync()
         {
             var connId = Context.ConnectionId;
 
-            var dto = new ConnectionDto()
+            var dto = new ConnectionInfo()
             {
                 UserIdentifier = connId,
             };
