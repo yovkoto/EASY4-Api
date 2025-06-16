@@ -9,6 +9,7 @@ using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Srg.BusinessLogic;
 using Light.Easy.Srg.BusinessLogic.Abstractions;
 using Light.Easy.Srg.BusinessLogic.Clients;
+using Light.Easy.Srg.Web.Hubs;
 using Light.Easy.Store.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -25,6 +26,11 @@ public class Startup : EasyStartupBase
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
         ConfigureBase(app, env);
+
+        var webApp = (ApplicationBuilder)app;
+
+        MasterHubDispatcher.Register<PeshoHub, PeshoHubWrapper>(webApp, "/peshoHub");
+        MasterHubDispatcher.Register<GoshoHub, GoshoHubWrapper>(webApp, "/goshoHub");
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -48,5 +54,10 @@ public class Startup : EasyStartupBase
         services.AddScoped<IPaymentRepository, PaymentRepository>()
             .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
             .AddSqlServerDb<BookingDbContext, BookingDbContext>();
+
+        services.AddSignalR();
+
+        services.AddSingleton<PeshoHubWrapper>();
+        services.AddSingleton<GoshoHubWrapper>();
     }
 }
