@@ -98,14 +98,14 @@ namespace Light.Easy.Srg.Web.Controllers
         [Route("/SendPesho")]
         public async void SendMessageToPesho(string message)
         {
-            await MasterHubDispatcher.Pesho.SendMessage("Admin to Pesho Hub!!!", message);
+            await HubProvider.PeshoSender.SendMessage("Admin to Pesho Hub!!!", message);
         }
 
         [HttpPost]
         [Route("/SendGosho")]
         public async void SendMessageToGosho(string message)
         {
-            await MasterHubDispatcher.Gosho.SendMessage("Admin to Gosho Hub!!!", message);
+            await HubProvider.GoshoSender.SendMessage("Admin to Gosho Hub!!!", message);
         }
 
         [HttpGet]
@@ -113,8 +113,8 @@ namespace Light.Easy.Srg.Web.Controllers
         {
             var result = new
             {
-                Pesho = MasterHubDispatcher.Pesho.Connections,
-                Gosho = MasterHubDispatcher.Gosho.Connections
+                Pesho = HubProvider.PeshoSender.Connections,
+                Gosho = HubProvider.GoshoSender.Connections
             };
 
             return result;
