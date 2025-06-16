@@ -1841,6 +1841,14 @@ spec:
                 port:
                   name: web
 
+          - path: "/srg/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-srg
+                port:
+                  name: web
+
           - path: "/support/(.*)"
             pathType: Prefix
             backend:
