@@ -85,6 +85,8 @@ namespace Light.Easy.Srg.Web.Hubs
 
         public static void OnConfigureServices(IServiceCollection services)
         {
+            DefineHubs();
+
             services.AddSignalR();
 
             foreach (var pair in hubInfos)
@@ -92,8 +94,6 @@ namespace Light.Easy.Srg.Web.Hubs
                 var wrapperType = pair.Value.HubWrapperType;
                 services.AddSingleton(wrapperType);
             };
-
-            DefineHubs();
         }
     }
 }
