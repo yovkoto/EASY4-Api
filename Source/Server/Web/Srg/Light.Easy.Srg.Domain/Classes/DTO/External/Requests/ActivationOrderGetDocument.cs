@@ -1,0 +1,23 @@
+﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Requests
+{
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Net.Http;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
+
+    public class ActivationOrderGetDocument : ApiRequest
+    {
+        public ActivationOrderGetDocument(OperationContext context, ProcessDTO process, string externalId)
+        {
+            Method = HttpMethod.Get;
+            Url = "orderform/" + context.Principal.FnVoid + "/" + externalId;
+
+            // this.Headers.Add(HttpHeaders.ContentType, HttpContentType.ApplicationFormUrlEncoded);
+            Operation = context;
+            Model = new { };
+            SuccessCodes = new List<int>() { (int)HttpStatusCode.OK };
+        }
+    }
+}

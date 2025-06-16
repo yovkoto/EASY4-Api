@@ -559,6 +559,9 @@
             public const string Vodafone = "vf";
             public const string Epos = "epos";
             public const string Easy3Local = "easy3local";
+            public const string Scim = "scim";
+            public const string Support = "support";
+            public const string Srg = "srg";
         }
 
         public static class Users
