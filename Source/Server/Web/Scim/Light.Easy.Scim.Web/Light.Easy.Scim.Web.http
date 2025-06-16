@@ -1,0 +1,6 @@
+@Light.Easy.Scim.Web_HostAddress = http://localhost:5261
+
+GET {{Light.Easy.Scim.Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

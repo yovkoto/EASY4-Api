@@ -5,6 +5,8 @@
     using Light.Easy.Fibre.BusinessLogic.Clients;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
