@@ -21,7 +21,7 @@ namespace Light.Easy.Srg.Web.Controllers
         const string signalRJsFileName = "Scripts/signalRRoutines.js";
         const string signalRJsResponseFileName = "signalRRoutines.js";
 
-        const string htmlFileName = "HTML/Test{0}.html";
+        const string htmlFileName = "HTML/Test{0}.HTML";
 
         const string hostSpecMarker = "[HOSTSPEC]";
 
