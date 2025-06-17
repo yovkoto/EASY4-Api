@@ -42,6 +42,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AccountTable", x => x.Id);
+                    table.UniqueConstraint("AK_AccountTable_U_ID", x => x.U_ID);
                 });
 
             // 3) create AccessRight
@@ -60,6 +61,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AccessRight", x => x.Id);
+                    table.UniqueConstraint("AK_AccessRight_AR_ID", x => x.AR_ID);
                 });
 
             // 4) create Membership
@@ -75,13 +77,26 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     Created = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Changed = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Membership", x => x.M_ID);
-                    // optional foreign keys:
-                    // table.ForeignKey("FK_Membership_AccountTable", x => x.M_U_ID, "scim", "AccountTable", "U_ID", onDelete: ReferentialAction.Cascade);
-                    // table.ForeignKey("FK_Membership_AccessRight", x => x.M_AR_ID,   "scim", "AccessRight",   "AR_ID", onDelete: ReferentialAction.Cascade);
-                });
+                 constraints: table =>
+                 {
+                     table.PrimaryKey("PK_Membership", x => x.M_ID);
+
+                     table.ForeignKey(
+                         name: "FK_Membership_AccountTable",
+                         column: x => x.M_U_ID,
+                         principalSchema: "scim",
+                         principalTable: "AccountTable",
+                         principalColumn: "U_ID",
+                         onDelete: ReferentialAction.Cascade);
+
+                     table.ForeignKey(
+                         name: "FK_Membership_AccessRight",
+                         column: x => x.M_AR_ID,
+                         principalSchema: "scim",
+                         principalTable: "AccessRight",
+                         principalColumn: "AR_ID",
+                         onDelete: ReferentialAction.Cascade);
+                 });
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

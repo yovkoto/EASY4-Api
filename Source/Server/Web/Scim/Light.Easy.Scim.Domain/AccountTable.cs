@@ -45,6 +45,11 @@ namespace Light.Easy.Scim.Domain
         [EmailAddress]
         public string EMAIL { get; set; }
 
+
+        [Phone]
+        [MaxLength(25)]
+        public string PhoneNumber { get; set; }
+
         [MaxLength(255)]
         [EmailAddress]
         public string MANAGER { get; set; }

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Light.Easy.Migrations.Scim.Migrations
 {
     [DbContext(typeof(ScimDbContext))]
-    [Migration("20250617111509_AddMembershipAccessRightAccountTable")]
+    [Migration("20250617122737_AddMembershipAccessRightAccountTable")]
     partial class AddMembershipAccessRightAccountTable
     {
         /// <inheritdoc />
@@ -116,6 +116,10 @@ namespace Light.Easy.Migrations.Scim.Migrations
 
                     b.Property<string>("PASSWORD")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
 
                     b.Property<string>("STATUS")
                         .IsRequired()

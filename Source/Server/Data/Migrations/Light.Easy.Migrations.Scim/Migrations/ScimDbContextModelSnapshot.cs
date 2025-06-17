@@ -114,6 +114,10 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     b.Property<string>("PASSWORD")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
                     b.Property<string>("STATUS")
                         .IsRequired()
                         .HasMaxLength(25)
