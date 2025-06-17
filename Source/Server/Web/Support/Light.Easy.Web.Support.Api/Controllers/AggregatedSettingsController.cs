@@ -17,7 +17,6 @@
             this._settingsAggregatorService = settingsAggregatorService;
         }
 
-
         [HttpGet("all")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAllSettings(

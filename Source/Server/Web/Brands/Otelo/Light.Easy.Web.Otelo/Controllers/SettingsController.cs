@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
     using Light.Easy.Domain.Shared.GlobalConfigSettings;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
 
@@ -17,7 +16,6 @@
         }
 
         [HttpGet("all")]
-        [AllowAnonymous]
         public IActionResult GetConfig()
         {
             var appSettings = new AppSettingsDTO();

@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Shared.GlobalConfigSettings;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.Domain.Models.SettingsAggregation;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
@@ -19,15 +20,14 @@
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<SettingsAggregatorService> _logger;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public SettingsAggregatorService(
-            IConfiguration configuration,
-            IHttpClientFactory httpClientFactory,
-            ILogger<SettingsAggregatorService> logger)
+        public SettingsAggregatorService(IConfiguration configuration, IHttpClientFactory httpClientFactory, ILogger<SettingsAggregatorService> logger, IHttpContextAccessor httpContextAccessor)
         {
-            this._configuration = configuration;
-            this._httpClientFactory = httpClientFactory;
-            this._logger = logger;
+            this._configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            this._httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this._httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
         }
 
         public async Task<Dictionary<string, Dictionary<string, string?>>> GetAllSettingsAsync(
@@ -89,6 +89,14 @@
         private async Task<Dictionary<string, AppSettingsDTO>> FetchAppSettingsFromContainers(List<ContainerSettings> containers)
         {
             var client = this._httpClientFactory.CreateClient();
+            var token = this._httpContextAccessor.HttpContext?.Request.Headers["Authorization"].ToString();
+
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                client.DefaultRequestHeaders.Authorization =
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token.Replace("Bearer ", string.Empty));
+            }
+
             var results = new Dictionary<string, AppSettingsDTO>();
 
             var tasks = containers

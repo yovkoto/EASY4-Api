@@ -33,6 +33,7 @@
 
             services
                 .AddHttpClient()
+                .AddHttpContextAccessor()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<IOrderRepository, OrderRepository>()

@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Shared.GlobalConfigSettings;
     using Light.Easy.Domain.Shared.GlobalConfigSettings.OsfConfigSettings;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
 
@@ -18,7 +17,6 @@
         }
 
         [HttpGet("all")]
-        [AllowAnonymous]
         public IActionResult GetAllSettings()
         {
             var result = new AppSettingsDTO();

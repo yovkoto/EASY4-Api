@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Fibre.Web.Controllers
 {
     using Light.Easy.Domain.Shared.GlobalConfigSettings;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
@@ -16,7 +15,6 @@
         }
 
         [HttpGet("all")]
-        [AllowAnonymous]
         public IActionResult GetAllSettings()
         {
             var result = new AppSettingsDTO();
