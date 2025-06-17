@@ -17,6 +17,8 @@
 
             public TransactionManagerConfiguration TransactionManager { get; set; }
 
+            public SrgConfiguration SRG { get; set; }
+
             public List<EasyConnection> Interfaces { get; set; }
         }
 
