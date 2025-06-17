@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
-    <UserSecretsId>Srg</UserSecretsId>
+    <UserSecretsId>srg</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
