@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
@@ -49,7 +51,17 @@
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get() => this.Ok(await this.messageService.Get());
+        public async Task<IActionResult> Get([FromQuery] bool isUpToDate = true)
+        {
+            var messages = await this.messageService.Get();
+
+            if (isUpToDate)
+            {
+                messages = messages.Where(x => x.ValidTo >= DateTime.UtcNow).ToList();
+            }
+
+            return this.Ok(messages);
+        }
 
         [HttpPost]
         [AuthorizeRoles(Roles.PortalAdministrator)]

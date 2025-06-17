@@ -9,6 +9,7 @@
     <ProjectReference Include="..\..\..\Essentials\Shop\Light.Easy.Shop.Domain\Light.Easy.Shop.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\Bridge\Light.Easy.Bridge.Abstractions\Light.Easy.Bridge.Abstractions.csproj" />
+    <ProjectReference Include="..\..\Gateways\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.AM.Abstractions\Light.Easy.Web.AM.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.AM.DataAccess\Light.Easy.Web.AM.DataAccess.csproj" />
   </ItemGroup>

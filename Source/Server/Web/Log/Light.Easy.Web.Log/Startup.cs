@@ -40,7 +40,9 @@ namespace Light.Trustlight.Web.Log
                 .AddScoped<IBusMessageRepository, BusMessageRepository>()
                 .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>()
                 .AddScoped<IMonitoringRepository, MonitoringRepository>()
-                .AddScoped<IMonitoringService, MonitoringService>();
+                .AddScoped<IMonitoringService, MonitoringService>()
+                .AddScoped<ISentNotificationEmailRepository, SentNotificationEmailRepository>()
+                .AddScoped<IEmailNotificationService, EmailNotificationService>();
 
             services.AddSignalR();
 

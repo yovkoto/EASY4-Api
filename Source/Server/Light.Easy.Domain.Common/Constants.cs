@@ -222,6 +222,11 @@
                     public const string DsConfigurationError = "7x1600014-500";
                     public const string DSArchiveFileCleaningError = "7x1600015-500";
                     public const string NoArchiveOnStage = "7x1600016-403";
+                    public const string CallbackUrlNotResitered = "7x1600017-500";
+                    public const string CallbackDataNotAvailable = "7x1600018-500";
+                    public const string EposIdEmpty = "7x1600019-500";
+                    public const string MissingDocuments = "7x1600020-500";
+                    public const string MissingArchive = "7x1600021-500";
                 }
 
                 public static class Tivano
@@ -554,6 +559,9 @@
             public const string Vodafone = "vf";
             public const string Epos = "epos";
             public const string Easy3Local = "easy3local";
+            public const string Scim = "scim";
+            public const string Support = "support";
+            public const string Srg = "srg";
         }
 
         public static class Users

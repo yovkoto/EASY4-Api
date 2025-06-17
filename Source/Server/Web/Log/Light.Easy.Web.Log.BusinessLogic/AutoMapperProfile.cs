@@ -11,6 +11,9 @@
     {
         public AutoMapperProfile()
         {
+            this.CreateMap<SentEmailNotificationEntity, EmailNotificationModel>()
+                .ReverseMap();
+
             this.CreateMap<JournalBusRequest, LogJournal>();
 
             this.CreateMap<LogJournal, JournalBusRequest>();

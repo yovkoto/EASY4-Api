@@ -774,7 +774,8 @@
                     Id = selection.Id,
                     OsfKey = selection.OsfKey,
                     Hardware = new List<HardwareDTO>(),
-                    Options = new List<OptionDTO>()
+                    Options = new List<OptionDTO>(),
+                    BrandId = order.BrandId
                 };
 
                 await this.AddOsfKeysCableOrVfb(product, order.Selection.Children[0].Children);
@@ -787,7 +788,7 @@
 
         private async Task AddOsfKeysCableOrVfb(ProductDTO product, List<CsTree> children)
         {
-            var hw = this.containerCache.Hardware.Select(x => x.Id).ToList();
+            var hw = this.containerCache.Hardware.Select(x => x.CombinedKey).ToList();
 
             foreach (var c in children)
             {
@@ -807,7 +808,16 @@
                 {
                     // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
                     // if (pc.PackageSubtypeId.ToLower() == "hardware")
-                    if (hw.Contains(c.Id))
+                    var containsBrandId = hw.Any(h => h.EndsWith(product.BrandId));
+
+
+                    // g.p. Ensure cable brand is checked no matter how it is spelled
+                    if (product.BrandId == BrandKeys.Cable || product.BrandId == BrandKeys.Cable2)
+                    {
+                        containsBrandId = hw.Any(h => h.EndsWith(BrandKeys.Cable)) || hw.Any(h => h.EndsWith(BrandKeys.Cable2));
+                    }
+
+                    if (hw.Any(h => h.StartsWith(c.Id)) && containsBrandId)
                     {
                         product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
                     }

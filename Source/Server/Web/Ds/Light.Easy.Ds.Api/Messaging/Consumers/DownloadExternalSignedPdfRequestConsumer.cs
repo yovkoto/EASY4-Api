@@ -1,6 +1,9 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Consumers
 {
     using Easy.Domain.Common.Enums;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Error;
@@ -24,22 +27,38 @@
     {
         private readonly ISignerService signerService;
         private readonly ILogger<DownloadExternalSignedPdfRequestConsumer> logger;
+        private readonly IBrandApiService api;
+        private readonly IDigitalSignArchiveRepository repo;
 
-        public DownloadExternalSignedPdfRequestConsumer(ISignerService signerService, ILogger<DownloadExternalSignedPdfRequestConsumer> logger)
+        public DownloadExternalSignedPdfRequestConsumer(
+            ISignerService signerService,
+            ILogger<DownloadExternalSignedPdfRequestConsumer> logger,
+            IBrandApiService api,
+            IDigitalSignArchiveRepository repo)
         {
             this.signerService = signerService;
             this.logger = logger;
+            this.api = api;
+            this.repo = repo;
         }
 
         public async Task Consume(ConsumeContext<DownloadExternalSignedPdfRequest> context)
         {
             try
             {
-#if DEBUG
-                var docs = (await this.signerService.Process("9992371154803E", context.Message.Ref, context.Message.Brand)).ToList();
-#else
+                // in the first step let set the callback date
+                var entity = await this.repo.ModifyAsync(Guid.Parse(context.Message.Ref), context.Message.ExternalOderId, (d) =>
+                {
+                    d.CallbackDate = DateTime.Now;
+                });
+
+                // order is no more active, to prevent double work just return.
+                if (!entity.IsActive.HasValue || !entity.IsActive.Value)
+                {
+                    return;
+                }
+
                 var docs = (await this.signerService.Process(context.Message.ExternalOderId, context.Message.Ref, context.Message.Brand)).ToList();
-#endif
 
                 var pdfs = docs.Where(x => x.Type == EDocumentType.IdSignedContract).ToList();
 
@@ -68,7 +87,9 @@
                 }
 
                 using MemoryStream stream = new MemoryStream();
+
                 outPdf.Save(stream, false);
+
                 bytes = stream.ToArray();
 
                 pdfString = Convert.ToBase64String(bytes);
@@ -77,24 +98,27 @@
 
                 if (context.Message.ShouldPerformSecurityCheck)
                 {
-                    using var httpClient = new HttpClient();
-
-                    if (!httpClient.DefaultRequestHeaders.Contains(Security.Authorization))
+                    var response = await this.api.RunLogAsync(new Easy.Domain.Common.Utils.NetRequest()
                     {
-                        httpClient.DefaultRequestHeaders.TryAddWithoutValidation(Security.Authorization, context.Message.DsSettings.AuthAttribute);
-                    }
-
-                    HttpResponseMessage response = await httpClient.GetAsync($"{context.Message.DsSettings.ExternalSignerUrl}/getIdentData/{context.Message.ExternalOderId}");
+                        Url = $"{context.Message.DsSettings.ExternalSignerUrl}/getIdentData/{context.Message.ExternalOderId}",
+                        Method = HttpMethod.Get,
+                        Headers = new Dictionary<string, string>() {
+                            { Security.Authorization, context.Message.DsSettings.AuthAttribute }
+                        }
+                    });
 
                     if (response.IsSuccessStatusCode)
                     {
-                        string jsonResponseStr = await response.Content.ReadAsStringAsync();
-
-                        var responseJson = JsonConvert.DeserializeObject<GetIdentDataResponse>(jsonResponseStr);
+                        var responseJson = JsonConvert.DeserializeObject<GetIdentDataResponse>(response.Raw);
 
                         securityCheckFailed = responseJson.SecurityCheckFailed;
 
-                        this.logger.LogInformation($"getIdentData: {jsonResponseStr}");
+                        this.logger.LogInformation($"getIdentData: {response.Raw}");
+
+                        await this.repo.ModifyAsync(Guid.Parse(context.Message.Ref), context.Message.ExternalOderId, (d) =>
+                        {
+                            d.Ident = response.Raw;
+                        });
                     }
                     else
                     {

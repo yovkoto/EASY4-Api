@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.EPM.DataAccess.Abstractions;
 
@@ -18,7 +19,7 @@
 
         public void Clear() => throw new NotImplementedException();
 
-        public async Task<IEnumerable<Hardware>> Get() => await this.mainRepository.Get();
+        public async Task<Dictionary<string, Hardware>> Get() => await this.mainRepository.Get();
 
         public async Task<Hardware> GetByKey(params object[] keyValues) => await this.mainRepository.GetByKey(keyValues);
 
@@ -49,5 +50,10 @@
         }
 
         public async Task<Hardware> GetCached(string key) => await this.mainRepository.GetCachedAsync(key);
+
+        Task<IEnumerable<Hardware>> IReadService<Hardware>.Get()
+        {
+            throw new NotImplementedException();
+        }
     }
 }
