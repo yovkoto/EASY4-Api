@@ -181,6 +181,7 @@
                       var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId, x.Message.SecurityCheckFailed };
 
                       DsCallbackHandlerService.AddCallbackRequestData(Guid.Parse(x.Saga.OrderId), JsonConvert.SerializeObject(modelToSend), x.Saga.CallbackPostUrl);
+
                       var response = await DsCallbackHandlerService.ExecuteRequest(Guid.Parse(x.Saga.OrderId));
                   }),
                 this.When(this.SignCallbackEvent)

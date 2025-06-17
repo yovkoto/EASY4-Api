@@ -10,7 +10,7 @@
 
     public static class DsCallbackHandlerService
     {
-        private static Dictionary<Guid, string> callbackUrls = [];
+        private static Dictionary<Guid, string> callbackUrls =[];
         private static Dictionary<Guid, string> callbackRequests = [];
 
         public static void AddCallbackRequestData(Guid orderId, string callbackRequestData, string callbackUrl)

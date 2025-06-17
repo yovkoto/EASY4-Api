@@ -279,6 +279,12 @@
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
 
+        [HttpGet]
+        [Route("~/[controller]/signed/{id}")]
+        public async Task<IActionResult> Signed(Guid id)
+        {
+        
+        }
 
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
