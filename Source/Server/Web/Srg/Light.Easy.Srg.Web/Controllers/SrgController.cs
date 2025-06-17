@@ -18,7 +18,7 @@ namespace Light.Easy.Srg.Web.Controllers
     [Route("[controller]")]
     public class SrgController : Controller
     {
-        const string signalRJsFileName = "scripts/signalRRoutines.js";
+        const string signalRJsFileName = "Scripts/signalRRoutines.js";
         const string signalRJsResponseFileName = "signalRRoutines.js";
 
         const string htmlFileName = "HTML/Test{0}.html";
@@ -57,12 +57,12 @@ namespace Light.Easy.Srg.Web.Controllers
         {
             var lines = await IO.File.ReadAllLinesAsync(signalRJsFileName);
 
-                        var linesCount = lines.Length;
+            var linesCount = lines.Length;
 
             for (var i = 0; i < linesCount; i++)
             {
                 lines[i] = ApplyHostSpec(lines[i]);
-            }            
+            }
 
             var str = string.Join("\r\n", lines);
 
@@ -86,7 +86,7 @@ namespace Light.Easy.Srg.Web.Controllers
 
             var fileName = string.Format(htmlFileName, hubName);
 
-            var text = await IO.File.ReadAllTextAsync(fileName);            
+            var text = await IO.File.ReadAllTextAsync(fileName);
 
             result.Content = this.ApplyHostSpec(text);
             result.ContentType = "text/html";

@@ -21,4 +21,16 @@
     <ProjectReference Include="..\Light.Easy.Srg.Domain\Light.Easy.Srg.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="HTML\TestGosho.HTML">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="HTML\TestPesho.HTML">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Scripts\signalRRoutines.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
