@@ -105,8 +105,14 @@
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
         {
-            // g.p. remove the callback as active in order to stop sending requests for this order
-            this.RemoveActiveDsCallback(process.Current.Id);
+            // g.p. remove the callback for this order to stop sending requests for it
+            if (process.Orders is not null)
+            {
+                foreach (var order in process.Orders)
+                {
+                    this.RemoveActiveDsCallback(order.Id);
+                }
+            }
 
             var existing = await this.GetProcess(process.Id);
 
