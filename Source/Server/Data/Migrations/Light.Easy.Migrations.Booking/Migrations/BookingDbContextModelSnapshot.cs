@@ -405,6 +405,12 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime?>("Downloaded")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Ident")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<Guid?>("Kid")
                         .HasColumnType("uniqueidentifier");
 

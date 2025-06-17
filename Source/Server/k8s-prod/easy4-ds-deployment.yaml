@@ -7,8 +7,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5016
-    name: web
+    - port: 5016
+      name: web
   selector:
     app: easy4-ds
 ---
@@ -21,7 +21,7 @@ spec:
     matchLabels:
       app: easy4-ds # has to match .spec.template.metadata.labels
   serviceName: "easy4-ds"
-  replicas: 1
+  replicas: 2
   template:
     metadata:
       labels:
@@ -56,14 +56,14 @@ spec:
               subPath: ds
           name: easy4-ds
           ports:
-          - containerPort: 5016
-            name: web
+            - containerPort: 5016
+              name: web
           resources:
             requests:
               memory: "150Mi"
       restartPolicy: Always
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""

@@ -15,5 +15,7 @@
         Task<IApiResponse<OrderDTO>> AddOrderHistory(OrderHistoryDTO history);
 
         Task<IApiResponse<OrderDTO>> GetOrder(Guid orderID);
+
+        Task SetOrderEposId(SetEposIdRequest request);
     }
 }

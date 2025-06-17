@@ -521,8 +521,7 @@
                                     {
                                         continue;
                                     }
-
-                                    var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.OsfKey == productSub.Sub);
+                                    var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.Hardware.OsfKey == productSub.Sub && HardwareCacheHelper.GetHardwareCacheId(x) == product.BrandId);
 
                                     if (hardware == null)
                                     {

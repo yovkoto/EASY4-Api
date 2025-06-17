@@ -13,7 +13,7 @@
         public string ContentType { get; set; }
 
         /// <summary>
-        /// represents the binary document as base64 string
+        /// represents the binary document as base64 string.
         /// </summary>
         [JsonProperty("document")]
         public string Content { get; set; }
@@ -21,7 +21,7 @@
         public EDocumentType Type { get; set; }
 
         /// <summary>
-        /// will be used in contractsummaryLig response
+        /// will be used in contractsummaryLig response.
         /// </summary>
         public Guid? OrderId { get; set; }
 

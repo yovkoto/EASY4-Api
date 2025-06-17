@@ -9,8 +9,7 @@
     {
         public async Task Consume(ConsumeContext<EmailSenderMessageRequest> context)
         {
-            await emailService.SendEmailAsync(context.Message.EmailRequest);
-            await context.RespondAsync(new EmailSenderMessageResponse());
+            await context.RespondAsync(await emailService.SendEmailAsync(context.Message.EmailRequest));
         }
     }
 }

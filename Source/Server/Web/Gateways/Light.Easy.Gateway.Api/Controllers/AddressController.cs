@@ -12,6 +12,8 @@
     [Authorize]
     public class AddressController : ControllerBase
     {
+        private static readonly RequestTimeout RequestTimeOut = RequestTimeout.After(s: 69);
+
         private readonly IBus bus;
 
         public AddressController(IBus bus)
@@ -28,23 +30,25 @@
 
             var client = this.bus.CreateRequestClient<ValidateAddressesRequest>();
 
-            using var req = client.Create(new ValidateAddressesRequest
-            {
-                ApiKey = model.ApiKey,
+            using var req = client.Create(
+                new ValidateAddressesRequest
+                {
+                    ApiKey = model.ApiKey,
 
-                Addresses = model.Addresses,
+                    Addresses = model.Addresses,
 
-                Firstname = model.Firstname,
-                Surname = model.Surname,
-                AcademicTitle = model.AcademicTitle,
-                BirthDate = model.BirthDate,
-                Gender = model.Gender,
+                    Firstname = model.Firstname,
+                    Surname = model.Surname,
+                    AcademicTitle = model.AcademicTitle,
+                    BirthDate = model.BirthDate,
+                    Gender = model.Gender,
 
-                Market = model.Market,
-                RetailerId = model.RetailerId,
-                TariffIdentifier = model.TariffIdentifier,
-                Type = model.Type
-            });
+                    Market = model.Market,
+                    RetailerId = model.RetailerId,
+                    TariffIdentifier = model.TariffIdentifier,
+                    Type = model.Type
+                },
+                timeout: RequestTimeOut);
 
             var response = await req.GetResponse<ValidateAddressesResponse>();
 

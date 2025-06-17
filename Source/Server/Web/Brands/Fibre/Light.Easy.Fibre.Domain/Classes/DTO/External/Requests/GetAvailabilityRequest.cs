@@ -4,6 +4,7 @@
     using System.Net;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
 
     public class GetAvailabilityRequest : ApiRequest
     {
@@ -11,8 +12,7 @@
         {
             Method = HttpMethod.Get;
             var m = context.Model as Easy.Domain.Shared.Models.Address;
-
-            Url = $"/products-with-details/{Void}/{m.Zip}/{m.City}/{m.Street}/" + m.Nr + m.Nre;
+            Url = $"/products-with-details/{Void}/{m.Zip}/{m.City.TransformForwardSlashes()}/{m.Street.TransformForwardSlashes()}/" + m.Nr + m.Nre.TransformForwardSlashes();
             Operation = context;
 
             SuccessCodes = new List<int>()
