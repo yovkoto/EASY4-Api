@@ -318,6 +318,22 @@ namespace Light.Easy.Ds.BusinessLogic
             return documents;
         }
 
+        public async Task<DigitalSignArchiveDTO> Verify(VerifyModel model)
+        {
+            var entity = await this.LoadArchive(model.OrderId);
+
+            return await this.repo.ModifyAsync(model.OrderId, Defaults.NA, (m) => {
+                if (model.Type == EVerifyType.ReceiveUi)
+                {
+                    m.ReceiveUi = model.Date;
+                }
+                else if (model.Type == EVerifyType.RecieveBackend)
+                {
+                    m.ReceiveApi = model.Date;
+                }
+            });
+        }
+
         /// <summary>
         /// Will create a new archive object.
         /// </summary>

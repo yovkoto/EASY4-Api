@@ -27,7 +27,7 @@
 
         public async Task<DigitalSignArchiveDTO> ModifyAsync(
             Guid orderId,
-            string idnowOrderId, 
+            string idnowOrderId,
             Action<DigitalSignArchive> apply)
         {
             var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByOrder(orderId);

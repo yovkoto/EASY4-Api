@@ -130,6 +130,13 @@
             }
         }
 
+        /// <summary>
+        /// This method was created to ensure a possibility to download the idnow binaries again.
+        /// </summary>
+        /// <param name="orderId">Id of order.</param>
+        /// <param name="idnowOrderId">The eremote id.</param>
+        /// <param name="clear">If set the previous downloads will be removed.</param>
+        /// <returns><see cref="BaseWrapperResponse"/>.</returns>
         [HttpGet("[action]/{orderId}/{idnowOrderId}")]
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> ReDownload(Guid orderId, string idnowOrderId, [FromQuery] bool clear) =>
@@ -258,6 +265,20 @@
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
+
+        [HttpPut]
+        [Route("~/[controller]/verify/{id}")]
+        public async Task<IActionResult> Verify(VerifyModel model) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.Verify(model);
+
+                    return BaseWrapperResponse.Ok(a);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
 
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]

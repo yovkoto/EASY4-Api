@@ -25,5 +25,7 @@
         Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId);
 
         Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId);
+
+        Task<DigitalSignArchiveDTO> Verify(VerifyModel model);
     }
 }
