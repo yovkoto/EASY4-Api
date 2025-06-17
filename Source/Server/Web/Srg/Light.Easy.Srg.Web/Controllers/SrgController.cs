@@ -4,9 +4,6 @@ using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 using Light.Easy.Srg.Web.Hubs;
 using Microsoft.AspNetCore.Authorization;
-using Light.Easy.Domain.Common.Context;
-using System.Linq;
-using Light.Easy.Domain.Common;
 using IO = System.IO;
 
 namespace Light.Easy.Srg.Web.Controllers
@@ -21,28 +18,18 @@ namespace Light.Easy.Srg.Web.Controllers
         const string signalRJsFileName = "Scripts/signalRRoutines.js";
         const string signalRJsResponseFileName = "signalRRoutines.js";
 
-        const string htmlFileName = "HTML/Test{0}.html";
+        const string htmlFileName = "HTML/Test{0}.HTML";
 
         const string hostSpecMarker = "[HOSTSPEC]";
 
         private IBrandContainerService brandService;
         private readonly ILogger<SrgController> logger;
-        private string baseUrl;
+        private string baseUrl => $"{this.Request.Scheme}://{this.Request.Host}{this.Request.PathBase}";
 
         public SrgController(IBrandContainerService brandService, ILogger<SrgController> logger)
         {
             this.brandService = brandService;
             this.logger = logger;
-
-            this.baseUrl =
-                            ContainerContext
-                            .Current
-                            .Configuration
-                            .Global
-                            .Containers
-                            .Where(connection => connection.Key == Constants.Containers.Srg)
-                            .First()
-                            .Url;
         }
 
         private string ApplyHostSpec(string str)
