@@ -53,10 +53,10 @@
                 //TODO: Get account from database
                 var accountDto = new AccountTableDto();
 
-                var processor = new AccountPropertyProcessor(accountDto, this.logger);
+                var processor = new AccountPropertyProcessor(accountDto);
                 processor.Apply(alterationDto);
 
-                return Ok();
+                return Ok(processor.Dto);
             }
             catch (Exception ex)
             {

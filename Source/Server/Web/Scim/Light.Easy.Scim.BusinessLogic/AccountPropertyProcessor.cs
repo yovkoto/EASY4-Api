@@ -1,35 +1,32 @@
 ﻿namespace Light.Easy.Scim.BusinessLogic
 {
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Scim.Domain.Classes;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.Domain.DTO;
     using Light.Easy.Scim.Domain.Enumerations;
-    using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json.Linq;
     using System;
 
     public class AccountPropertyProcessor
     {
-        private JObject jObject;
-        private readonly ILogger logger;
+        public AccountTableDto Dto { get; }
 
-        public AccountPropertyProcessor(AccountTableDto dto, ILogger logger)
+        public AccountPropertyProcessor(AccountTableDto dto)
         {
-            this.jObject = JObject.FromObject(dto);
-            this.logger = logger;
+            this.Dto = dto;
         }
 
-        private void Add(PropertyValue property)
-        {
-        }
-
-        private void Remove(PropertyValue property)
+        private void Add(PropertyValue pv)
         {
         }
 
-        private void Replace(PropertyValue property)
+        private void Remove(PropertyValue pv)
         {
+        }
+
+        private void Replace(PropertyValue pv)
+        {
+            var propSetter = new PropertySetter(this.Dto);
+            propSetter.SetProperty(pv);
         }
 
         public void Apply(AccountAlterationDto alterationDto)

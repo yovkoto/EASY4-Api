@@ -1,0 +1,87 @@
+﻿<#@ template debug="false" hostspecific="false" language="C#" #>
+<#@ assembly name="System.Runtime" #>
+<#@ assembly name="System.Core" #>
+<#@ assembly name="Web\Scim\Light.Easy.Scim.Domain\bin\Debug\net8.0\Light.Easy.Scim.Domain.dll" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="Microsoft.CSharp" #>
+<#@ import namespace="System.CodeDom" #>
+<#@ import namespace="Light.Easy.Scim.Domain.DTO" #>
+<#@ output extension=".cs" #>
+// THE .CS FILE IS AUTO-GENERATED. DO NOT CHANGE IT!
+// Edit the .TT file & right-click on it -> "Run Custom Tool" in Visual Studio for changes to take effect. (CTRL+S might also work sometimes.)
+
+// Actually... DO NOT EDIT EITHER IF POSSIBLE.
+
+using Light.Easy.Scim.Domain.Classes;
+using Light.Easy.Scim.Domain.DTO;
+using System;
+
+<#
+/*! Need the following in devenv.exe.config in local user/Visual studio directory for System.Runtime to work...
+  <assemblyIdentity name="System.Runtime" publicKeyToken="b03f5f7f11d50a3a" culture="neutral"/>
+  <bindingRedirect oldVersion="0.0.0.0-9.0.0.0" newVersion="4.0.0.0"/>
+</dependentAssembly>*/
+#>
+public enum AccountProperties
+{<# var t = typeof(Light.Easy.Scim.Domain.DTO.AccountTableDto); 
+    var props = t.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+    WriteLine("");
+    foreach(var p in props)
+    {
+        WriteLine($"    {p.Name},");
+    }
+ #>}
+
+public class PropertySetter
+{
+    private readonly AccountTableDto dto;
+
+    public PropertySetter(AccountTableDto dto)
+    {
+        this.dto = dto;
+    }
+
+    public void SetProperty(PropertyValue pv)
+    {
+        var name = pv.Name;
+        var value = pv.Value;
+
+        if (!Enum.TryParse(name, true, out AccountProperties property))
+        {
+            throw new ArgumentException($"{name} is not a valid property of Account.");
+        }
+
+        switch (property)
+        {
+<#foreach(var p in props)
+    {
+        WriteLine($"            case AccountProperties.{p.Name}:");
+        
+        var pType = p.PropertyType;
+
+        
+        if (pType == typeof(string))
+        {
+            WriteLine($"                dto.{p.Name} = value;");
+        }
+        else if (pType == typeof(bool?))
+        {
+           WriteLine($"                dto.{p.Name} = (bool?)(string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value));");
+        }
+        else
+        {        
+            var compiler = new CSharpCodeProvider();
+            var ctr = new CodeTypeReference(pType);
+            var renderedType = compiler.GetTypeOutput(ctr);
+
+            WriteLine($"                dto.{p.Name} = ({renderedType})(string.IsNullOrWhiteSpace(value) ? null : Convert.ChangeType(value, typeof({renderedType})));");
+        }
+
+        WriteLine($"                break;");
+        WriteLine("");
+    }#>
+        }
+    }
+}
