@@ -419,8 +419,8 @@ services:
     container_name: easy4-io
     image: lightds.azurecr.io/easy4-io:${TAG}
     build:
-      context: .
-      dockerfile: ./Web/Io/Light.Easy.Web.IO.Api/Dockerfile
+      context: ./Web/Io/Light.Easy.Web.IO.Api
+      dockerfile: Dockerfile
       tags: 
         - lightds.azurecr.io/easy4-io:latest
         - lightds.azurecr.io/easy4-io:${TAG}
