@@ -1,52 +1,31 @@
 ﻿namespace Light.Easy.Scim.Web.Controllers
 {
     using Light.Easy.Domain.Security;
-    using Light.Easy.Scim.BusinessLogic.Clients;
-    using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
     using Light.Easy.Scim.BusinessLogic.Abstractions;
     using Light.Easy.Scim.Domain.DTO;
     using System;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
+    using Light.Easy.Scim.BusinessLogic;
+
+    //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
     [ApiController]
     [Route("v{version:apiVersion}/[controller]")]
     [ApiVersion("1.0")]
     public class ScimController : Controller
-
     {
         private IAccountService accountService;
         private readonly ILogger<ScimController> logger;
+
+        private ObjectResult generalErrorResult => StatusCode(500, "An unexpected error occurred.");
 
         public ScimController(IAccountService accountService, ILogger<ScimController> logger)
         {
             this.accountService = accountService;
             this.logger = logger;
-        }
-
-        [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm([FromBody] OperationContextTyped<OrderConfirmDTO> context)
-        {
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
-
-            logger.LogInformation($"Booking (step activate) by: {context.Principal.Identity.Name}");
-
-            var response = await ((SampleExternalServiceClient)this.accountService).ConfirmAsync(context.Unwrap(HttpContext));
-
-            if (response.Error != null)
-            {
-                logger.LogError($"Error - {response.Error.Message}");
-
-                if (int.TryParse(response.Error.ErrorCode, out int statusCode))
-                {
-                    return StatusCode(statusCode, response.Error.Item);
-                }
-
-                return StatusCode(500, "An unexpected error occurred.");
-            }
-
-            return Ok(response);
         }
 
         [HttpPost]
@@ -63,15 +42,29 @@
             }
             catch (Exception ex)
             {
-                logger.LogError($"Error during account creation: {ex.Message}");
-                return StatusCode(500, "An unexpected error occurred.");
+                logger.LogError(ex, $"Error during account creation: {ex.Message}");
+                return generalErrorResult;
             }
         }
 
         [HttpPatch]
         public async Task<IActionResult> AlterAccount([FromRoute] string id, [FromBody] AccountAlterationDto alterationDto)
         {
-            return null;
+            try
+            {
+                //TODO: Get account from database
+                var accountDto = new AccountTableDto();
+
+                var processor = new AccountPropertyProcessor(accountDto, this.logger);
+                processor.Apply(alterationDto);
+
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Failed to alter account: {ex.Message}");
+                return generalErrorResult;
+            }
         }
     }
 }
