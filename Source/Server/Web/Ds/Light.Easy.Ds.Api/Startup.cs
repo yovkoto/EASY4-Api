@@ -44,6 +44,8 @@ namespace Light.Easy.Ds.Api
                 .AddScoped<IPDFService, PDFService>()
                 .AddScoped<IOrderService, OrderService>()
                 .AddScoped<IEasyHelperService, EasyHelperService>()
+                .AddSingleton<IBrandApiService, BrandApiService>()
+                .AddSingleton<ICallbackService, CallbackService>()
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .Configure<ValidatePdfCriteria>(this.configuration.GetSection(nameof(ValidatePdfCriteria)));

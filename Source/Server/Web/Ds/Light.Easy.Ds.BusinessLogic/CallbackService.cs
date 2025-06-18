@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Ds.Domain.Model;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -32,17 +33,5 @@
     public interface ICallbackService
     {
         Task<NetResult> Deliver(DsCallbackModel model);
-    }
-
-    public class DsCallbackModel
-    {
-        [LogReduce(LogLength = true)]
-        public string Pdf { get; set; }
-
-        public string OrderId { get; set; }
-
-        public string CallbackUrl { get; set; }
-
-        public bool SecurityCheckFailed { get; set; }
     }
 }

@@ -14,6 +14,7 @@
     using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
+    using Light.Easy.Ds.Domain.Model;
     using Light.Easy.Ds.Domain.Settings;
     using MassTransit;
     using Microsoft.Extensions.Logging;
@@ -181,7 +182,7 @@
 
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                      await this.callbackService.Deliver(new BusinessLogic.DsCallbackModel() {
+                      await this.callbackService.Deliver(new DsCallbackModel() {
                           Pdf = await x.Message.Base64PdfSigned.Value,
                           OrderId = x.Saga.OrderId,
                           SecurityCheckFailed = x.Message.SecurityCheckFailed

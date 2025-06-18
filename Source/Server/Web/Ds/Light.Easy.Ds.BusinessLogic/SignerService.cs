@@ -398,6 +398,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 result.AddFile(new ArchiveFile
                 {
                     IsHeader = false,
+                    Type = d.Type,
                     // 2025-06-03 sm: ensure the new prolongated name does not go to pares
                     FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty, StringComparison.OrdinalIgnoreCase),
                     BinaryData = d.Content
@@ -408,6 +409,22 @@ namespace Light.Easy.Ds.BusinessLogic
         }
 
         public void Dispose() => this.httpClient.Dispose();
+
+        public async Task<DsCallbackModel> Fetch(Guid id)
+        {
+            var entity = await this.LoadArchive(id);
+
+            var model = await this.PrepareArchive(id.ToString(), entity);
+
+            var ident = string.IsNullOrEmpty(entity.Ident) ? new GetIdentDataResponse() : JsonConvert.DeserializeObject<GetIdentDataResponse>(entity.Ident);
+
+            return new DsCallbackModel()
+            {
+                SecurityCheckFailed = ident.SecurityCheckFailed,
+                Pdf = model.SesssionFiles.Where(x => x.Type == EDocumentType.IdSignedContract).First().BinaryData,
+                OrderId = id.ToString(),
+            };
+        }
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {

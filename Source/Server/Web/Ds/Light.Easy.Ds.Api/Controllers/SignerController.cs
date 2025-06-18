@@ -190,6 +190,17 @@
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
 
+        [HttpGet]
+        [Route("~/[controller]/fetch/{id}")]
+        public async Task<IActionResult> Fetch(Guid id) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    return BaseWrapperResponse.Ok(await this.signerService.Fetch(id));
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
         /// <summary>
         /// This method will only deliver the model for the confirmation.
         /// </summary>
@@ -283,13 +294,6 @@
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
-
-        [HttpGet]
-        [Route("~/[controller]/signed/{id}")]
-        public async Task<IActionResult> Signed(Guid id)
-        {
-        
-        }
 
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
