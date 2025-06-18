@@ -39,13 +39,12 @@ namespace Light.Easy.Ds.Api
             services
                 .AddSingleton<BsonClassMap<SignState>, SignStateClassMap>()
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
+                .AddScoped<ICallbackService, CallbackService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISignerService, SignerService>()
                 .AddScoped<IPDFService, PDFService>()
                 .AddScoped<IOrderService, OrderService>()
                 .AddScoped<IEasyHelperService, EasyHelperService>()
-                .AddSingleton<IBrandApiService, BrandApiService>()
-                .AddSingleton<ICallbackService, CallbackService>()
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .Configure<ValidatePdfCriteria>(this.configuration.GetSection(nameof(ValidatePdfCriteria)));

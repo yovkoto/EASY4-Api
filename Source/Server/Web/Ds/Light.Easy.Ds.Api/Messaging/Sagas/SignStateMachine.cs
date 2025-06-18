@@ -17,6 +17,7 @@
     using Light.Easy.Ds.Domain.Model;
     using Light.Easy.Ds.Domain.Settings;
     using MassTransit;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
@@ -76,14 +77,15 @@
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
         private readonly ILogger logger;
-        private readonly ICallbackService callbackService;
+        private ICallbackService _callbackService;
+        private readonly IServiceProvider provider;
 
         public SignStateMachine(
             ILogger<SignStateMachine> logger,
-            ICallbackService callbackService)
+            IServiceProvider provider)
         {
             this.logger = logger;
-            this.callbackService = callbackService;
+            this.provider = provider;
 
             this.InstanceState(x => x.CurrentState, this.WaitForOnFinalCallback, this.CallbackReceived);
 
@@ -182,7 +184,7 @@
 
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                      await this.callbackService.Deliver(new DsCallbackModel() {
+                      await this.CallbackService.Deliver(new DsCallbackModel() {
                           Pdf = await x.Message.Base64PdfSigned.Value,
                           OrderId = x.Saga.OrderId,
                           SecurityCheckFailed = x.Message.SecurityCheckFailed
@@ -244,9 +246,19 @@
         // public Request<OrderState, ValidateOrder, OrderValidated> ValidateOrder { get; private set; } = null!;
         public Schedule<SignState, IExpiredSign> SignCompletionTimeout { get; private set; }
 
-        private void InitiateSigning(BehaviorContext<SignState, SignStartResponse> context)
-        { 
-        
+        private ICallbackService CallbackService
+        {
+            get
+            {
+                if (this._callbackService == null)
+                {
+                    using var scope = this.provider.CreateScope();
+
+                    this._callbackService = scope.ServiceProvider.GetRequiredService<ICallbackService>();
+                }
+
+                return this._callbackService;
+            }
         }
     }
 }
