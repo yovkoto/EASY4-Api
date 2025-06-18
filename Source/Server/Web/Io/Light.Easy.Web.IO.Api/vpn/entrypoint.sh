@@ -10,7 +10,7 @@ sleep 3
 swanctl --load-all
 
 # # 1) bring up the VPN
-# swanctl --initiate --child kyci_docker || true
+swanctl --initiate --child kyci_docker || true
 
 # # 2) shove 172.27.0.0/16 into the main table **before** ipsec’s table 220
 ip rule add pref 219 to 10.21.8.0/24 lookup main || true
