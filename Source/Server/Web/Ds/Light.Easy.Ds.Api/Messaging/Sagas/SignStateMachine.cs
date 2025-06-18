@@ -5,6 +5,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using Automatonymous;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common.Utils;
@@ -74,10 +75,14 @@
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
         private readonly ILogger logger;
+        private readonly ICallbackService callbackService;
 
-        public SignStateMachine(ILogger<SignStateMachine> logger)
+        public SignStateMachine(
+            ILogger<SignStateMachine> logger,
+            ICallbackService callbackService)
         {
             this.logger = logger;
+            this.callbackService = callbackService;
 
             this.InstanceState(x => x.CurrentState, this.WaitForOnFinalCallback, this.CallbackReceived);
 
@@ -174,15 +179,13 @@
                   {
                       x.Saga.PdfFileName = x.Message.Name;
 
-                      using var client = new HttpClient();
-
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                      var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId, x.Message.SecurityCheckFailed };
-
-                      DsCallbackHandlerService.AddCallbackRequestData(Guid.Parse(x.Saga.OrderId), JsonConvert.SerializeObject(modelToSend), x.Saga.CallbackPostUrl);
-
-                      var response = await DsCallbackHandlerService.ExecuteRequest(Guid.Parse(x.Saga.OrderId));
+                      await this.callbackService.Deliver(new BusinessLogic.DsCallbackModel() {
+                          Pdf = await x.Message.Base64PdfSigned.Value,
+                          OrderId = x.Saga.OrderId,
+                          SecurityCheckFailed = x.Message.SecurityCheckFailed
+                      });
                   }),
                 this.When(this.SignCallbackEvent)
                     .Publish(x => new DownloadExternalSignedPdfRequest

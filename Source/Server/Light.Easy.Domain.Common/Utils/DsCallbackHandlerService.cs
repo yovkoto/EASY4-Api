@@ -10,7 +10,7 @@
 
     public static class DsCallbackHandlerService
     {
-        private static Dictionary<Guid, string> callbackUrls =[];
+        private static Dictionary<Guid, string> callbackUrls = [];
         private static Dictionary<Guid, string> callbackRequests = [];
 
         public static void AddCallbackRequestData(Guid orderId, string callbackRequestData, string callbackUrl)
@@ -41,7 +41,7 @@
             callbackRequests.Clear();
         }
 
-        public static async Task<HttpResponseMessage?> ExecuteRequest(Guid orderId)
+        public static async Task<HttpResponseMessage> ExecuteRequest(Guid orderId)
         {
             using var client = new HttpClient();
 
@@ -73,5 +73,21 @@
 
             return await client.PostAsync(callbackUrl, content);
         }
+
+        public static async Task<NetResult> Deliver(IBrandApiService api, DsCallbackModel model)
+        {
+
+        }
+    }
+
+    public class DsCallbackModel
+    {
+        public string Pdf { get; set; }
+
+        public Guid OrderId { get; set; }
+
+        public string CallbackUrl { get; set; }
+
+        public bool SecurityCheckFailed { get; set; }
     }
 }

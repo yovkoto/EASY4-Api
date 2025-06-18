@@ -266,6 +266,11 @@
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
 
+        /// <summary>
+        /// We will call ths method from e3.backend and frontend to log some info about the process.
+        /// </summary>
+        /// <param name="model"><see cref="VerifyModel"/>.</param>
+        /// <returns><see cref="BaseWrapperResponse"/>.</returns>
         [HttpPut]
         [Route("~/[controller]/verify/{id}")]
         public async Task<IActionResult> Verify(VerifyModel model) =>
