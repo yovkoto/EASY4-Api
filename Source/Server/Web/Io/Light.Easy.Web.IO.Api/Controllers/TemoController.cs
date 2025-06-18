@@ -42,7 +42,7 @@
 
         [HttpPost]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Import([FromForm] IFormFile file)
+        public async Task<IActionResult> Import(IFormFile file)
         {
             var content = await this.GetFileContentAsByteArray(file);
 
@@ -74,7 +74,7 @@
         }
 
         [HttpGet]
-        [Route("~/[controller]/[action]/{id}")]
+        [Route("[action]/{id}")]
 #if DEBUG
         [AllowAnonymous]
 #else

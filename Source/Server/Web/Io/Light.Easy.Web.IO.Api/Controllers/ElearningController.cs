@@ -18,7 +18,7 @@
 
     [ApiController]
     [AllowAnonymous]
-    [Route("[controller]/[action]")]
+    [Route("[controller]")]
     public class ElearningController : EasyBaseController
     {
         private readonly IBus bus;
@@ -28,9 +28,9 @@
             this.bus = bus;
         }
 
-        [HttpPost]
+        [HttpPost("[action]")]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Import([FromForm] IFormFile file)
+        public async Task<IActionResult> Import(IFormFile file)
         {
             var content = await this.GetFileContentAsByteArray(file);
 
