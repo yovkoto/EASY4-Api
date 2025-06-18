@@ -489,7 +489,7 @@ services:
         - lightds.azurecr.io/easy4-io:latest
         - lightds.azurecr.io/easy4-io:${TAG}
       args:
-        - BuildPathSuffix=./Web/Io/Light.Easy.Web.IO.Api/bin/Release/net8.0
+        - BuildPathSuffix=./bin/Release/net8.0
     networks:
       backend:
     ports:
