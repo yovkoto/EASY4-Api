@@ -38,6 +38,12 @@ spec:
 
           image: lightds.azurecr.io/easy4-io
           imagePullPolicy: Always
+          securityContext:
+            privileged: true
+            capabilities:
+              add:
+                - NET_ADMIN
+          hostNetwork: true # ✅ Ensure to use the same node ip with is predefined with 10.21.8.64/32 and only one node
           # livenessProbe:
           #     httpGet:
           #       path: /health
