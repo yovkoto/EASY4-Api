@@ -99,6 +99,13 @@ spec:
             requests:
               memory: "150Mi"
       restartPolicy: Always
+      tolerations: # <--- Add tolerations here, directly under spec.template.spec
+        - key: "node"
+          operator: "Equal"
+          value: "io"
+          effect: "NoExecute"
+      nodeSelector:
+        node: "io"
       volumes:
         - name: static-data
           persistentVolumeClaim:
