@@ -5,7 +5,10 @@
 
     public interface IAccountService
     {
-        Task CreateAccountAsync(AccountTableDto dto);
+        Task<ServiceResponse> CreateAccountAsync(AccountTableDto dto);
+
+        Task<ServiceResponse> UpdateAccountAsync(string uId, AccountTableDto dto);
+
     }
 
 }

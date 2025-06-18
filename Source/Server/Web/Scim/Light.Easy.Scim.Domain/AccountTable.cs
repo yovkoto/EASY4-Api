@@ -1,5 +1,4 @@
 ﻿using Light.Easy.Domain.Data.Base;
-using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Light.Easy.Scim.Domain
@@ -44,7 +43,6 @@ namespace Light.Easy.Scim.Domain
         [MaxLength(255)]
         [EmailAddress]
         public string EMAIL { get; set; }
-
 
         [Phone]
         [MaxLength(25)]

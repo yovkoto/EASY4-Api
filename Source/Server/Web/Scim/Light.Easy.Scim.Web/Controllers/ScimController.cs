@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Scim.Web.Controllers
 {
-    using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
@@ -33,17 +32,41 @@
         [AllowAnonymous]
         public async Task<IActionResult> CreateAccount([FromBody] AccountTableDto account)
         {
-            try
+            var result = await accountService.CreateAccountAsync(account);
+
+            if (result.Success)
             {
-                await accountService.CreateAccountAsync(account);
-                return Ok("Account created successfully.");
+                // HTTP 201 Created with JSON { "id": "AccountName" }
+                return Created(string.Empty, new { id = result.CreatedId });
             }
-            catch (Exception ex)
+            else
             {
-                logger.LogError(ex, $"Error during account creation: {ex.Message}");
-                return generalErrorResult;
+                // HTTP 400 or 500 based on error message (simplified here as 400)
+                return BadRequest(new { detail = result.ErrorDetail });
             }
         }
+
+        [HttpPut("{id}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> UpdateAccount(string id, [FromBody] AccountTableDto account)
+        {
+            var result = await accountService.UpdateAccountAsync(id, account);
+
+            if (result.Success)
+            {
+                // HTTP 204 No Content, no payload needed
+                return NoContent();
+            }
+            else
+            {
+                // 400 or 404 or 500 depending on error, simplified here as 400
+                if (result.ErrorDetail.Contains("not found"))
+                    return NotFound(new { detail = result.ErrorDetail });
+                else
+                    return BadRequest(new { detail = result.ErrorDetail });
+            }
+        }
+
 
         [HttpPatch]
         public async Task<IActionResult> AlterAccount([FromRoute] string id, [FromBody] AccountAlterationDto alterationDto)
