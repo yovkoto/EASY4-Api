@@ -1,24 +1,27 @@
 ﻿namespace Light.Easy.Scim.Web.Controllers
 {
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Scim.BusinessLogic.Clients;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
-    using static Light.Easy.Domain.Common.Constants;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
+    using Light.Easy.Scim.BusinessLogic.Abstractions;
+    using Light.Easy.Scim.Domain.DTO;
+    using System;
 
     [ApiController]
-    [Route("[controller]")]
+    [Route("v{version:apiVersion}/[controller]")]
+    [ApiVersion("1.0")]
     public class ScimController : Controller
+
     {
-        private IBrandContainerService brandService;
+        private IAccountService accountService;
         private readonly ILogger<ScimController> logger;
 
-        public ScimController(IBrandContainerService brandService, ILogger<ScimController> logger)
+        public ScimController(IAccountService accountService, ILogger<ScimController> logger)
         {
-            this.brandService = brandService;
+            this.accountService = accountService;
             this.logger = logger;
         }
 
@@ -29,7 +32,7 @@
 
             logger.LogInformation($"Booking (step activate) by: {context.Principal.Identity.Name}");
 
-            var response = await ((SampleExternalServiceClient)this.brandService).ConfirmAsync(context.Unwrap(HttpContext));
+            var response = await ((SampleExternalServiceClient)this.accountService).ConfirmAsync(context.Unwrap(HttpContext));
 
             if (response.Error != null)
             {
@@ -44,6 +47,25 @@
             }
 
             return Ok(response);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAccount([FromBody] AccountTableDto account)
+        {
+            var user = EasyPrincipal.FromContext(HttpContext);
+
+            logger.LogInformation($"Account creation triggered by: {user.Identity.Name}");
+
+            try
+            {
+                await accountService.CreateAccountAsync(account);
+                return Ok("Account created successfully.");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError($"Error during account creation: {ex.Message}");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
         }
     }
 }

@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
     <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Domain\Light.Easy.Web.Support.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Scim.BusinessLogic.Abstractions\Light.Easy.Scim.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Scim.Domain.DataAccess\Light.Easy.Scim.Domain.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Scim.Domain\Light.Easy.Scim.Domain.csproj" />
   </ItemGroup>
 

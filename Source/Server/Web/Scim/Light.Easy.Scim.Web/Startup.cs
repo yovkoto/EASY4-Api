@@ -12,6 +12,7 @@ using Light.Easy.Scim.BusinessLogic.Clients;
 using Light.Easy.Store.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -30,6 +31,13 @@ public class Startup : EasyStartupBase
     public void ConfigureServices(IServiceCollection services)
     {
         this.ConfigureServicesBase(services /*, profileAssemblyMarkerTypes: typeof(OrderProfile)*/);
+
+        services.AddApiVersioning(options =>
+        {
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.DefaultApiVersion = new ApiVersion(1, 0);
+            options.ReportApiVersions = true;
+        });
 
         services.AddScoped<IScimService, ScimService>();
 
