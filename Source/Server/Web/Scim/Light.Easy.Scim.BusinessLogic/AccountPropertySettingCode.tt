@@ -68,7 +68,7 @@ public class PropertySetter
         }
         else if (pType == typeof(bool?))
         {
-           WriteLine($"                dto.{p.Name} = (bool?)(string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value));");
+           WriteLine($"                dto.{p.Name} = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);");
         }
         else
         {        

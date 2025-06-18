@@ -64,15 +64,15 @@ public class PropertySetter
                 break;
 
             case AccountProperties.Active:
-                dto.Active = (bool?)(string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value));
+                dto.Active = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
                 break;
 
             case AccountProperties.Disabled:
-                dto.Disabled = (bool?)(string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value));
+                dto.Disabled = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
                 break;
 
             case AccountProperties.Deleted:
-                dto.Deleted = (bool?)(string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value));
+                dto.Deleted = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
                 break;
 
             case AccountProperties.Password:
