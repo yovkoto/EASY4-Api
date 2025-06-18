@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Scim.Domain.enums
+﻿namespace Light.Easy.Scim.Domain.Enumerations
 {
     using System.Runtime.Serialization;
 
-    public enum AccountStatus
+    public enum AccountStatuses
     {
         [EnumMember(Value = "active")]
         Active,
@@ -13,5 +13,4 @@
         [EnumMember(Value = "disabled")]
         Disabled
     }
-
 }

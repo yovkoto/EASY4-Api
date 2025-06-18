@@ -5,9 +5,9 @@ using System;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
 using Light.Easy.Scim.Domain.DTO;
 using Light.Easy.Web.Scim.DataAccess;
-using Light.Easy.Scim.Domain.enums;
 using System.Runtime.Serialization;
 using System.Linq;
+using Light.Easy.Scim.Domain.Enumerations;
 
 public class AccountService : IAccountService
 {
@@ -40,25 +40,25 @@ public class AccountService : IAccountService
         await _context.SaveChangesAsync();
     }
 
-    private AccountStatus ResolveStatus(AccountTableDto dto)
+    private AccountStatuses ResolveStatus(AccountTableDto dto)
     {
         var trueFlags = new[] { dto.Active, dto.Disabled, dto.Deleted }.Count(f => f == true);
         if (trueFlags > 1)
             throw new InvalidOperationException("Only one of Active, Disabled, or Deleted can be true.");
 
         if (dto.Disabled == true)
-            return AccountStatus.Disabled;
+            return AccountStatuses.Disabled;
 
         if (dto.Deleted == true)
-            return AccountStatus.Deleted;
+            return AccountStatuses.Deleted;
         
         if (dto.Active == true)
-            return AccountStatus.Active;
+            return AccountStatuses.Active;
 
-        return AccountStatus.Disabled;
+        return AccountStatuses.Disabled;
     }
 
-    private string GetEnumString(AccountStatus status)
+    private string GetEnumString(AccountStatuses status)
     {
         return status
             .GetType()

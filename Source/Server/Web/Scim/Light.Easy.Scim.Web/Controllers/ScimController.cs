@@ -67,5 +67,11 @@
                 return StatusCode(500, "An unexpected error occurred.");
             }
         }
+
+        [HttpPatch]
+        public async Task<IActionResult> AlterAccount([FromRoute] string id, [FromBody] AccountAlterationDto alterationDto)
+        {
+            return null;
+        }
     }
 }
