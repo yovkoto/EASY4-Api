@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Scim.Domain;
+    using Light.Easy.Scim.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
 

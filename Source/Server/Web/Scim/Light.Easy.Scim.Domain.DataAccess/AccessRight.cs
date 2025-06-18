@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Scim.Domain
+﻿namespace Light.Easy.Scim.Domain.DataAccess
 {
     using System;
     using System.ComponentModel.DataAnnotations;

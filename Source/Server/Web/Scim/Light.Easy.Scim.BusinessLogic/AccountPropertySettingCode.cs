@@ -4,7 +4,7 @@
 // Actually... DO NOT EDIT EITHER IF POSSIBLE.
 
 using Light.Easy.Scim.Domain.Classes;
-using Light.Easy.Scim.Domain.DTO;
+using Light.Easy.Scim.Domain.Classes.DTO.DB;
 using System;
 
 public enum AccountProperties
@@ -24,9 +24,9 @@ public enum AccountProperties
 
 public class PropertySetter
 {
-    private readonly AccountTableDto dto;
+    private readonly Account dto;
 
-    public PropertySetter(AccountTableDto dto)
+    public PropertySetter(Account dto)
     {
         this.dto = dto;
     }

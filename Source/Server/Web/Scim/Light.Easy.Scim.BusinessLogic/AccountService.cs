@@ -3,12 +3,12 @@ using Light.Easy.Scim.Domain;
 using System.Threading.Tasks;
 using System;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
-using Light.Easy.Scim.Domain.DTO;
 using Light.Easy.Web.Scim.DataAccess;
 using System.Runtime.Serialization;
 using System.Linq;
 using Light.Easy.Scim.Domain.Enumerations;
 using Microsoft.EntityFrameworkCore;
+using Light.Easy.Scim.Domain.Classes.DTO.DB;
 
 public class AccountService : IAccountService
 {
@@ -19,7 +19,7 @@ public class AccountService : IAccountService
         _context = context;
     }
 
-    public async Task<ServiceResponse> CreateAccountAsync(AccountTableDto dto)
+    public async Task<ServiceResponse> CreateAccountAsync(Account dto)
     {
         try
         {
@@ -68,7 +68,7 @@ public class AccountService : IAccountService
         }
     }
 
-    public async Task<ServiceResponse> UpdateAccountAsync(string uId, AccountTableDto dto)
+    public async Task<ServiceResponse> UpdateAccountAsync(string uId, Account dto)
     {
         try
         {
@@ -119,7 +119,7 @@ public class AccountService : IAccountService
     }
 
 
-    private AccountStatuses ResolveStatus(AccountTableDto dto)
+    private AccountStatuses ResolveStatus(Account dto)
     {
         if (dto.Disabled == true)
             return AccountStatuses.Disabled;
@@ -142,7 +142,7 @@ public class AccountService : IAccountService
             .GetCustomAttribute<EnumMemberAttribute>()?
             .Value ?? status.ToString().ToLower();
     }
-    private void ValidateAccountStatusFlags(AccountTableDto dto)
+    private void ValidateAccountStatusFlags(Account dto)
     {
         var trueCount = new[] { dto.Active, dto.Disabled, dto.Deleted }.Count(f => f == true);
         if (trueCount != 1)

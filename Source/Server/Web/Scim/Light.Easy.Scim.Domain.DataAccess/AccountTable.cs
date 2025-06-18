@@ -1,7 +1,7 @@
 ﻿using Light.Easy.Domain.Data.Base;
 using System.ComponentModel.DataAnnotations;
 
-namespace Light.Easy.Scim.Domain
+namespace Light.Easy.Scim.Domain.DataAccess
 {
     public class AccountTable : BaseEntityCreatedChanged<int>
     {

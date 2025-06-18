@@ -1,16 +1,16 @@
 ﻿namespace Light.Easy.Scim.BusinessLogic
 {
     using Light.Easy.Scim.Domain.Classes;
+    using Light.Easy.Scim.Domain.Classes.DTO.DB;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
-    using Light.Easy.Scim.Domain.DTO;
     using Light.Easy.Scim.Domain.Enumerations;
     using System;
 
     public class AccountPropertyProcessor
     {
-        public AccountTableDto Dto { get; }
+        public Account Dto { get; }
 
-        public AccountPropertyProcessor(AccountTableDto dto)
+        public AccountPropertyProcessor(Account dto)
         {
             this.Dto = dto;
         }
