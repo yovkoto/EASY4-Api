@@ -4,7 +4,7 @@
 // Actually... DO NOT EDIT EITHER IF POSSIBLE.
 
 using Light.Easy.Scim.Domain.Classes;
-using Light.Easy.Scim.Domain.Classes.DTO.DB;
+using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using System;
 
 public enum AccountProperties
@@ -13,20 +13,27 @@ public enum AccountProperties
     UserName,
     FirstName,
     LastName,
+    JobTitle,
     UserType,
     Active,
     Disabled,
     Deleted,
+    Locked,
     Password,
     Email,
     PhoneNumber,
+    Manager,
+    PartnerManager,
+    OuShort,
+    OuLong,
+    Division,
 }
 
 public class PropertySetter
 {
-    private readonly Account dto;
+    private readonly ScimAccountDto dto;
 
-    public PropertySetter(Account dto)
+    public PropertySetter(ScimAccountDto dto)
     {
         this.dto = dto;
     }
@@ -59,6 +66,10 @@ public class PropertySetter
                 dto.LastName = value;
                 break;
 
+            case AccountProperties.JobTitle:
+                dto.JobTitle = value;
+                break;
+
             case AccountProperties.UserType:
                 dto.UserType = value;
                 break;
@@ -75,6 +86,10 @@ public class PropertySetter
                 dto.Deleted = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
                 break;
 
+            case AccountProperties.Locked:
+                dto.Locked = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
+                break;
+
             case AccountProperties.Password:
                 dto.Password = value;
                 break;
@@ -85,6 +100,26 @@ public class PropertySetter
 
             case AccountProperties.PhoneNumber:
                 dto.PhoneNumber = value;
+                break;
+
+            case AccountProperties.Manager:
+                dto.Manager = value;
+                break;
+
+            case AccountProperties.PartnerManager:
+                dto.PartnerManager = value;
+                break;
+
+            case AccountProperties.OuShort:
+                dto.OuShort = value;
+                break;
+
+            case AccountProperties.OuLong:
+                dto.OuLong = value;
+                break;
+
+            case AccountProperties.Division:
+                dto.Division = value;
                 break;
 
         }

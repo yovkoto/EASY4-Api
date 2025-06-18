@@ -7,7 +7,7 @@
 <#@ import namespace="System.Collections.Generic" #>
 <#@ import namespace="Microsoft.CSharp" #>
 <#@ import namespace="System.CodeDom" #>
-<#@ import namespace="Light.Easy.Scim.Domain.DTO" #>
+<#@ import namespace="Light.Easy.Scim.Domain.Classes.DTO.Own.Requests" #>
 <#@ output extension=".cs" #>
 // THE .CS FILE IS AUTO-GENERATED. DO NOT CHANGE IT!
 // Edit the .TT file & right-click on it -> "Run Custom Tool" in Visual Studio for changes to take effect. (CTRL+S might also work sometimes.)
@@ -15,7 +15,7 @@
 // Actually... DO NOT EDIT EITHER IF POSSIBLE.
 
 using Light.Easy.Scim.Domain.Classes;
-using Light.Easy.Scim.Domain.DTO;
+using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using System;
 
 <#
@@ -25,7 +25,7 @@ using System;
 </dependentAssembly>*/
 #>
 public enum AccountProperties
-{<# var t = typeof(Light.Easy.Scim.Domain.DTO.AccountTableDto); 
+{<# var t = typeof(Light.Easy.Scim.Domain.Classes.DTO.Own.Requests.ScimAccountDto); 
     var props = t.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
     WriteLine("");
     foreach(var p in props)
@@ -36,9 +36,9 @@ public enum AccountProperties
 
 public class PropertySetter
 {
-    private readonly AccountTableDto dto;
+    private readonly ScimAccountDto dto;
 
-    public PropertySetter(AccountTableDto dto)
+    public PropertySetter(ScimAccountDto dto)
     {
         this.dto = dto;
     }

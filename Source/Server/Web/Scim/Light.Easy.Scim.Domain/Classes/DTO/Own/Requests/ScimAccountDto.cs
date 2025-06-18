@@ -1,9 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace Light.Easy.Scim.Domain.Classes.DTO.DB
+namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Requests
 {
-    public class Account
+    public class ScimAccountDto
     {
         [Required]
         [JsonPropertyName("externalId")]

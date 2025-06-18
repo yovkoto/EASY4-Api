@@ -8,7 +8,6 @@
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
-    using Light.Easy.Scim.Domain.Classes.DTO.DB;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -30,7 +29,7 @@
 
         [HttpPost]
         [AllowAnonymous]
-        public async Task<IActionResult> CreateAccount([FromBody] Account account)
+        public async Task<IActionResult> CreateAccount([FromBody] ScimAccountDto account)
         {
             var result = await accountService.CreateAccountAsync(account);
 
@@ -48,7 +47,7 @@
 
         [HttpPut("{id}")]
         [AllowAnonymous]
-        public async Task<IActionResult> UpdateAccount(string id, [FromBody] Account account)
+        public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
         {
             var result = await accountService.UpdateAccountAsync(id, account);
 
@@ -74,7 +73,7 @@
             try
             {
                 //TODO: Get account from database
-                var accountDto = new Account();
+                var accountDto = new ScimAccountDto();
 
                 var processor = new AccountPropertyProcessor(accountDto);
                 processor.Apply(alterationDto);

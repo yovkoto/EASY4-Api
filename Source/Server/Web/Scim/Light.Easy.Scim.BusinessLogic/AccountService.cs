@@ -8,7 +8,8 @@ using System.Runtime.Serialization;
 using System.Linq;
 using Light.Easy.Scim.Domain.Enumerations;
 using Microsoft.EntityFrameworkCore;
-using Light.Easy.Scim.Domain.Classes.DTO.DB;
+using Light.Easy.Scim.Domain.DataAccess;
+using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 
 public class AccountService : IAccountService
 {
@@ -19,14 +20,14 @@ public class AccountService : IAccountService
         _context = context;
     }
 
-    public async Task<ServiceResponse> CreateAccountAsync(Account dto)
+    public async Task<ServiceResponse> CreateAccountAsync(ScimAccountDto dto)
     {
         try
         {
             ValidateAccountStatusFlags(dto);
             var statusEnum = ResolveStatus(dto);
 
-            var entity = new AccountTable
+            var entity = new ScimAccount
             {
                 U_ID = Guid.NewGuid().ToString(),
                 EXTERNAL_ID = dto.ExternalId,
@@ -68,7 +69,7 @@ public class AccountService : IAccountService
         }
     }
 
-    public async Task<ServiceResponse> UpdateAccountAsync(string uId, Account dto)
+    public async Task<ServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto)
     {
         try
         {
@@ -119,7 +120,7 @@ public class AccountService : IAccountService
     }
 
 
-    private AccountStatuses ResolveStatus(Account dto)
+    private AccountStatuses ResolveStatus(ScimAccountDto dto)
     {
         if (dto.Disabled == true)
             return AccountStatuses.Disabled;
@@ -142,7 +143,7 @@ public class AccountService : IAccountService
             .GetCustomAttribute<EnumMemberAttribute>()?
             .Value ?? status.ToString().ToLower();
     }
-    private void ValidateAccountStatusFlags(Account dto)
+    private void ValidateAccountStatusFlags(ScimAccountDto dto)
     {
         var trueCount = new[] { dto.Active, dto.Disabled, dto.Deleted }.Count(f => f == true);
         if (trueCount != 1)

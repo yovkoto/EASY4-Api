@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Light.Easy.Scim.Domain.DataAccess
 {
-    public class AccountTable : BaseEntityCreatedChanged<int>
+    public class ScimAccount : BaseEntityCreatedChanged<int>
     {
 
         [Required]

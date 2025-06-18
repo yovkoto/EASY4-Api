@@ -25,7 +25,7 @@
         public override string MigrationsAssembly => "Light.Easy.Migrations.Scim";
         public override string ConnectionString => this.connectionString;
         public DbSet<AccessRight> AccessRight { get; set; }
-        public DbSet<AccountTable> AccountTable { get; set; }
+        public DbSet<ScimAccount> AccountTable { get; set; }
         public DbSet<Membership> Membership { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

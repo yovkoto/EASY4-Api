@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Responses
 {
-    using Light.Easy.Scim.Domain.Classes.DTO.DB;
-    using System.Collections.Generic;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 
-    public class UserDto : Account
+    public class UserDto : ScimAccountDto
     {
-        public List<AccessRight> Groups { get; set; }
+        //public List<AccessRight> Groups { get; set; }
     }
 }
