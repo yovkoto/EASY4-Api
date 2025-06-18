@@ -31,6 +31,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     LOCKED = table.Column<bool>(type: "bit", nullable: true),
                     PASSWORD = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     EMAIL = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
+                    PHONENUMBER = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
                     MANAGER = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     PARTNER_MANAGER = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     OU_SHORT = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),

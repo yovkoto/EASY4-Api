@@ -9,11 +9,12 @@
     using System;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.BusinessLogic;
+    using Microsoft.AspNetCore.Authorization;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
     [ApiController]
-    [Route("v{version:apiVersion}/[controller]")]
+    [Route("v{version:apiVersion}")]
     [ApiVersion("1.0")]
     public class ScimController : Controller
     {
@@ -29,12 +30,9 @@
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> CreateAccount([FromBody] AccountTableDto account)
         {
-            var user = EasyPrincipal.FromContext(HttpContext);
-
-            logger.LogInformation($"Account creation triggered by: {user.Identity.Name}");
-
             try
             {
                 await accountService.CreateAccountAsync(account);

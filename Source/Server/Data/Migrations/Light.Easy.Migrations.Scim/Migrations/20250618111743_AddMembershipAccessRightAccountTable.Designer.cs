@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Light.Easy.Migrations.Scim.Migrations
 {
     [DbContext(typeof(ScimDbContext))]
-    [Migration("20250617122737_AddMembershipAccessRightAccountTable")]
+    [Migration("20250618111743_AddMembershipAccessRightAccountTable")]
     partial class AddMembershipAccessRightAccountTable
     {
         /// <inheritdoc />
