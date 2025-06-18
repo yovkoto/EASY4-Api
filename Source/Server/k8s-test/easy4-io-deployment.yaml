@@ -75,6 +75,18 @@ spec:
               mountPath: /etc/swanctl/swanctl.conf
               subPath: io/vpn/swanctl.conf
               readOnly: true
+            - name: static-data
+              mountPath: /etc/strongswan.conf
+              subPath: io/vpn/strongswan.conf
+              readOnly: true
+            - name: static-data
+              mountPath: /etc/strongswan.d/charon/charon.conf
+              subPath: io/vpn/charon.conf
+              readOnly: true
+            - name: static-data
+              mountPath: /etc/strongswan.d/charon-systemd/logger.conf
+              subPath: io/vpn/logger.conf
+              readOnly: true
           name: easy4-io
           ports:
             - containerPort: 5017
