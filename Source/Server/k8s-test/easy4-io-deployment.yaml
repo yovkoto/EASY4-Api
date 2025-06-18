@@ -87,6 +87,10 @@ spec:
               mountPath: /etc/strongswan.d/charon-systemd/logger.conf
               subPath: io/vpn/logger.conf
               readOnly: true
+            - name: static-data
+              mountPath: /entrypoint.sh
+              subPath: io/vpn/entrypoint.sh
+              readOnly: true
           name: easy4-io
           ports:
             - containerPort: 5017
