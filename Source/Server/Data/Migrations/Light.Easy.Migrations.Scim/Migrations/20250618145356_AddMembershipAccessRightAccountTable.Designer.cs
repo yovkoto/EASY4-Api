@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Light.Easy.Migrations.Scim.Migrations
 {
     [DbContext(typeof(ScimDbContext))]
-    [Migration("20250618111743_AddMembershipAccessRightAccountTable")]
+    [Migration("20250618145356_AddMembershipAccessRightAccountTable")]
     partial class AddMembershipAccessRightAccountTable
     {
         /// <inheritdoc />
@@ -26,7 +26,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Light.Easy.Scim.Domain.AccessRight", b =>
+            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.AccessRight", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -54,7 +54,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     b.ToTable("AccessRight", "scim");
                 });
 
-            modelBuilder.Entity("Light.Easy.Scim.Domain.AccountTable", b =>
+            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.ScimAccount", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()

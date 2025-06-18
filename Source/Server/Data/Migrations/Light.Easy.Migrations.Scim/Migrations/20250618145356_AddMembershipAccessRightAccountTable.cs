@@ -12,9 +12,9 @@ namespace Light.Easy.Migrations.Scim.Migrations
             // 1) ensure the schema
             migrationBuilder.EnsureSchema(name: "scim");
 
-            // 2) create AccountTable
+            // 2) create Account
             migrationBuilder.CreateTable(
-                name: "AccountTable",
+                name: "Account",
                 schema: "scim",
                 columns: table => new
                 {
@@ -42,8 +42,8 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AccountTable", x => x.Id);
-                    table.UniqueConstraint("AK_AccountTable_U_ID", x => x.U_ID);
+                    table.PrimaryKey("PK_Account", x => x.Id);
+                    table.UniqueConstraint("AK_Account_U_ID", x => x.U_ID);
                 });
 
             // 3) create AccessRight
@@ -75,6 +75,8 @@ namespace Light.Easy.Migrations.Scim.Migrations
                                       .Annotation("SqlServer:Identity", "1, 1"),
                     M_U_ID = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     M_AR_ID = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    AccountId = table.Column<int>(type: "int", nullable: false),
+                    AccessRightId = table.Column<int>(type: "int", nullable: false),
                     Created = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Changed = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
@@ -83,19 +85,19 @@ namespace Light.Easy.Migrations.Scim.Migrations
                      table.PrimaryKey("PK_Membership", x => x.M_ID);
 
                      table.ForeignKey(
-                         name: "FK_Membership_AccountTable",
-                         column: x => x.M_U_ID,
+                         name: "FK_Membership_Account_Id_Int",
+                         column: x => x.AccountId,
                          principalSchema: "scim",
-                         principalTable: "AccountTable",
-                         principalColumn: "U_ID",
+                         principalTable: "Account",
+                         principalColumn: "Id",
                          onDelete: ReferentialAction.Cascade);
 
                      table.ForeignKey(
-                         name: "FK_Membership_AccessRight",
-                         column: x => x.M_AR_ID,
+                         name: "FK_Membership_AccessRight_Id_Int",
+                         column: x => x.AccessRightId,
                          principalSchema: "scim",
                          principalTable: "AccessRight",
-                         principalColumn: "AR_ID",
+                         principalColumn: "Id",
                          onDelete: ReferentialAction.Cascade);
                  });
         }
@@ -104,7 +106,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
         {
             migrationBuilder.DropTable(name: "Membership", schema: "scim");
             migrationBuilder.DropTable(name: "AccessRight", schema: "scim");
-            migrationBuilder.DropTable(name: "AccountTable", schema: "scim");
+            migrationBuilder.DropTable(name: "Account", schema: "scim");
         }
     }
 }
