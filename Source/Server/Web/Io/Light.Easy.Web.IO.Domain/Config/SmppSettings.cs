@@ -1,0 +1,31 @@
+﻿namespace Light.Easy.Web.IO.Domain.Config
+{
+    public class SmppSettings
+    {
+        public string SystemId { get; private set; }
+
+        public string Password { get; private set; }
+
+        public string Gateway { get; private set; }
+
+        public int Port { get; private set; }
+
+        public bool AllowReceive { get; private set; }
+
+        public bool AllowTransmit { get; private set; }
+
+        public string SystemType { get; private set; }
+
+        public int EnquireLinkFrequency { get; private set; }
+
+        public int ApplicationInactivityTimeout { get; private set; }
+
+        public int ApplicationResponseTimeout { get; private set; }
+
+        public int AutoReconnectDelay { get; private set; }
+
+        public int KeepAliveInterval { get; private set; }
+
+        public int ReconnectInteval { get; private set; }
+    }
+}

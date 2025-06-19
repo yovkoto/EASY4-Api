@@ -14,11 +14,14 @@
         {
             Method = HttpMethod.Put;
 
+            //TODO: MS: Kept just in case we need to call some external service;
+#if false
             var m = context.Model as ValidateOrderConstraintsRequest;
 
             Model = m.SerializeToXmlString().Normalize();
 
             Url = $"/order-constraints/{Void}/";
+#endif
 
             SuccessCodes = new List<int>()
             {

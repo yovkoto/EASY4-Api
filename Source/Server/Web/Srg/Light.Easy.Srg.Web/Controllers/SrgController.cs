@@ -4,10 +4,9 @@ using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
 using Light.Easy.Srg.Web.Hubs;
 using Microsoft.AspNetCore.Authorization;
-using Light.Easy.Domain.Common.Context;
-using System.Linq;
-using Light.Easy.Domain.Common;
 using IO = System.IO;
+using Light.Easy.Domain.Common;
+using Light.Easy.Domain.Common.Context;
 
 namespace Light.Easy.Srg.Web.Controllers
 {
@@ -18,51 +17,55 @@ namespace Light.Easy.Srg.Web.Controllers
     [Route("[controller]")]
     public class SrgController : Controller
     {
-        const string signalRJsFileName = "scripts/signalRRoutines.js";
-        const string signalRJsResponseFileName = "signalRRoutines.js";
+        const string SignalRJsFileName = "Scripts/signalRRoutines.js";
+        const string SignalRJsResponseFileName = "signalRRoutines.js";
 
-        const string htmlFileName = "HTML/Test{0}.html";
+        const string HtmlFileName = "HTML/Test{0}.HTML";
 
-        const string hostSpecMarker = "[HOSTSPEC]";
+        const string HostedResourcesUrlPlaceholderMarker = "[HOSTSPEC]";
 
         private IBrandContainerService brandService;
         private readonly ILogger<SrgController> logger;
-        private string baseUrl;
+
+        private string hostedResourcesUrl;
+
+        private string HostedResourcesUrl
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(this.hostedResourcesUrl))
+                {
+                    this.hostedResourcesUrl = ContainerContext.Current.Configuration.Global.SRG.HostedResourcesUrl;
+                }
+
+                return this.hostedResourcesUrl;
+            }
+        }
 
         public SrgController(IBrandContainerService brandService, ILogger<SrgController> logger)
         {
             this.brandService = brandService;
             this.logger = logger;
-
-            this.baseUrl =
-                            ContainerContext
-                            .Current
-                            .Configuration
-                            .Global
-                            .Containers
-                            .Where(connection => connection.Key == Constants.Containers.Srg)
-                            .First()
-                            .Url;
         }
 
         private string ApplyHostSpec(string str)
         {
-            return str.Replace(hostSpecMarker, baseUrl);
+            return str.Replace(HostedResourcesUrlPlaceholderMarker, HostedResourcesUrl);
         }
 
 
         [HttpGet]
-        [Route($"/{signalRJsResponseFileName}")]
+        [Route($"/{SignalRJsResponseFileName}")]
         public async Task<FileContentResult> SignalRJs()
         {
-            var lines = await IO.File.ReadAllLinesAsync(signalRJsFileName);
+            var lines = await IO.File.ReadAllLinesAsync(SignalRJsFileName);
 
-                        var linesCount = lines.Length;
+            var linesCount = lines.Length;
 
             for (var i = 0; i < linesCount; i++)
             {
                 lines[i] = ApplyHostSpec(lines[i]);
-            }            
+            }
 
             var str = string.Join("\r\n", lines);
 
@@ -72,7 +75,7 @@ namespace Light.Easy.Srg.Web.Controllers
 
             var result = new FileContentResult(bytes, mimeType)
             {
-                FileDownloadName = signalRJsResponseFileName
+                FileDownloadName = SignalRJsResponseFileName
             };
 
             return result;
@@ -84,9 +87,9 @@ namespace Light.Easy.Srg.Web.Controllers
         {
             var result = new ContentResult();
 
-            var fileName = string.Format(htmlFileName, hubName);
+            var fileName = string.Format(HtmlFileName, hubName);
 
-            var text = await IO.File.ReadAllTextAsync(fileName);            
+            var text = await IO.File.ReadAllTextAsync(fileName);
 
             result.Content = this.ApplyHostSpec(text);
             result.ContentType = "text/html";
