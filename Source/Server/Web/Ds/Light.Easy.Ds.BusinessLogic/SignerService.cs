@@ -412,9 +412,15 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<DsCallbackModel> Fetch(Guid id)
         {
-            var entity = await this.LoadArchive(id);
+            var innerId = id;
 
-            var model = await this.PrepareArchive(id.ToString(), entity);
+#if DEBUG
+            //innerId = Guid.Parse("bdee456f-f1ae-97dc-749c-1e7c7a843a0d");
+#endif
+
+            var entity = await this.LoadArchive(innerId);
+
+            var model = await this.PrepareArchive(innerId.ToString(), entity);
 
             var ident = string.IsNullOrEmpty(entity.Ident) ? new GetIdentDataResponse() : JsonConvert.DeserializeObject<GetIdentDataResponse>(entity.Ident);
 
