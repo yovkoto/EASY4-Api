@@ -13,6 +13,8 @@
 
         Task<List<GroupDto>> GetAllAccountsAsync();
 
+        Task<GroupDto> GetAccountByIdAsync(string uId);
+
     }
 
 }

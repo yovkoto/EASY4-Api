@@ -181,6 +181,51 @@ public class AccountService : IAccountService
         return grouped;
     }
 
+    public async Task<GroupDto> GetAccountByIdAsync(string uId)
+    {
+        var query = from account in _context.Account
+                    where account.U_ID == uId
+                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
+                    from m in memberships.DefaultIfEmpty()
+                    join accessRight in _context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
+                    from r in rights.DefaultIfEmpty()
+                    select new
+                    {
+                        Account = account,
+                        GroupName = r != null ? r.AccessRightName : null
+                    };
+
+        var grouped = await query
+            .GroupBy(x => x.Account)
+            .Select(g => new GroupDto
+            {
+                U_ID = g.Key.U_ID,
+                ExternalId = g.Key.EXTERNAL_ID,
+                UserName = g.Key.USER_ID,
+                FirstName = g.Key.FIRST_NAME,
+                LastName = g.Key.FIRST_NAME,
+                JobTitle = g.Key.JOB_TITLE,
+                UserType = g.Key.USER_TYPE,
+                Active = g.Key.STATUS == GetEnumString(AccountStatuses.Active),
+                Disabled = g.Key.STATUS == GetEnumString(AccountStatuses.Disabled),
+                Deleted = g.Key.STATUS == GetEnumString(AccountStatuses.Deleted),
+                Locked = g.Key.LOCKED,
+                Password = g.Key.PASSWORD,
+                Email = g.Key.EMAIL,
+                PhoneNumber = g.Key.PhoneNumber,
+                Manager = g.Key.MANAGER,
+                PartnerManager = g.Key.PARTNER_MANAGER,
+                OuShort = g.Key.OU_SHORT,
+                OuLong = g.Key.OU_LONG,
+                Division = g.Key.DIVISION,
+                Groups = g.Select(x => x.GroupName).Where(name => name != null).Distinct().ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        return grouped;
+    }
+
+
 
     private AccountStatuses ResolveStatus(ScimAccountDto dto)
     {

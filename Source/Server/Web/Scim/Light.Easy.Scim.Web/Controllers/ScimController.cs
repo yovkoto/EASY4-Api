@@ -8,6 +8,7 @@
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
+    using System.Linq;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -108,7 +109,11 @@
             try
             {
                 var accounts = await accountService.GetAllAccountsAsync();
-                return Ok(accounts);  // Returns 200 OK with the list of GroupDto in JSON
+
+                if (accounts == null || !accounts.Any())
+                    return NoContent();
+
+                return Ok(accounts);  
             }
             catch (Exception ex)
             {
@@ -116,5 +121,27 @@
                 return StatusCode(500, "An unexpected error occurred.");
             }
         }
+
+        [HttpGet("{id}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetAccountById(string id)
+        {
+            try
+            {
+                var account = await accountService.GetAccountByIdAsync(id);
+                if (account == null)
+                {
+                    return NotFound($"No account found with ID '{id}'.");
+                }
+
+                return Ok(account);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
+        }
+
     }
 }
