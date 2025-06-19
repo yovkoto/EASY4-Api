@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Extensions
+﻿namespace Light.Easy.Domain.Shared.Infrastructure.Swagger
 {
     using System;
     using System.Collections.Generic;
@@ -12,6 +12,23 @@
 
     public static class SwaggerExtensions
     {
+        private static ApiVersionigInfo GetApiVersioning(IConfiguration config, out bool hasApiVersioning)
+        {
+            hasApiVersioning = false;
+            ApiVersionigInfo result = null;
+
+            var versioningSection = config.GetSection("Swagger:ApiVersioning");
+
+            if (versioningSection != null)
+            {
+                result = versioningSection.Get<ApiVersionigInfo>();
+
+                hasApiVersioning = result != null && result.Versions != null;
+            }
+
+            return result;
+        }
+
         public static IServiceCollection AddSwaggerSetup(this IServiceCollection services, IConfiguration config)
         {
             var settings = GetSwaggerSettings(config);
@@ -24,7 +41,25 @@
                 {
                     c.CustomSchemaIds(type => type.ToString());
 
-                    c.SwaggerDoc(settings.Version, settings);
+                    var versioningInfo = GetApiVersioning(config, out var hasApiVersioning);
+
+                    if (hasApiVersioning)
+                    {
+                        foreach (var currentVersion in versioningInfo.Versions)
+                        {
+                            c.SwaggerDoc(currentVersion.Name, new OpenApiInfo
+                            {
+                                Title = settings.Title,
+                                Version = currentVersion.Name,
+                                Description = settings.Description
+                            });
+                        }
+                    }
+                    else
+                    {
+                        c.SwaggerDoc(settings.Version, settings);
+                    }
+
                     var oidcScheme = new OpenApiSecurityScheme()
                     {
                         In = ParameterLocation.Header,
@@ -149,7 +184,22 @@
 
                 app.UseSwaggerUI(c =>
                 {
-                    c.SwaggerEndpoint($"{settings.Version}/swagger.json", $"{settings.Title} ({System.Environment.MachineName}) - {settings.Version}");
+                    var versioningInfo = GetApiVersioning(config, out var hasApiVersioning);
+
+                    var endpointName = $"{settings.Title} ({Environment.MachineName}) - {settings.Version}";
+
+                    if (hasApiVersioning)
+                    {
+                        foreach (var apiVersionInfo in versioningInfo.Versions)
+                        {
+                            c.SwaggerEndpoint($"{apiVersionInfo.Path}", endpointName);
+                        }
+                    }
+                    else
+                    {
+                        c.SwaggerEndpoint($"{settings.Version}/swagger.json", endpointName);
+                    }
+
                     c.DefaultModelsExpandDepth(-1);
 
                     if (hostingEnvironment.IsDevelopment())
