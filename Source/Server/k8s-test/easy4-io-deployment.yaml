@@ -43,7 +43,6 @@ spec:
             capabilities:
               add:
                 - NET_ADMIN
-          hostNetwork: true # ✅ Ensure to use the same node ip with is predefined with 10.21.8.64/32 and only one node
           # livenessProbe:
           #     httpGet:
           #       path: /health
@@ -105,13 +104,14 @@ spec:
             requests:
               memory: "150Mi"
       restartPolicy: Always
-      tolerations: # <--- Add tolerations here, directly under spec.template.spec
-        - key: "node"
-          operator: "Equal"
-          value: "io"
-          effect: "NoExecute"
-      nodeSelector:
-        node: "io"
+      hostNetwork: false
+      # tolerations: # <--- Add tolerations here, directly under spec.template.spec
+      #   - key: "node"
+      #     operator: "Equal"
+      #     value: "io"
+      #     effect: "NoExecute"
+      # nodeSelector:
+      #   node: "io"
       volumes:
         - name: static-data
           persistentVolumeClaim:
