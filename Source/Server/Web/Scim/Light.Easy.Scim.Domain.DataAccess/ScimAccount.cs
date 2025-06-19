@@ -1,0 +1,68 @@
+﻿using Light.Easy.Domain.Data.Base;
+using System.ComponentModel.DataAnnotations;
+
+namespace Light.Easy.Scim.Domain.DataAccess
+{
+    public class ScimAccount : BaseEntityCreatedChanged<int>
+    {
+
+        [Required]
+        [MaxLength(255)]
+        public string U_ID { get; set; }
+
+        [Required]
+        [MaxLength(255)]
+        public string EXTERNAL_ID { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string USER_ID { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string LAST_NAME { get; set; }
+
+        [Required]
+        [MaxLength(64)]
+        public string FIRST_NAME { get; set; }
+
+        [MaxLength(80)]
+        public string JOB_TITLE { get; set; } //FUNCTION
+
+        [MaxLength(255)]
+        public string USER_TYPE { get; set; }
+
+        [Required]
+        [MaxLength(25)]
+        public string STATUS { get; set; }
+
+        public bool? LOCKED { get; set; }  // Nullable, optional boolean
+
+        public string PASSWORD { get; set; }
+
+        [MaxLength(255)]
+        [EmailAddress]
+        public string EMAIL { get; set; }
+
+        [Phone]
+        [MaxLength(25)]
+        public string PhoneNumber { get; set; }
+
+        [MaxLength(255)]
+        [EmailAddress]
+        public string MANAGER { get; set; }
+
+        [MaxLength(255)]
+        [EmailAddress]
+        public string PARTNER_MANAGER { get; set; }
+
+        [MaxLength(64)]
+        public string OU_SHORT { get; set; }
+
+        [MaxLength(120)]
+        public string OU_LONG { get; set; }
+
+        [MaxLength(64)]
+        public string DIVISION { get; set; }
+    }
+}

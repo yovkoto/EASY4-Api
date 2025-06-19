@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -27,13 +27,15 @@
     <ProjectReference Include="..\..\..\Web\Epm\Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\Web\Osf\Light.Easy.Osf.DataAccess\Light.Easy.Osf.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\Web\Log\Light.Easy.Web.Log.DataAccess\Light.Easy.Web.Log.DataAccess.csproj" />
-    <ProjectReference Include="..\Light.Easy.Migrations.Am\Light.Easy.Migrations.Am.csproj" />
+    <ProjectReference Include="..\..\..\Web\Scim\Light.Easy.Scim.Domain.DataAccess\Light.Easy.Scim.Domain.DataAccess.csproj" />
+	<ProjectReference Include="..\Light.Easy.Migrations.Am\Light.Easy.Migrations.Am.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Booking\Light.Easy.Migrations.Booking.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Epm\Light.Easy.Migrations.Epm.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Io\Light.Easy.Migrations.Io.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Osf\Light.Easy.Migrations.Osf.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Log\Light.Easy.Migrations.Log.csproj" />
-    <ProjectReference Include="..\Light.Easy.Migrations.Shop\Light.Easy.Migrations.Shop.csproj" />
+	<ProjectReference Include="..\Light.Easy.Migrations.Shop\Light.Easy.Migrations.Shop.csproj" />
+    <ProjectReference Include="..\Light.Easy.Migrations.Scim\Light.Easy.Migrations.Scim.csproj" />
   </ItemGroup>
 
 </Project>

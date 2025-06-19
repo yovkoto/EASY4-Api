@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
@@ -18,7 +19,37 @@
     <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Abstractions\Light.Easy.Web.Support.Abstractions.csproj" />
     <ProjectReference Include="..\..\Support\Light.Easy.Web.Support.Domain\Light.Easy.Web.Support.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Scim.BusinessLogic.Abstractions\Light.Easy.Scim.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Scim.Domain.DataAccess\Light.Easy.Scim.Domain.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Scim.Domain\Light.Easy.Scim.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="AccountPropertySettingCode.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>AccountPropertySettingCode.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="AccountPropertySettingCode.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AccountPropertySettingCode.tt</DependentUpon>
+    </Compile>
+    <Compile Update="AccountPropertySettingCodeGenerator.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>AccountPropertySettingCodeGenerator.tt</DependentUpon>
+    </Compile>
+    <Compile Update="PropertySetter.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>PropertySetter.tt</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>
