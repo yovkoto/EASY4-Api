@@ -75,17 +75,17 @@
                     c.AddSecurityDefinition("Oidc", oidcScheme);
                     c.AddSecurityRequirement(new OpenApiSecurityRequirement
                     {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
                         {
-                        Type = ReferenceType.SecurityScheme,
-                        Id = "Oidc"
+                            new OpenApiSecurityScheme
+                            {
+                                Reference = new OpenApiReference
+                                {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Oidc"
+                                }
+                            },
+                            new string[] { }
                         }
-                    },
-                    new string[] { }
-                }
                     });
 
                     var schemeOauth = new OpenApiSecurityScheme()
@@ -122,17 +122,17 @@
                     c.AddSecurityDefinition("OAuth2", schemeOauth);
                     c.AddSecurityRequirement(new OpenApiSecurityRequirement
                     {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
                         {
-                        Type = ReferenceType.SecurityScheme,
-                        Id = "OAuth2"
+                            new OpenApiSecurityScheme
+                            {
+                                Reference = new OpenApiReference
+                                {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "OAuth2"
+                                }
+                            },
+                            new string[] { }
                         }
-                    },
-                    new string[] { }
-                }
                     });
                     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                     {
@@ -155,6 +155,8 @@
                             new string[] { }
                         }
                     });
+
+                    c.EnableAnnotations();
                 });
                 services.AddSwaggerGenNewtonsoftSupport();
             }
@@ -192,7 +194,12 @@
                     {
                         foreach (var apiVersionInfo in versioningInfo.Versions)
                         {
-                            c.SwaggerEndpoint($"{apiVersionInfo.Path}", endpointName);
+                            // Apparently, the base path doesn't get applied & needs to be set.
+                            var apiPath = string.IsNullOrWhiteSpace(basePath) || basePath == "/"
+                                            ? apiVersionInfo.Path
+                                            : $"{basePath}/{apiVersionInfo.Path}";
+
+                            c.SwaggerEndpoint(apiPath, endpointName);
                         }
                     }
                     else

@@ -8,6 +8,7 @@
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.BusinessLogic;
     using System.Linq;
+    using Swashbuckle.AspNetCore.Annotations;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -16,6 +17,10 @@
     [ApiVersion("1.0")]
     public class ScimController : Controller
     {
+        private const string CreationTag = "Creation";
+        private const string UpdateTag = "Update";
+        private const string RetrievalTag = "Retrieval";
+
         private IAccountService accountService;
         private readonly ILogger<ScimController> logger;
 
@@ -27,6 +32,7 @@
             this.logger = logger;
         }
 
+        [SwaggerOperation("Create an account.", Tags = [CreationTag])]
         [HttpPost]
         public async Task<IActionResult> CreateAccount([FromBody] ScimAccountDto account)
         {
@@ -48,6 +54,7 @@
             }
         }
 
+        [SwaggerOperation("Update an account.", Tags = [UpdateTag])]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
         {
@@ -78,8 +85,9 @@
             }
         }
 
+        [SwaggerOperation("Change a single account property.", Tags = [UpdateTag])]
         [HttpPatch]
-        public async Task<IActionResult> AlterAccount([FromRoute] string id, [FromBody] AccountAlterationDto alterationDto)
+        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationDto alterationDto)
         {
             try
             {
@@ -98,25 +106,7 @@
             }
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAccounts()
-        {
-            try
-            {
-                var accounts = await accountService.GetAllAccountsAsync();
-
-                if (accounts == null || !accounts.Any())
-                    return NoContent();
-
-                return Ok(accounts);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error retrieving all accounts.");
-                return StatusCode(500, "An unexpected error occurred.");
-            }
-        }
-
+        [SwaggerOperation("Retrieve a single account.", Tags = [RetrievalTag])]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAccountById(string id)
         {
@@ -133,6 +123,26 @@
             catch (Exception ex)
             {
                 logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
+        }
+
+        [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
+        [HttpGet]
+        public async Task<IActionResult> GetAllAccounts()
+        {
+            try
+            {
+                var accounts = await accountService.GetAllAccountsAsync();
+
+                if (accounts == null || !accounts.Any())
+                    return NoContent();
+
+                return Ok(accounts);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error retrieving all accounts.");
                 return StatusCode(500, "An unexpected error occurred.");
             }
         }
