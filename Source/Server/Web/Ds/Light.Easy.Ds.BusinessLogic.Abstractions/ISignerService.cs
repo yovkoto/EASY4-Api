@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Ds.Domain.Dtos;
@@ -25,5 +26,9 @@
         Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId);
 
         Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId);
+
+        Task<DigitalSignArchiveDTO> Verify(VerifyModel model);
+
+        Task<DsCallbackModel> Fetch(Guid id);
     }
 }

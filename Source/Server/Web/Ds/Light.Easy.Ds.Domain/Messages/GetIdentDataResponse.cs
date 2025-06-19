@@ -2,6 +2,7 @@
 {
     public class GetIdentDataResponse
     {
+        // default is false
         public bool SecurityCheckFailed { get; set; }
     }
 }
