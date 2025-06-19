@@ -7,7 +7,6 @@
     using System;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.BusinessLogic;
-    using Microsoft.AspNetCore.Authorization;
     using System.Linq;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
@@ -29,7 +28,6 @@
         }
 
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> CreateAccount([FromBody] ScimAccountDto account)
         {
             try
@@ -51,7 +49,6 @@
         }
 
         [HttpPut("{id}")]
-        [AllowAnonymous]
         public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
         {
             try
@@ -103,7 +100,6 @@
         }
 
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAllAccounts()
         {
             try
@@ -123,7 +119,6 @@
         }
 
         [HttpGet("{id}")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAccountById(string id)
         {
             try
