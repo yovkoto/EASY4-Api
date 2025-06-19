@@ -38,11 +38,11 @@ spec:
 
           image: lightds.azurecr.io/easy4-io
           imagePullPolicy: Always
-          securityContext:
-            privileged: true
-            capabilities:
-              add:
-                - NET_ADMIN
+          # securityContext:
+          #   privileged: true
+          #   capabilities:
+          #     add:
+          #       - NET_ADMIN
           # livenessProbe:
           #     httpGet:
           #       path: /health
@@ -75,27 +75,26 @@ spec:
             - name: static-data
               mountPath: /build2/Data
               subPath: io
-
-            - name: static-data
-              mountPath: /etc/swanctl/swanctl.conf
-              subPath: io/vpn/swanctl.conf
-              readOnly: true
-            - name: static-data
-              mountPath: /etc/strongswan.conf
-              subPath: io/vpn/strongswan.conf
-              readOnly: true
-            - name: static-data
-              mountPath: /etc/strongswan.d/charon/charon.conf
-              subPath: io/vpn/charon.conf
-              readOnly: true
-            - name: static-data
-              mountPath: /etc/strongswan.d/charon-systemd/logger.conf
-              subPath: io/vpn/logger.conf
-              readOnly: true
-            - name: static-data
-              mountPath: /entrypoint.sh
-              subPath: io/vpn/entrypoint.sh
-              readOnly: true
+            # - name: static-data
+            #   mountPath: /etc/swanctl/swanctl.conf
+            #   subPath: io/vpn/swanctl.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /etc/strongswan.conf
+            #   subPath: io/vpn/strongswan.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /etc/strongswan.d/charon/charon.conf
+            #   subPath: io/vpn/charon.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /etc/strongswan.d/charon-systemd/logger.conf
+            #   subPath: io/vpn/logger.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /entrypoint.sh
+            #   subPath: io/vpn/entrypoint.sh
+            #   readOnly: true
           name: easy4-io
           ports:
             - containerPort: 5017
