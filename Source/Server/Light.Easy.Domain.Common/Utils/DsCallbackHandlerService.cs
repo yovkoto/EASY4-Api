@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Ds.BusinessLogic
+﻿namespace Light.Easy.Domain.Common.Utils
 {
     using System;
     using System.Collections.Generic;
@@ -8,7 +8,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Error;
 
-    public static class CallbackHandlerService
+    public static class DsCallbackHandlerService
     {
         private static Dictionary<Guid, string> callbackUrls = [];
         private static Dictionary<Guid, string> callbackRequests = [];
