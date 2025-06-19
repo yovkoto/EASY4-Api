@@ -13,7 +13,7 @@
 
         [Required]
         [MaxLength(255)]
-        public string AcessRight_ID { get; set; }
+        public string AR_ID { get; set; }
 
         [Required]
         public string AccessRightName { get; set; }
