@@ -139,7 +139,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AccountTable", "scim");
+                    b.ToTable("Account", "scim");
                 });
 
             modelBuilder.Entity("Membership", b =>

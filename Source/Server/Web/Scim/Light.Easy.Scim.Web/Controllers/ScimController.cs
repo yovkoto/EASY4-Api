@@ -36,7 +36,7 @@
             if (result.Success)
             {
                 // HTTP 201 Created with JSON { "id": "AccountName" }
-                return Created(string.Empty, new { id = result.CreatedId });
+                return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
             }
             else
             {
@@ -54,7 +54,7 @@
             if (result.Success)
             {
                 // HTTP 204 No Content, no payload needed
-                return NoContent();
+                return Ok();
             }
             else
             {

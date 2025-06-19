@@ -49,13 +49,14 @@ public class AccountService : IAccountService
                 Created = DateTime.UtcNow
             };
 
-            _context.AccountTable.Add(entity);
+            _context.Account.Add(entity);
             await _context.SaveChangesAsync();
 
             return new ServiceResponse
             {
                 Success = true,
-                CreatedId = entity.USER_ID // or entity.U_ID depending on what "id" should be
+                CreatedId = entity.U_ID,
+                CreatedName = entity.USER_ID
             };
         }
         catch (Exception ex)
@@ -73,7 +74,7 @@ public class AccountService : IAccountService
     {
         try
         {
-            var account = await _context.AccountTable.FirstOrDefaultAsync(a => a.U_ID == uId);
+            var account = await _context.Account.FirstOrDefaultAsync(a => a.U_ID == uId);
 
             if (account == null)
                 return new ServiceResponse
@@ -101,7 +102,7 @@ public class AccountService : IAccountService
             account.OU_LONG = dto.OuLong ?? account.OU_LONG;
             account.DIVISION = dto.Division ?? account.DIVISION;
 
-            _context.AccountTable.Update(account);
+            _context.Account.Update(account);
             await _context.SaveChangesAsync();
 
             return new ServiceResponse

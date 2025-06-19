@@ -44,6 +44,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 {
                     table.PrimaryKey("PK_Account", x => x.Id);
                     table.UniqueConstraint("AK_Account_U_ID", x => x.U_ID);
+                    table.UniqueConstraint("AK_Account_EXTERNAL_ID", x => x.EXTERNAL_ID);
                 });
 
             // 3) create AccessRight
@@ -99,6 +100,27 @@ namespace Light.Easy.Migrations.Scim.Migrations
                          principalTable: "AccessRight",
                          principalColumn: "Id",
                          onDelete: ReferentialAction.Cascade);
+
+                     table.ForeignKey(
+                        name: "FK_Membership_Account_U_ID",
+                        column: x => x.M_U_ID,
+                        principalSchema: "scim",
+                        principalTable: "Account",
+                        principalColumn: "U_ID",
+                        onDelete: ReferentialAction.Restrict);
+
+                     table.ForeignKey(
+                         name: "FK_Membership_AccessRight_AR_ID",
+                         column: x => x.M_AR_ID,
+                         principalSchema: "scim",
+                         principalTable: "AccessRight",
+                         principalColumn: "AR_ID",
+                         onDelete: ReferentialAction.Restrict);
+
+
+                     table.UniqueConstraint("AK_Membership_M_U_ID", x => x.M_U_ID);
+                     table.UniqueConstraint("AK_Membership_M_AR_ID", x => x.M_AR_ID);
+
                  });
         }
 
