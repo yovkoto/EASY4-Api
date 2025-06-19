@@ -7,6 +7,7 @@
     using System;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.BusinessLogic;
+    using System.Linq;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -26,40 +27,54 @@
             this.logger = logger;
         }
 
-        [HttpPost]        
+        [HttpPost]
         public async Task<IActionResult> CreateAccount([FromBody] ScimAccountDto account)
         {
-            var result = await accountService.CreateAccountAsync(account);
-
-            if (result.Success)
+            try
             {
-                // HTTP 201 Created with JSON { "id": "AccountName" }
-                return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
+                var result = await accountService.CreateAccountAsync(account);
+                if (result.Success)
+                {
+                    return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
+                }
+                else
+                {
+                    return BadRequest(new { detail = result.ErrorDetail });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                // HTTP 400 or 500 based on error message (simplified here as 400)
-                return BadRequest(new { detail = result.ErrorDetail });
+                return BadRequest(new { detail = ex.ToString() }); // includes inner exceptions stacktrace
             }
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
         {
-            var result = await accountService.UpdateAccountAsync(id, account);
+            try
+            {
+                var result = await accountService.UpdateAccountAsync(id, account);
 
-            if (result.Success)
-            {
-                // HTTP 204 No Content, no payload needed
-                return Ok();
-            }
-            else
-            {
-                // 400 or 404 or 500 depending on error, simplified here as 400
-                if (result.ErrorDetail.Contains("not found"))
-                    return NotFound(new { detail = result.ErrorDetail });
+                if (result.Success)
+                {
+                    // HTTP 200 OK (or 204 No Content if you prefer)
+                    return Ok();
+                }
                 else
-                    return BadRequest(new { detail = result.ErrorDetail });
+                {
+                    if (result.ErrorDetail != null && result.ErrorDetail.Contains("not found"))
+                        return NotFound(new { detail = result.ErrorDetail });
+                    else
+                        return BadRequest(new { detail = result.ErrorDetail });
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception here for troubleshooting
+                logger.LogError(ex, $"Error updating account with id {id}: {ex.Message}");
+
+                // Return a generic 500 error response
+                return StatusCode(500, new { detail = "An unexpected error occurred while updating the account." });
             }
         }
 
@@ -82,5 +97,45 @@
                 return generalErrorResult;
             }
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllAccounts()
+        {
+            try
+            {
+                var accounts = await accountService.GetAllAccountsAsync();
+
+                if (accounts == null || !accounts.Any())
+                    return NoContent();
+
+                return Ok(accounts);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error retrieving all accounts.");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetAccountById(string id)
+        {
+            try
+            {
+                var account = await accountService.GetAccountByIdAsync(id);
+                if (account == null)
+                {
+                    return NotFound($"No account found with ID '{id}'.");
+                }
+
+                return Ok(account);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
+                return StatusCode(500, "An unexpected error occurred.");
+            }
+        }
+
     }
 }

@@ -117,10 +117,6 @@ namespace Light.Easy.Migrations.Scim.Migrations
                          principalColumn: "AR_ID",
                          onDelete: ReferentialAction.Restrict);
 
-
-                     table.UniqueConstraint("AK_Membership_M_U_ID", x => x.M_U_ID);
-                     table.UniqueConstraint("AK_Membership_M_AR_ID", x => x.M_AR_ID);
-
                  });
         }
 

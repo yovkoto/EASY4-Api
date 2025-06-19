@@ -5,6 +5,9 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Requests
 {
     public class ScimAccountDto
     {
+        [JsonPropertyName("u_id")]
+        public string U_ID { get; set; }
+
         [Required]
         [JsonPropertyName("externalId")]
         public string ExternalId { get; set; }
