@@ -31,17 +31,21 @@
         [AllowAnonymous]
         public async Task<IActionResult> CreateAccount([FromBody] ScimAccountDto account)
         {
-            var result = await accountService.CreateAccountAsync(account);
-
-            if (result.Success)
+            try
             {
-                // HTTP 201 Created with JSON { "id": "AccountName" }
-                return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
+                var result = await accountService.CreateAccountAsync(account);
+                if (result.Success)
+                {
+                    return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
+                }
+                else
+                {
+                    return BadRequest(new { detail = result.ErrorDetail });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                // HTTP 400 or 500 based on error message (simplified here as 400)
-                return BadRequest(new { detail = result.ErrorDetail });
+                return BadRequest(new { detail = ex.ToString() }); // includes inner exceptions stacktrace
             }
         }
 
@@ -49,20 +53,30 @@
         [AllowAnonymous]
         public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
         {
-            var result = await accountService.UpdateAccountAsync(id, account);
+            try
+            {
+                var result = await accountService.UpdateAccountAsync(id, account);
 
-            if (result.Success)
-            {
-                // HTTP 204 No Content, no payload needed
-                return Ok();
-            }
-            else
-            {
-                // 400 or 404 or 500 depending on error, simplified here as 400
-                if (result.ErrorDetail.Contains("not found"))
-                    return NotFound(new { detail = result.ErrorDetail });
+                if (result.Success)
+                {
+                    // HTTP 200 OK (or 204 No Content if you prefer)
+                    return Ok();
+                }
                 else
-                    return BadRequest(new { detail = result.ErrorDetail });
+                {
+                    if (result.ErrorDetail != null && result.ErrorDetail.Contains("not found"))
+                        return NotFound(new { detail = result.ErrorDetail });
+                    else
+                        return BadRequest(new { detail = result.ErrorDetail });
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception here for troubleshooting
+                logger.LogError(ex, $"Error updating account with id {id}: {ex.Message}");
+
+                // Return a generic 500 error response
+                return StatusCode(500, new { detail = "An unexpected error occurred while updating the account." });
             }
         }
 
@@ -84,6 +98,22 @@
             {
                 logger.LogError(ex, $"Failed to alter account: {ex.Message}");
                 return generalErrorResult;
+            }
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetAllAccounts()
+        {
+            try
+            {
+                var accounts = await accountService.GetAllAccountsAsync();
+                return Ok(accounts);  // Returns 200 OK with the list of GroupDto in JSON
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error retrieving all accounts.");
+                return StatusCode(500, "An unexpected error occurred.");
             }
         }
     }
