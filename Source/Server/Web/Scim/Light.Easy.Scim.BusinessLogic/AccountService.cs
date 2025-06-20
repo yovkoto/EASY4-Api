@@ -1,9 +1,7 @@
-﻿using System.Reflection;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using System;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
 using Light.Easy.Web.Scim.DataAccess;
-using System.Runtime.Serialization;
 using System.Linq;
 using Light.Easy.Scim.Domain.Enumerations;
 using Microsoft.EntityFrameworkCore;
@@ -30,41 +28,48 @@ public class AccountService : IAccountService
 
     private AccountStatuses ResolveStatus(ScimAccountDto dto)
     {
+        // Default to the least priviliged non-deleted state (locked).
+        var result = AccountStatuses.Disabled;
+
         if (dto.Disabled == true)
+        {
             return AccountStatuses.Disabled;
+        }
 
         if (dto.Deleted == true)
+        {
             return AccountStatuses.Deleted;
+        }
 
         if (dto.Active == true)
+        {
             return AccountStatuses.Active;
+        }
 
-        return AccountStatuses.Disabled;
+        return result;
     }
 
     private string GetEnumString(AccountStatuses status)
     {
-        return status
-            .GetType()
-            .GetMember(status.ToString())
-            .First()
-            .GetCustomAttribute<EnumMemberAttribute>()?
-            .Value ?? status.ToString().ToLower();
+        return status.ToString().ToLower();
     }
 
     private void ValidateAccountStatusFlags(ScimAccountDto dto)
     {
         var trueCount = new[] { dto.Active, dto.Disabled, dto.Deleted }.Count(f => f == true);
+
         if (trueCount != 1)
+        {
             throw new InvalidOperationException("Exactly one of Active, Disabled, or Deleted must be true.");
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IQueryable<GetAccountByIdResponse> BindToAccountResponse(IQueryable<AccountWithGroup> query)
+    private IQueryable<GetAccountResponse> BindToAccountResponse(IQueryable<AccountWithGroup> query)
     {
         var result = query
             .GroupBy(x => x.Account)
-            .Select(g => new GetAccountByIdResponse
+            .Select(g => new GetAccountResponse
             {
                 U_ID = g.Key.U_ID,
                 ExternalId = g.Key.EXTERNAL_ID,
@@ -92,7 +97,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<GetAccountByIdResponse> GetAccountByIdAsync(string uId)
+    public async Task<GetAccountResponse> GetAccountByIdAsync(string uId)
     {
         var query = from account in _context.Account
                     where account.U_ID == uId
@@ -113,7 +118,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<List<GetAccountByIdResponse>> GetAllAccountsAsync()
+    public async Task<List<GetAccountResponse>> GetAllAccountsAsync()
     {
         var query = from account in _context.Account
                     join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
@@ -220,7 +225,7 @@ public class AccountService : IAccountService
             account.JOB_TITLE = dto.JobTitle ?? account.JOB_TITLE;
             account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
             account.STATUS = GetEnumString(statusEnum);
-            account.LOCKED = dto.Disabled ?? account.LOCKED;
+            account.LOCKED = dto.Locked ?? account.LOCKED;
             account.PASSWORD = dto.Password ?? account.PASSWORD;
             account.EMAIL = dto.Email ?? account.EMAIL;
             account.PhoneNumber = dto.PhoneNumber ?? account.PhoneNumber;

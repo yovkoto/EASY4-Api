@@ -1,5 +1,6 @@
 ﻿<#@ template debug="false" hostspecific="false" language="C#" #>
 <#@ assembly name="System.Runtime" #>
+<#@ assembly name="System.Reflection" #>
 <#@ assembly name="System.Core" #>
 <#@ assembly name="Web\Scim\Light.Easy.Scim.Domain\bin\Debug\net8.0\Light.Easy.Scim.Domain.dll" #>
 <#@ import namespace="System.Linq" #>
@@ -8,6 +9,7 @@
 <#@ import namespace="Microsoft.CSharp" #>
 <#@ import namespace="System.CodeDom" #>
 <#@ import namespace="Light.Easy.Scim.Domain.Classes.DTO.Own.Requests" #>
+<#@ import namespace="Light.Easy.Scim.Domain.Classes.Attributes" #>
 <#@ output extension=".cs" #>
 // THE .CS FILE IS AUTO-GENERATED. DO NOT CHANGE IT!
 // Edit the .TT file & right-click on it -> "Run Custom Tool" in Visual Studio for changes to take effect. (CTRL+S might also work sometimes.)
@@ -19,30 +21,36 @@ using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using System;
 
 <#
-/*! Need the following in devenv.exe.config in local user/Visual studio directory for System.Runtime to work...
+/* Rebuild the Light.Easy.Scim.Domain assembly before applying the template to reflect any changes to the DTO.
+
+/*! Need the following in devenv.exe.config in local user/Visual studio directory for a few assemblies to work...
+
+dependentAssembly>
   <assemblyIdentity name="System.Runtime" publicKeyToken="b03f5f7f11d50a3a" culture="neutral"/>
   <bindingRedirect oldVersion="0.0.0.0-9.0.0.0" newVersion="4.0.0.0"/>
-</dependentAssembly>*/
+</dependentAssembly>
+<dependentAssembly>
+  <assemblyIdentity name="System.Text.Json" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral"/>
+  <bindingRedirect oldVersion="0.0.0.0-9.0.0.0" newVersion="4.0.0.0"/>
+</dependentAssembly>
+<dependentAssembly>
+  <assemblyIdentity name="System.ComponentModel.Annotations" publicKeyToken="b03f5f7f11d50a3a" culture="neutral"/>
+  <bindingRedirect oldVersion="0.0.0.0-9.0.0.0" newVersion="4.0.0.0"/>
+</dependentAssembly>
+
+*/
 #>
 public enum AccountProperties
 {<#     
-    var codeProvider = new CSharpCodeProvider(new Dictionary<string, string> { { "CompilerVersion", "v7.0" } });
+    var codeProvider = new CSharpCodeProvider(new Dictionary<string, string> { { "CompilerVersion", "v4.0" } });
 
+    var t = typeof(ScimAccountDto); 
+    var props = 
+                t
+                .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+                .Where(p => !p.IsDefined(typeof(AlteringNotAllowedAttribute), true));
+    var statusFlagProperties = props.Where(p => p.IsDefined(typeof(AccountStatusFlagAttribute), true));
 
-    var compilerParamters = new System.CodeDom.Compiler.CompilerParameters
-    {
-        GenerateInMemory = true,
-        GenerateExecutable = false,
-        IncludeDebugInformation = true,
-        TreatWarningsAsErrors = false
-    };
-
-
-
-
-
-    var t = typeof(Light.Easy.Scim.Domain.Classes.DTO.Own.Requests.ScimAccountDto); 
-    var props = t.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
     WriteLine("");
     foreach(var p in props)
     {
@@ -59,6 +67,18 @@ public class PropertySetter
         this.dto = dto;
     }
 
+    private void ZeroStatusFlagProperties()
+    {
+<#
+    
+
+    foreach(var currentProperty in statusFlagProperties)
+    {
+    var currentPropertyName = currentProperty.Name;#>
+        this.dto.<#=currentPropertyName#> = false;
+<#}#>
+    }
+
     public void SetProperty(PropertyValue pv)
     {
         var name = pv.Name;
@@ -71,32 +91,61 @@ public class PropertySetter
 
         switch (property)
         {
-<#foreach(var p in props)
+<#foreach(var currentProperty in props)
     {
-        WriteLine($"            case AccountProperties.{p.Name}:");
-        
-        var pType = p.PropertyType;
+        var currentPropertyName = currentProperty.Name;
+#>
+            case AccountProperties.<#=currentPropertyName#>:
+<#
+        var pType = currentProperty.PropertyType;
 
-        
         if (pType == typeof(string))
-        {
-            WriteLine($"                dto.{p.Name} = value;");
-        }
+        {#>
+                dto.<#=currentPropertyName#> = value;
+<#}
         else if (pType == typeof(bool?))
         {
-           WriteLine($"                dto.{p.Name} = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);");
-        }
+           if (currentProperty.IsDefined(typeof(AccountStatusFlagAttribute), true))
+           {#>
+                var previous<#=currentPropertyName#> = dto.<#=currentPropertyName#>;
+                var current<#=currentPropertyName#> = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                ZeroStatusFlagProperties();
+
+                if (previous<#=currentPropertyName#> == true && current<#=currentPropertyName#> == false)
+                {
+<#
+                    var flagToRaiseAttribute =  
+                        (
+                            (StatusWhenChangedToFalseFlagAttribute)Attribute
+                            .GetCustomAttribute(currentProperty, typeof(StatusWhenChangedToFalseFlagAttribute))
+                        );
+
+                    if (flagToRaiseAttribute == null)
+                    {
+                        throw new Exception("StatusWhenChangedToFalseFlagAttribute missing on DTO property."); 
+                    }
+
+                    var flagToRaiseName = flagToRaiseAttribute.StatusWhenChangedToFalsePropertyName;
+
+                    //dto.flagToRaiseName = true;
+#>                    
+                    
+                }
+           <#}#>
+
+                dto.<#=currentPropertyName#> = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+<#}
         else
         {
             var ctr = new CodeTypeReference(pType);
             var renderedType = codeProvider.GetTypeOutput(ctr);
 
-            WriteLine($"                dto.{p.Name} = ({renderedType})(string.IsNullOrWhiteSpace(value) ? null : Convert.ChangeType(value, typeof({renderedType})));");
+            WriteLine($"                dto.{currentPropertyName} = ({renderedType})(string.IsNullOrWhiteSpace(value) ? null : Convert.ChangeType(value, typeof({renderedType})));");
         }
+#>
+                break;
 
-        WriteLine($"                break;");
-        WriteLine("");
-    }#>
+<#    }#>
         }
     }
 }

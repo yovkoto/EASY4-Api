@@ -10,7 +10,6 @@
     using System.Linq;
     using Swashbuckle.AspNetCore.Annotations;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
-    using Light.Easy.Domain.Data.DTO;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -146,12 +145,17 @@
                 {
                     var value = ok.Value;
 
-                    if (value is GetAccountByIdResponse account)
+                    if (value is GetAccountResponse account)
                     {
                         var processor = new AccountPropertyProcessor(account);
-                        processor.Apply(alterationDto);
+                        var updateAccountEntityInDB = processor.Apply(alterationDto);
 
-                        return await UpdateAccount(id, processor.Dto);
+                        if (updateAccountEntityInDB)
+                        {
+                            return await UpdateAccount(id, processor.Dto);
+                        }
+
+                        return Ok();
                     }
 
                     return StatusCode(500, $"Unexpected DAL return type: {value.GetType().Name}.");
