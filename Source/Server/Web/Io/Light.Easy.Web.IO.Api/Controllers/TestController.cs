@@ -19,10 +19,10 @@
 
         // TODO: kp: remove this testung -> Whole controller
         [AllowAnonymous]
-        [HttpGet("[action]")]
-        public async Task<ActionResult> Sms()
+        [HttpGet("[action]/{reciever}/{text}")]
+        public async Task<ActionResult> Sms(string reciever, string text)
         {
-            await this.bus.Publish<ISmsRequest>(new { Receiver = "359892024111", Text = "Test sms to Kyci phone. ä, ö, ü" });
+            await this.bus.Publish<ISmsRequest>(new { Receiver = reciever, Text = text });
 
             return this.Ok();
         }

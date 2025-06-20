@@ -1,10 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Light.Easy.Scim.Domain.Classes.Attributes;
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Requests
 {
     public class ScimAccountDto
     {
+        [AlteringNotAllowed]
         [JsonPropertyName("u_id")]
         public string U_ID { get; set; }
 
@@ -30,12 +32,18 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Requests
         [JsonPropertyName("userType")]
         public string UserType { get; set; }  // Optional
 
+        [AccountStatusFlag]
+        [StatusWhenChangedToFalseFlag(nameof(Disabled))]
         [JsonPropertyName("active")]
         public bool? Active { get; set; }
 
+        [AccountStatusFlag]
+        [StatusWhenChangedToFalseFlag(nameof(Active))]
         [JsonPropertyName("disabled")]
         public bool? Disabled { get; set; }
 
+        [AccountStatusFlag]
+        [StatusWhenChangedToFalseFlag(nameof(Disabled))]
         [JsonPropertyName("deleted")]
         public bool? Deleted { get; set; }
 

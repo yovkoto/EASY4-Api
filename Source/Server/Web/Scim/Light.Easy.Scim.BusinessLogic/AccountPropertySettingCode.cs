@@ -9,7 +9,6 @@ using System;
 
 public enum AccountProperties
 {
-    U_ID,
     ExternalId,
     UserName,
     FirstName,
@@ -39,6 +38,13 @@ public class PropertySetter
         this.dto = dto;
     }
 
+    private void ZeroStatusFlagProperties()
+    {
+        this.dto.Active = false;
+        this.dto.Disabled = false;
+        this.dto.Deleted = false;
+    }
+
     public void SetProperty(PropertyValue pv)
     {
         var name = pv.Name;
@@ -51,10 +57,6 @@ public class PropertySetter
 
         switch (property)
         {
-            case AccountProperties.U_ID:
-                dto.U_ID = value;
-                break;
-
             case AccountProperties.ExternalId:
                 dto.ExternalId = value;
                 break;
@@ -80,19 +82,47 @@ public class PropertySetter
                 break;
 
             case AccountProperties.Active:
-                dto.Active = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
+                var currentActive = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var previousActive = dto.Active;
+                ZeroStatusFlagProperties();
+
+                if (previousActive == true && currentActive == false)
+                {
+                    dto.Disabled = true;
+                }
+
+                dto.Active = currentActive;
                 break;
 
             case AccountProperties.Disabled:
-                dto.Disabled = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
+                var currentDisabled = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var previousDisabled = dto.Disabled;
+                ZeroStatusFlagProperties();
+
+                if (previousDisabled == true && currentDisabled == false)
+                {
+                    dto.Active = true;
+                }
+
+                dto.Disabled = currentDisabled;
                 break;
 
             case AccountProperties.Deleted:
-                dto.Deleted = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
+                var currentDeleted = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var previousDeleted = dto.Deleted;
+                ZeroStatusFlagProperties();
+
+                if (previousDeleted == true && currentDeleted == false)
+                {
+                    dto.Disabled = true;
+                }
+
+                dto.Deleted = currentDeleted;
                 break;
 
             case AccountProperties.Locked:
-                dto.Locked = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);
+                var currentLocked = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                dto.Locked = currentLocked;
                 break;
 
             case AccountProperties.Password:

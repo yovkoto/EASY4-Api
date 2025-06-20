@@ -1,9 +1,7 @@
-﻿using System.Reflection;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using System;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
 using Light.Easy.Web.Scim.DataAccess;
-using System.Runtime.Serialization;
 using System.Linq;
 using Light.Easy.Scim.Domain.Enumerations;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +10,8 @@ using System.Collections.Generic;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
 using System.Runtime.CompilerServices;
+using Light.Easy.Scim.BusinessLogic;
+using Microsoft.Extensions.Logging;
 
 public class AccountService : IAccountService
 {
@@ -22,49 +22,58 @@ public class AccountService : IAccountService
     }
 
     private readonly ScimDbContext _context;
+    private readonly ILogger<AccountService> logger;
 
-    public AccountService(ScimDbContext context)
+    public AccountService(ScimDbContext context, ILogger<AccountService> logger)
     {
         _context = context;
+        this.logger = logger;
     }
 
     private AccountStatuses ResolveStatus(ScimAccountDto dto)
     {
+        // Default to the least priviliged non-deleted state (locked).
+        var result = AccountStatuses.Disabled;
+
         if (dto.Disabled == true)
+        {
             return AccountStatuses.Disabled;
+        }
 
         if (dto.Deleted == true)
+        {
             return AccountStatuses.Deleted;
+        }
 
         if (dto.Active == true)
+        {
             return AccountStatuses.Active;
+        }
 
-        return AccountStatuses.Disabled;
+        return result;
     }
 
     private string GetEnumString(AccountStatuses status)
     {
-        return status
-            .GetType()
-            .GetMember(status.ToString())
-            .First()
-            .GetCustomAttribute<EnumMemberAttribute>()?
-            .Value ?? status.ToString().ToLower();
+        return status.ToString().ToLower();
     }
 
     private void ValidateAccountStatusFlags(ScimAccountDto dto)
     {
         var trueCount = new[] { dto.Active, dto.Disabled, dto.Deleted }.Count(f => f == true);
+
         if (trueCount != 1)
+        {
             throw new InvalidOperationException("Exactly one of Active, Disabled, or Deleted must be true.");
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IQueryable<GetAccountByIdResponse> BindToAccountResponse(IQueryable<AccountWithGroup> query)
+    private IQueryable<GetAccountResponse> BindToAccountResponse(IQueryable<AccountWithGroup> query)
     {
         var result = query
             .GroupBy(x => x.Account)
-            .Select(g => new GetAccountByIdResponse
+            .Select(g => new GetAccountResponse
             {
                 U_ID = g.Key.U_ID,
                 ExternalId = g.Key.EXTERNAL_ID,
@@ -92,7 +101,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<GetAccountByIdResponse> GetAccountByIdAsync(string uId)
+    public async Task<GetAccountResponse> GetAccountByIdAsync(string uId)
     {
         var query = from account in _context.Account
                     where account.U_ID == uId
@@ -113,15 +122,17 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<List<GetAccountByIdResponse>> GetAllAccountsAsync()
+    public async Task<List<GetAccountResponse>> GetAllAccountsAsync()
     {
         var query = from account in _context.Account
-                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID
-                    join accessRight in _context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID
+                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
+                    from m in memberships.DefaultIfEmpty()
+                    join accessRight in _context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
+                    from r in rights.DefaultIfEmpty()
                     select new AccountWithGroup
                     {
                         Account = account,
-                        GroupName = accessRight.AccessRightName
+                        GroupName = r != null ? r.AccessRightName : null
                     };
 
         var binding = BindToAccountResponse(query);
@@ -131,7 +142,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<ServiceResponse> CreateAccountAsync(ScimAccountDto dto)
+    public async Task<ScimServiceResponse> CreateAccountAsync(ScimAccountDto dto)
     {
         try
         {
@@ -140,7 +151,7 @@ public class AccountService : IAccountService
 
             if (externalIdExists)
             {
-                return new ServiceResponse
+                return new ScimServiceResponse
                 {
                     Success = false,
                     ErrorDetail = $"ExternalId '{dto.ExternalId}' is already in use.",
@@ -176,7 +187,7 @@ public class AccountService : IAccountService
             _context.Account.Add(entity);
             await _context.SaveChangesAsync();
 
-            return new ServiceResponse
+            return new ScimServiceResponse
             {
                 Success = true,
                 CreatedId = entity.U_ID,
@@ -185,29 +196,38 @@ public class AccountService : IAccountService
         }
         catch (Exception ex)
         {
-            // Log if needed, or rethrow custom exceptions
-            return new ServiceResponse
-            {
-                Success = false,
-                ErrorDetail = ex.Message,
-                ExceptionType = ex.GetType().Name,
-                StackTrace = ex.StackTrace
-            };
+            return ex.ToScimServiceResponse();
         }
     }
 
-    public async Task<ServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto)
+    private async Task<(ScimAccount, ScimServiceResponse)> TryGetScimAccount(string uId)
+    {
+        var account = await _context.Account.FirstOrDefaultAsync(a => a.U_ID == uId);
+        ScimServiceResponse sr = null;
+
+        if (account == null)
+        {
+            sr = new ScimServiceResponse
+            {
+                Success = false,
+                ErrorDetail = $"Account with U_ID '{uId}' not found."
+            };
+        }
+
+        return (account, sr);
+    }
+
+    public async Task<ScimServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto)
     {
         try
         {
-            var account = await _context.Account.FirstOrDefaultAsync(a => a.U_ID == uId);
+            var (account, errorResponse) = await TryGetScimAccount(uId);
 
-            if (account == null)
-                return new ServiceResponse
-                {
-                    Success = false,
-                    ErrorDetail = $"Account with U_ID '{uId}' not found."
-                };
+            if (errorResponse != null)
+            {
+                return errorResponse;
+            }
+
             ValidateAccountStatusFlags(dto);
             var statusEnum = ResolveStatus(dto);
 
@@ -218,7 +238,7 @@ public class AccountService : IAccountService
             account.JOB_TITLE = dto.JobTitle ?? account.JOB_TITLE;
             account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
             account.STATUS = GetEnumString(statusEnum);
-            account.LOCKED = dto.Disabled ?? account.LOCKED;
+            account.LOCKED = dto.Locked ?? account.LOCKED;
             account.PASSWORD = dto.Password ?? account.PASSWORD;
             account.EMAIL = dto.Email ?? account.EMAIL;
             account.PhoneNumber = dto.PhoneNumber ?? account.PhoneNumber;
@@ -231,20 +251,76 @@ public class AccountService : IAccountService
             _context.Account.Update(account);
             await _context.SaveChangesAsync();
 
-            return new ServiceResponse
+            return new ScimServiceResponse
             {
                 Success = true
             };
         }
         catch (Exception ex)
         {
-            return new ServiceResponse
+            return ex.ToScimServiceResponse();
+        }
+    }
+
+    public async Task<object> SetGroups(string uId, List<string> groups)
+    {
+        try
+        {
+            var (retrievedAccount, errorResponse) = await TryGetScimAccount(uId);
+
+            if (errorResponse != null)
             {
-                Success = false,
-                ErrorDetail = ex.Message,
-                ExceptionType = ex.GetType().Name,
-                StackTrace = ex.StackTrace
+                return errorResponse;
+            }
+
+            //Create missing groups...
+            var allAccessRights = await (from accessRight in _context.AccessRight
+                                         select accessRight.AccessRightName).ToListAsync();
+
+            var accessRightsToCreateInDB = groups.Where(x => !allAccessRights.Contains(x)).ToList();
+
+            if (accessRightsToCreateInDB.Any())
+            {
+                foreach (var accessRightName in accessRightsToCreateInDB)
+                {
+                    var newArEntity = new AccessRight()
+                    {
+                        AR_ID = Guid.NewGuid().ToString(),
+                        AccessRightName = accessRightName
+                    };
+
+                    logger.LogInformation($"Will create a new access right: {accessRightName}");
+
+                    _context.AccessRight.Add(newArEntity);
+                }
+
+                await _context.SaveChangesAsync();
+            }
+
+            var currentAccountGroupsQuery = from membership in _context.Membership
+                                            where membership.M_U_ID == uId
+                                            join accessRight in _context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID into rights
+                                            from r in rights.DefaultIfEmpty()
+                                            select r.AccessRightName;
+
+            var currentAccountGroups = await currentAccountGroupsQuery.ToListAsync();
+
+
+
+
+
+
+
+            return new
+            {
+                AllAccessRights = allAccessRights,
+                CurrentGroups = currentAccountGroups,
+                AccessRightsToCreateInDB = accessRightsToCreateInDB
             };
+        }
+        catch (Exception ex)
+        {
+            return ex.ToScimServiceResponse();
         }
     }
 }
