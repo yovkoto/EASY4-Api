@@ -7,6 +7,7 @@
     using Automatonymous;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.Api.Messaging.Consumers;
     using Light.Easy.Ds.BusinessLogic;
@@ -179,8 +180,8 @@
 
                       var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId, x.Message.SecurityCheckFailed };
 
-                      CallbackHandlerService.AddCallbackRequestData(Guid.Parse(x.Saga.OrderId), JsonConvert.SerializeObject(modelToSend), x.Saga.CallbackPostUrl);
-                      var response = await CallbackHandlerService.ExecuteRequest(Guid.Parse(x.Saga.OrderId));
+                      DsCallbackHandlerService.AddCallbackRequestData(Guid.Parse(x.Saga.OrderId), JsonConvert.SerializeObject(modelToSend), x.Saga.CallbackPostUrl);
+                      var response = await DsCallbackHandlerService.ExecuteRequest(Guid.Parse(x.Saga.OrderId));
                   }),
                 this.When(this.SignCallbackEvent)
                     .Publish(x => new DownloadExternalSignedPdfRequest

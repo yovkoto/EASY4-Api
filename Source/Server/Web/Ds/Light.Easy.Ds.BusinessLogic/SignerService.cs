@@ -345,11 +345,21 @@ namespace Light.Easy.Ds.BusinessLogic
             if (archive == null)
             {
                 archive = await this.LoadArchive(Guid.Parse(orderId));
+
+                if(archive == null)
+                {
+                    throw new EasyException(ErrorCodes.Container.Ds.MissingArchive);
+                }
             }
 
             var docs = order.Data.GetActual(archive.RemoteOrderId)
                 .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.IdAdditional)
                 .ToList();
+
+            if (docs == null || docs.Count == 0)
+            {
+                throw new EasyException(ErrorCodes.Container.Ds.MissingDocuments);
+            }
 
             await this.Load(docs);
 
@@ -359,7 +369,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 IsHeader = true,
                 FileName = "HeaderFile.xml",
-                BinaryData = this.GetHeader(result, order.Data, docs).ToString()
+                BinaryData = this.GetHeader(result, order.Data, docs, archive).ToString()
             });
 
             foreach (var d in docs)
@@ -373,7 +383,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     IsHeader = false,
                     // 2025-06-03 sm: ensure the new prolongated name does not go to pares
-                    FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty),
+                    FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty, StringComparison.OrdinalIgnoreCase),
                     BinaryData = d.Content
                 });
             }
@@ -545,7 +555,8 @@ namespace Light.Easy.Ds.BusinessLogic
         private ConfirmHeader GetHeader(
             Archive archive,
             OrderDTO order,
-            List<DocumentDTO> documents)
+            List<DocumentDTO> documents,
+            DigitalSignArchiveDTO archiveDto)
         {
             var ch = new ConfirmHeader();
 
@@ -630,7 +641,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     PageNames = new List<string>
                     {
-                        d.Name
+                        d.Name.Replace($"-{archiveDto.RemoteOrderId}", string.Empty, StringComparison.OrdinalIgnoreCase)
                     }
                 };
 
@@ -669,6 +680,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 return $"{order.Created.ToString(Defaults.EposOrderDate)}{order.Creator.Replace("-", string.Empty)}";
             }
         }
+
         /// <summary>
         /// Fallback function to handle direct uploads and not a bus push.
         /// </summary>
