@@ -22,6 +22,7 @@
         {
             try
             {
+                this.logger.LogDebug("TrySendSms: {Reciever}, {SmsText}", context.Message.Receiver, context.Message.Text);
                 await this.smsService.Send(context.Message.Receiver, context.Message.Text);
                 this.logger.LogDebug("SmsSend: {Reciever}, {SmsText}", context.Message.Receiver, context.Message.Text);
             }
