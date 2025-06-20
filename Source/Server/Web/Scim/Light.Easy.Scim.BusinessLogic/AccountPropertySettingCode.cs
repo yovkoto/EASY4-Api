@@ -82,50 +82,47 @@ public class PropertySetter
                 break;
 
             case AccountProperties.Active:
-                var previousActive = dto.Active;
                 var currentActive = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var previousActive = dto.Active;
                 ZeroStatusFlagProperties();
 
                 if (previousActive == true && currentActive == false)
                 {
-                    
-                    
+                    dto.Disabled = true;
                 }
-           
-                dto.Active = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+
+                dto.Active = currentActive;
                 break;
 
             case AccountProperties.Disabled:
-                var previousDisabled = dto.Disabled;
                 var currentDisabled = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var previousDisabled = dto.Disabled;
                 ZeroStatusFlagProperties();
 
                 if (previousDisabled == true && currentDisabled == false)
                 {
-                    
-                    
+                    dto.Active = true;
                 }
-           
-                dto.Disabled = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+
+                dto.Disabled = currentDisabled;
                 break;
 
             case AccountProperties.Deleted:
-                var previousDeleted = dto.Deleted;
                 var currentDeleted = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var previousDeleted = dto.Deleted;
                 ZeroStatusFlagProperties();
 
                 if (previousDeleted == true && currentDeleted == false)
                 {
-                    
-                    
+                    dto.Disabled = true;
                 }
-           
-                dto.Deleted = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+
+                dto.Deleted = currentDeleted;
                 break;
 
             case AccountProperties.Locked:
-
-                dto.Locked = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var currentLocked = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                dto.Locked = currentLocked;
                 break;
 
             case AccountProperties.Password:
