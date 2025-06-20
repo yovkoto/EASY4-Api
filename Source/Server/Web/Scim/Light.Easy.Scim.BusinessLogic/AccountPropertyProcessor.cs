@@ -28,7 +28,7 @@
             propSetter.SetProperty(pv);
         }
 
-        public void Apply(AccountAlterationDto alterationDto)
+        public void Apply(AccountAlterationRequest alterationDto)
         {
 
             var pv = PropertyValue.FromDto(alterationDto);

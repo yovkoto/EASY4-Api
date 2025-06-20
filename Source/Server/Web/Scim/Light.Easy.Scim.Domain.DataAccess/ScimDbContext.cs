@@ -1,8 +1,7 @@
 ﻿namespace Light.Easy.Web.Scim.DataAccess
 {
     using Light.Easy.Domain.DataAccess;
-    using Light.Easy.Scim.Domain;
-    using Light.Easy.Scim.Domain.DataAccess;
+    using Light.Easy.Scim.Domain.DataAccess.Entities;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
 

@@ -11,9 +11,9 @@
 
         Task<ServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto);
 
-        Task<List<GroupDto>> GetAllAccountsAsync();
+        Task<List<GetAccountByIdResponse>> GetAllAccountsAsync();
 
-        Task<GroupDto> GetAccountByIdAsync(string uId);
+        Task<GetAccountByIdResponse> GetAccountByIdAsync(string uId);
 
     }
 
