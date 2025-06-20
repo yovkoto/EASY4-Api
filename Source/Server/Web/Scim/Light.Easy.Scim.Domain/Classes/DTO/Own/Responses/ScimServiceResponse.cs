@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Responses
 {
-    public class ServiceResponse
+    public class ScimServiceResponse
     {
         public bool Success { get; set; }
         public string ErrorDetail { get; set; }

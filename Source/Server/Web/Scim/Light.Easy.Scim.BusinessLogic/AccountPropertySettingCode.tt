@@ -104,16 +104,16 @@ public class PropertySetter
                 dto.<#=currentPropertyName#> = value;
 <#}
         else if (pType == typeof(bool?))
-        {
+        {#>
+                var current<#=currentPropertyName#> = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);<#
            if (currentProperty.IsDefined(typeof(AccountStatusFlagAttribute), true))
            {#>
+                
                 var previous<#=currentPropertyName#> = dto.<#=currentPropertyName#>;
-                var current<#=currentPropertyName#> = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
                 ZeroStatusFlagProperties();
 
                 if (previous<#=currentPropertyName#> == true && current<#=currentPropertyName#> == false)
-                {
-<#
+                {<#
                     var flagToRaiseAttribute =  
                         (
                             (StatusWhenChangedToFalseFlagAttribute)Attribute
@@ -126,14 +126,14 @@ public class PropertySetter
                     }
 
                     var flagToRaiseName = flagToRaiseAttribute.StatusWhenChangedToFalsePropertyName;
+#>
 
-                    //dto.flagToRaiseName = true;
-#>                    
-                    
+                    dto.<#=flagToRaiseName#> = true;
                 }
-           <#}#>
+<#
+           }#>
 
-                dto.<#=currentPropertyName#> = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                dto.<#=currentPropertyName#> = current<#=currentPropertyName#>;
 <#}
         else
         {

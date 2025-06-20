@@ -10,6 +10,7 @@
     using System.Linq;
     using Swashbuckle.AspNetCore.Annotations;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
+    using System.Collections.Generic;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -170,5 +171,14 @@
             }
         }
 
+        [SwaggerOperation("TODO -> Set Groups.", Tags = [UpdateTag])]
+        [HttpPost]
+        [Route("test/{id}")]
+        public async Task<IActionResult> TestSetGroups([FromRoute] string id, [FromBody] List<string> groupNames)
+        {
+            var a = await ((AccountService)accountService).SetGroups(id, groupNames);
+
+            return Ok(a);
+        }
     }
 }
