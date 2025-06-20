@@ -151,7 +151,7 @@ services:
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=Test
-      - ASPNETCORE_URLS=http://+:50189
+      - ASPNETCORE_URLS=http://+:5019
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}

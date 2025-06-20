@@ -45,7 +45,7 @@
                         Firstname = context.Message.Firstname,
                         Surname = context.Message.Surname,
                         BirthDate = context.Message.BirthDate,
-                        Gender = context.Message.Gender == EGenderOtelo.FEMALE ? Domain.Model.Customer.EGender.FEMALE : Domain.Model.Customer.EGender.MALE,
+                        Gender = (Domain.Model.Customer.EGender)context.Message.Gender,
                         AcademicTitle = context.Message.AcademicTitle,
                         Market = context.Message.Market,
                         TariffIdentifier = context.Message.TariffIdentifier,
