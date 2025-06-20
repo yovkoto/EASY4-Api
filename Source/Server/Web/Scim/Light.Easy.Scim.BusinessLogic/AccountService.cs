@@ -116,12 +116,14 @@ public class AccountService : IAccountService
     public async Task<List<GetAccountByIdResponse>> GetAllAccountsAsync()
     {
         var query = from account in _context.Account
-                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID
-                    join accessRight in _context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID
+                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
+                    from m in memberships.DefaultIfEmpty()
+                    join accessRight in _context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
+                    from r in rights.DefaultIfEmpty()
                     select new AccountWithGroup
                     {
                         Account = account,
-                        GroupName = accessRight.AccessRightName
+                        GroupName = r != null ? r.AccessRightName : null
                     };
 
         var binding = BindToAccountResponse(query);

@@ -9,6 +9,8 @@
     using Light.Easy.Scim.BusinessLogic;
     using System.Linq;
     using Swashbuckle.AspNetCore.Annotations;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Domain.Data.DTO;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -30,6 +32,52 @@
         {
             this.accountService = accountService;
             this.logger = logger;
+        }
+
+        private async Task<IActionResult> GetAccountByIdInner(string id)
+        {
+            try
+            {
+                var account = await accountService.GetAccountByIdAsync(id);
+                if (account == null)
+                {
+                    return NotFound($"No account found with ID '{id}'.");
+                }
+
+                return Ok(account);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
+                return generalErrorResult;
+            }
+        }
+
+        [SwaggerOperation("Retrieve a single account.", Tags = [RetrievalTag])]
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetAccountById(string id)
+        {
+            return await GetAccountByIdInner(id);
+        }
+
+        [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
+        [HttpGet]
+        public async Task<IActionResult> GetAllAccounts()
+        {
+            try
+            {
+                var accounts = await accountService.GetAllAccountsAsync();
+
+                if (accounts == null || !accounts.Any())
+                    return NoContent();
+
+                return Ok(accounts);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error retrieving all accounts.");
+                return generalErrorResult;
+            }
         }
 
         [SwaggerOperation("Create an account.", Tags = [CreationTag])]
@@ -87,62 +135,33 @@
 
         [SwaggerOperation("Change a single account property.", Tags = [UpdateTag])]
         [HttpPatch]
+        [Route("{id}")]
         public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationRequest alterationDto)
         {
             try
             {
-                //TODO: Get account from database
-                var accountDto = new ScimAccountDto();
+                var getAccountResult = await GetAccountByIdInner(id);
 
-                var processor = new AccountPropertyProcessor(accountDto);
-                processor.Apply(alterationDto);
+                if (getAccountResult is OkObjectResult ok)
+                {
+                    var value = ok.Value;
 
-                return Ok(processor.Dto);
+                    if (value is GetAccountByIdResponse account)
+                    {
+                        var processor = new AccountPropertyProcessor(account);
+                        processor.Apply(alterationDto);
+
+                        return await UpdateAccount(id, processor.Dto);
+                    }
+
+                    return StatusCode(500, $"Unexpected DAL return type: {value.GetType().Name}.");
+                }
+
+                return getAccountResult;
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, $"Failed to alter account: {ex.Message}");
-                return generalErrorResult;
-            }
-        }
-
-        [SwaggerOperation("Retrieve a single account.", Tags = [RetrievalTag])]
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetAccountById(string id)
-        {
-            try
-            {
-                var account = await accountService.GetAccountByIdAsync(id);
-                if (account == null)
-                {
-                    return NotFound($"No account found with ID '{id}'.");
-                }
-
-                return Ok(account);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
-                return generalErrorResult;
-            }
-        }
-
-        [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
-        [HttpGet]
-        public async Task<IActionResult> GetAllAccounts()
-        {
-            try
-            {
-                var accounts = await accountService.GetAllAccountsAsync();
-
-                if (accounts == null || !accounts.Any())
-                    return NoContent();
-
-                return Ok(accounts);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error retrieving all accounts.");
                 return generalErrorResult;
             }
         }

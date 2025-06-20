@@ -14,7 +14,5 @@
         Task<List<GetAccountByIdResponse>> GetAllAccountsAsync();
 
         Task<GetAccountByIdResponse> GetAccountByIdAsync(string uId);
-
     }
-
 }
