@@ -7,7 +7,8 @@
     using System;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.BusinessLogic;
-    using Microsoft.AspNetCore.Authorization;
+    using System.Linq;
+    using Swashbuckle.AspNetCore.Annotations;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -16,6 +17,10 @@
     [ApiVersion("1.0")]
     public class ScimController : Controller
     {
+        private const string CreationTag = "Creation";
+        private const string UpdateTag = "Update";
+        private const string RetrievalTag = "Retrieval";
+
         private IAccountService accountService;
         private readonly ILogger<ScimController> logger;
 
@@ -27,48 +32,62 @@
             this.logger = logger;
         }
 
+        [SwaggerOperation("Create an account.", Tags = [CreationTag])]
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> CreateAccount([FromBody] ScimAccountDto account)
         {
-            var result = await accountService.CreateAccountAsync(account);
-
-            if (result.Success)
+            try
             {
-                // HTTP 201 Created with JSON { "id": "AccountName" }
-                return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
+                var result = await accountService.CreateAccountAsync(account);
+                if (result.Success)
+                {
+                    return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
+                }
+                else
+                {
+                    return BadRequest(new { detail = result.ErrorDetail });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                // HTTP 400 or 500 based on error message (simplified here as 400)
-                return BadRequest(new { detail = result.ErrorDetail });
+                return BadRequest(new { detail = ex.ToString() }); // includes inner exceptions stacktrace
             }
         }
 
+        [SwaggerOperation("Update an account.", Tags = [UpdateTag])]
         [HttpPut("{id}")]
-        [AllowAnonymous]
         public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
         {
-            var result = await accountService.UpdateAccountAsync(id, account);
+            try
+            {
+                var result = await accountService.UpdateAccountAsync(id, account);
 
-            if (result.Success)
-            {
-                // HTTP 204 No Content, no payload needed
-                return Ok();
-            }
-            else
-            {
-                // 400 or 404 or 500 depending on error, simplified here as 400
-                if (result.ErrorDetail.Contains("not found"))
-                    return NotFound(new { detail = result.ErrorDetail });
+                if (result.Success)
+                {
+                    // HTTP 200 OK (or 204 No Content if you prefer)
+                    return Ok();
+                }
                 else
-                    return BadRequest(new { detail = result.ErrorDetail });
+                {
+                    if (result.ErrorDetail != null && result.ErrorDetail.Contains("not found"))
+                        return NotFound(new { detail = result.ErrorDetail });
+                    else
+                        return BadRequest(new { detail = result.ErrorDetail });
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception here for troubleshooting
+                logger.LogError(ex, $"Error updating account with id {id}: {ex.Message}");
+
+                // Return a generic 500 error response
+                return generalErrorResult;
             }
         }
 
-
+        [SwaggerOperation("Change a single account property.", Tags = [UpdateTag])]
         [HttpPatch]
-        public async Task<IActionResult> AlterAccount([FromRoute] string id, [FromBody] AccountAlterationDto alterationDto)
+        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationRequest alterationDto)
         {
             try
             {
@@ -86,5 +105,47 @@
                 return generalErrorResult;
             }
         }
+
+        [SwaggerOperation("Retrieve a single account.", Tags = [RetrievalTag])]
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetAccountById(string id)
+        {
+            try
+            {
+                var account = await accountService.GetAccountByIdAsync(id);
+                if (account == null)
+                {
+                    return NotFound($"No account found with ID '{id}'.");
+                }
+
+                return Ok(account);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
+                return generalErrorResult;
+            }
+        }
+
+        [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
+        [HttpGet]
+        public async Task<IActionResult> GetAllAccounts()
+        {
+            try
+            {
+                var accounts = await accountService.GetAllAccountsAsync();
+
+                if (accounts == null || !accounts.Any())
+                    return NoContent();
+
+                return Ok(accounts);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error retrieving all accounts.");
+                return generalErrorResult;
+            }
+        }
+
     }
 }

@@ -25,7 +25,23 @@ using System;
 </dependentAssembly>*/
 #>
 public enum AccountProperties
-{<# var t = typeof(Light.Easy.Scim.Domain.Classes.DTO.Own.Requests.ScimAccountDto); 
+{<#     
+    var codeProvider = new CSharpCodeProvider(new Dictionary<string, string> { { "CompilerVersion", "v7.0" } });
+
+
+    var compilerParamters = new System.CodeDom.Compiler.CompilerParameters
+    {
+        GenerateInMemory = true,
+        GenerateExecutable = false,
+        IncludeDebugInformation = true,
+        TreatWarningsAsErrors = false
+    };
+
+
+
+
+
+    var t = typeof(Light.Easy.Scim.Domain.Classes.DTO.Own.Requests.ScimAccountDto); 
     var props = t.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
     WriteLine("");
     foreach(var p in props)
@@ -71,10 +87,9 @@ public class PropertySetter
            WriteLine($"                dto.{p.Name} = string.IsNullOrWhiteSpace(value) ? null : Convert.ToBoolean(value);");
         }
         else
-        {        
-            var compiler = new CSharpCodeProvider();
+        {
             var ctr = new CodeTypeReference(pType);
-            var renderedType = compiler.GetTypeOutput(ctr);
+            var renderedType = codeProvider.GetTypeOutput(ctr);
 
             WriteLine($"                dto.{p.Name} = ({renderedType})(string.IsNullOrWhiteSpace(value) ? null : Convert.ChangeType(value, typeof({renderedType})));");
         }

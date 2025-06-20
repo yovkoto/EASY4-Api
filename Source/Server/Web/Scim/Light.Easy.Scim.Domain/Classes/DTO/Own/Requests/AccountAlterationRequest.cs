@@ -3,7 +3,7 @@
     using Light.Easy.Scim.Domain.Enumerations;
     using Newtonsoft.Json;
 
-    public class AccountAlterationDto
+    public class AccountAlterationRequest
     {
         [JsonProperty("op")]
         public AlterationTypes AlterationType { get; set; }

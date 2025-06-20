@@ -1,9 +1,8 @@
-﻿namespace Light.Easy.Scim.Domain.DataAccess
-{
-    using System;
-    using System.ComponentModel.DataAnnotations;
-    using Light.Easy.Domain.Data.Base; // assuming you have a base entity class here
+﻿using System.ComponentModel.DataAnnotations;
+using Light.Easy.Domain.Data.Base; // assuming you have a base entity class here
 
+namespace Light.Easy.Scim.Domain.DataAccess.Entities
+{
     public class AccessRight : BaseEntityCreatedChanged<int> // inherit base entity for common props
     {
         public AccessRight()
@@ -13,7 +12,7 @@
 
         [Required]
         [MaxLength(255)]
-        public string AcessRight_ID { get; set; }
+        public string AR_ID { get; set; }
 
         [Required]
         public string AccessRightName { get; set; }

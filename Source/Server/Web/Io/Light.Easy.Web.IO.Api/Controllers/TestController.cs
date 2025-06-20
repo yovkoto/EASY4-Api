@@ -1,5 +1,4 @@
-﻿#if DEBUG
-namespace Light.Easy.Web.IO.Api.Controllers
+﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
     using System.Threading.Tasks;
     using Light.Easy.Web.IO.Domain.Messages;
@@ -18,14 +17,14 @@ namespace Light.Easy.Web.IO.Api.Controllers
             this.bus = bus;
         }
 
+        // TODO: kp: remove this testung -> Whole controller
         [AllowAnonymous]
         [HttpGet("[action]")]
         public async Task<ActionResult> Sms()
         {
-            await this.bus.Publish<ISmsRequest>(new { Receiver = "359896494106", Text = "test sms" });
+            await this.bus.Publish<ISmsRequest>(new { Receiver = "359892024111", Text = "Test sms to Kyci phone. ä, ö, ü" });
 
             return this.Ok();
         }
     }
 }
-#endif
