@@ -1,11 +1,10 @@
 ﻿using Light.Easy.Domain.Data.Base;
 using System.ComponentModel.DataAnnotations;
 
-namespace Light.Easy.Scim.Domain.DataAccess
+namespace Light.Easy.Scim.Domain.DataAccess.Entities
 {
     public class ScimAccount : BaseEntityCreatedChanged<int>
     {
-
         [Required]
         [MaxLength(255)]
         public string U_ID { get; set; }

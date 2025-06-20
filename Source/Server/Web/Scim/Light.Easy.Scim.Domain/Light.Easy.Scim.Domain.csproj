@@ -10,6 +10,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Classes\DTO\External\Requests\" />
+    <Folder Include="Classes\DTO\External\Responses\" />
     <Folder Include="Classes\Exceptions\" />
   </ItemGroup>
 

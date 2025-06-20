@@ -9,7 +9,7 @@
         public string Value { get; set; }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static PropertyValue FromDto(AccountAlterationDto accountAlterationDto)
+        public static PropertyValue FromDto(AccountAlterationRequest accountAlterationDto)
         {
             return new PropertyValue
             {

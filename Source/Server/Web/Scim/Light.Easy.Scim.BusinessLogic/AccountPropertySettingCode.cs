@@ -9,6 +9,7 @@ using System;
 
 public enum AccountProperties
 {
+    U_ID,
     ExternalId,
     UserName,
     FirstName,
@@ -50,6 +51,10 @@ public class PropertySetter
 
         switch (property)
         {
+            case AccountProperties.U_ID:
+                dto.U_ID = value;
+                break;
+
             case AccountProperties.ExternalId:
                 dto.ExternalId = value;
                 break;

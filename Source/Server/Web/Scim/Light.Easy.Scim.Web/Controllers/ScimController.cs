@@ -81,13 +81,13 @@
                 logger.LogError(ex, $"Error updating account with id {id}: {ex.Message}");
 
                 // Return a generic 500 error response
-                return StatusCode(500, new { detail = "An unexpected error occurred while updating the account." });
+                return generalErrorResult;
             }
         }
 
         [SwaggerOperation("Change a single account property.", Tags = [UpdateTag])]
         [HttpPatch]
-        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationDto alterationDto)
+        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationRequest alterationDto)
         {
             try
             {
@@ -123,7 +123,7 @@
             catch (Exception ex)
             {
                 logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
-                return StatusCode(500, "An unexpected error occurred.");
+                return generalErrorResult;
             }
         }
 
@@ -143,7 +143,7 @@
             catch (Exception ex)
             {
                 logger.LogError(ex, "Error retrieving all accounts.");
-                return StatusCode(500, "An unexpected error occurred.");
+                return generalErrorResult;
             }
         }
 
