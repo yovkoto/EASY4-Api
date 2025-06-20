@@ -32,4 +32,4 @@ COPY ${BuildPathSuffix} .
 # docker compose -f docker-compose.local.yml -p easy4-dev up --build
 # docker compose -f docker-compose.local.yml -p easy4-dev up --build easy4-io
 
-ENTRYPOINT ["dotnet", "Light.Easy.Ds.Api.dll"]
+ENTRYPOINT ["dotnet", "Light.Easy.Web.IO.Api.dll"]
