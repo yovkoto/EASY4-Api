@@ -28,7 +28,7 @@
             propSetter.SetProperty(pv);
         }
 
-        public void Apply(AccountAlterationRequest alterationDto)
+        public bool Apply(AccountAlterationRequest alterationDto)
         {
 
             var pv = PropertyValue.FromDto(alterationDto);
@@ -43,10 +43,12 @@
                     break;
                 case AlterationTypes.Replace:
                     this.Replace(pv);
-                    break;
+                    return true;
 
                 default: throw new ArgumentException("Operation type not supported.");
             }
+
+            return false;
         }
     }
 }
