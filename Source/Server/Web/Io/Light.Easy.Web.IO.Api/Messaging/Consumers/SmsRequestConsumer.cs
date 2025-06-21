@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.IO.Api.Messaging.Consumers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Web.IO.Abstractions.Services;
     using Light.Easy.Web.IO.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
 
     public class SmsRequestConsumer : IConsumer<ISmsRequest>
     {

@@ -1,5 +1,11 @@
 ﻿namespace Light.Easy.Web.IO.Domain.Config
 {
+    public enum ESmsServerType
+    {
+        VfSmsc,
+        AwsSNS
+    }
+
     public class SmppSettings
     {
         public string SystemId { get; private set; }
@@ -27,5 +33,7 @@
         public int KeepAliveInterval { get; private set; }
 
         public int ReconnectInteval { get; private set; }
+
+        public ESmsServerType ServerType { get; private set; }
     }
 }
