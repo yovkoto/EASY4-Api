@@ -26,20 +26,8 @@ namespace Light.Easy.Web.IO.BusinessLogic
         {
             this.logger = logger;
 
-            this.logger.LogInformation("Smpp settings init");
+            this.logger.LogDebug("SmsService ctor");
             this.CreateSmppClient(options.CurrentValue);
-
-            this.settingsOnChangeListener = options.OnChange((smppNew) =>
-            {
-                lock (this)
-                {
-                    if (!smppNew.Equals(this.smppSettings))
-                    {
-                        this.CreateSmppClient(smppNew);
-                        this.logger.LogInformation("Smpp settings changed");
-                    }
-                }
-            });
         }
 
         public Task Send(string reciever, string text)
