@@ -205,6 +205,7 @@ public class AccountService : IAccountService
         var account = await context
                                     .Account
                                     .Include(x => x.Memberships)
+                                    .ThenInclude(x => x.AccessRight)
                                     .FirstOrDefaultAsync(x => x.U_ID == uId);
 
         ScimServiceResponse sr = null;
@@ -334,18 +335,22 @@ public class AccountService : IAccountService
                 return errorResponse;
             }
 
-            var accessRight = await context.AccessRight.FirstOrDefaultAsync(x => x.AccessRightName == accessRightName);
+            var memberships = retrievedAccount
+                                                .Memberships
+                                                .Where(
+                                                        x =>
+                                                        string.Equals(
+                                                                        x.AccessRight.AccessRightName,
+                                                                        accessRightName,
+                                                                        StringComparison.InvariantCultureIgnoreCase
+                                                                        )
+                                                        );
 
-            if (accessRight != null)
+            if (memberships.Any())
             {
-                var memberships = retrievedAccount.Memberships.Where(x => x.AccessRightId == accessRight.Id);
-
-                if (memberships.Any())
+                foreach (var membership in memberships)
                 {
-                    foreach (var membership in memberships)
-                    {
-                        retrievedAccount.Memberships.Remove(membership);
-                    }
+                    retrievedAccount.Memberships.Remove(membership);
                 }
 
                 await context.SaveChangesAsync();

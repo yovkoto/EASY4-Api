@@ -17,6 +17,9 @@
             builder.
                 HasOne(x => x.Account)
                 .WithMany(x => x.Memberships);
+
+            builder
+                .HasOne(x => x.AccessRight);
         }
     }
 }

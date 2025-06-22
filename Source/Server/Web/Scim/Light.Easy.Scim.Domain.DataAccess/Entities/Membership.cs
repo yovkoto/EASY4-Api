@@ -28,5 +28,7 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
         public string M_AR_ID { get; set; } // Foreign key to AccessRight (varchar(255))
 
         public virtual ScimAccount Account { get; set; }
+
+        public virtual AccessRight AccessRight { get; set; }
     }
 }
