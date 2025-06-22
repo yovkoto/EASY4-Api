@@ -352,7 +352,7 @@
                     // Need this for the SCIM basic auth.
                     if (request.Headers[Constants.HttpHeaders.Authorization].ToString().StartsWith("Basic"))
                     {
-                        return true;
+                        return false;
                     }
 
                     var bl = Blacklist.CreteInstance();
