@@ -2,6 +2,7 @@
 {
     public class BlobStorageSettings
     {
+
         public string BlobName { get; set; }
 
         public string BlobKey { get; set; }

@@ -2,17 +2,19 @@
 
 namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading.Tasks;
     using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
+    using global::Azure.Storage.Files.Shares;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Security.Cryptography.X509Certificates;
+    using System.Threading.Tasks;
 
     public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<IStorageService> logger)
         : IStorageService, ICommonStorageService
@@ -92,6 +94,36 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
             await res.Value.Content.CopyToAsync(mem);
 
             return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);
+        }
+
+        public async Task Share(
+            string name,
+            string container,
+            byte[] bytes)
+        {
+            string connectionString = $"DefaultEndpointsProtocol=https;AccountName={this.settings.BlobName};AccountKey={this.settings.BlobName};EndpointSuffix=core.windows.net";
+
+            // Create the ShareClient
+            ShareClient share = new ShareClient(connectionString, name);
+
+            // Get root or subdirectory
+            ShareDirectoryClient directory = string.IsNullOrEmpty(container)
+                ? share.GetRootDirectoryClient()
+                : share.GetDirectoryClient(container);
+
+            // Ensure the directory exists (optional)
+            await directory.CreateIfNotExistsAsync();
+
+            // Get reference to the file
+            ShareFileClient file = directory.GetFileClient(name);
+
+            // Create the file on Azure File Share
+            await file.CreateAsync(bytes.Length);
+
+            // Upload content
+            using var stream = new MemoryStream(bytes);
+
+            await file.UploadAsync(stream);
         }
 
         public virtual async Task<bool> Save(

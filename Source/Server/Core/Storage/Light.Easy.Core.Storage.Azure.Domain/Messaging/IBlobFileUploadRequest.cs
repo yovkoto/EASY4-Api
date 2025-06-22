@@ -5,6 +5,7 @@
 
     public interface IBlobFileUploadRequest : IBlobFileData, IBlobFileRequest
     {
+        EStorageDocumentType StorageDocumentType { get; set; }
     }
 
     public class BlobFileUploadRequest : IBlobFileUploadRequest
@@ -22,5 +23,13 @@
         public string BlobName { get; set; }
 
         public string ContainerName { get; set; }
+
+        public EStorageDocumentType StorageDocumentType { get; set; }
+    }
+
+    public enum EStorageDocumentType
+    {
+        Blob,
+        Share
     }
 }

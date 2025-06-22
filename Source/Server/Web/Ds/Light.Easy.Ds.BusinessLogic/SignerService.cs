@@ -29,6 +29,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Pdfs;
+    using Light.Easy.Domain.Shared.Zip;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Ds.Domain.Dtos;
@@ -42,6 +43,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using MongoDB.Driver.Linq;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -355,7 +357,7 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             var docs = order.Data.GetActual(archive.RemoteOrderId)
-                .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.IdAdditional)
+                .Where(x => x.Type == EDocumentType.IdCardFront || x.Type == EDocumentType.IdCardBack || x.Type == EDocumentType.IdCardResidence || x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.contractTv|| x.Type == EDocumentType.IdAdditional || x.Type == EDocumentType.sepa)
                 .ToList();
 
             if (docs == null || docs.Count == 0)
@@ -384,6 +386,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 result.AddFile(new ArchiveFile
                 {
                     IsHeader = false,
+                    Type = d.Type,
                     // 2025-06-03 sm: ensure the new prolongated name does not go to pares
                     FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty, StringComparison.OrdinalIgnoreCase),
                     BinaryData = d.Content
@@ -451,21 +454,23 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 this.logger.LogInformation("Archive order idnow - {OrderId}", model.Order.Id);
 
-                var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
-                        new ApiRequest
-                        {
-                            Url = this.options.ArchiveUrl,
-                            Method = HttpMethod.Post,
-                            NoBrandRelatedRequest = true,
-                            SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                            Model = model,
-                            ModelReduced = model.CleanSessionFiles(),
-                            Headers = new Dictionary<string, string>
-                            {
-                                { HttpHeaders.UserAgent, General.EasyPortal },
-                                { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
-                            }
-                        }, kid);
+                var archive = this.ArchiveRemote(model.Order, model);
+
+                //var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
+                //        new ApiRequest
+                //        {
+                //            Url = this.options.ArchiveUrl,
+                //            Method = HttpMethod.Post,
+                //            NoBrandRelatedRequest = true,
+                //            SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                //            Model = model,
+                //            ModelReduced = model.CleanSessionFiles(),
+                //            Headers = new Dictionary<string, string>
+                //            {
+                //                { HttpHeaders.UserAgent, General.EasyPortal },
+                //                { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
+                //            }
+                //        }, kid);
 
                 if (archive.Ok)
                 {
@@ -511,23 +516,69 @@ namespace Light.Easy.Ds.BusinessLogic
             return response;
         }
 
-        private async Task<IApiResponse> ArchiveRemote(
+        private IApiResponse<OrderDTO> ArchiveRemote(
             OrderDTO order,
             Domain.Model.Archive model)
         {
             if (order.BrandId == BrandKeys.Cable)
             {
-                this.ArchiveGigabeam(order, model);
+                return this.ArchiveGigabeam(order, model);
             }
             else if(BrandKeys.Epos.Contains(order.BrandId))
             {
-                this.ArchivePares(order, model);
+                return this.ArchivePares(order, model);
             }
+
+            throw new EasyException(ErrorCodes.Container.Ds.WrongBrand);
         }
 
         private IApiResponse<OrderDTO> ArchiveGigabeam(OrderDTO order, Domain.Model.Archive model)
         {
-            foreach(var f in model.SesssionFiles.Where(x=>x.))
+            var sepa = model.SesssionFiles.Where(x => x.Type == EDocumentType.sepa).FirstOrDefault();
+
+            var storage = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.Storage).First();
+
+            IApiResponse<OrderDTO> res = null;
+
+            foreach (var f in model.SesssionFiles.Where(x => x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.contractTv))
+            {
+                List<Light.Easy.Domain.Shared.Models.Document> docs = new List<Easy.Domain.Shared.Models.Document>()
+                {
+                    new Easy.Domain.Shared.Models.Document(){
+                        Content = f.BinaryData,
+                        Name = $"fhs-{order.Contract.ContractId}{Light.Easy.Domain.Common.Constants.FileExtension.DotPdf}"
+                    }
+                };
+
+                var post = new BlobFileUploadRequest()
+                {
+                    StorageDocumentType = EStorageDocumentType.Share,
+                    ContainerName = Constants.BlobContainerNames.Archive,
+                    BlobName = $"fhs-{DateTime.Now.ToString(Defaults.GigabeamArchiveTimestamp)}{(f.Type == EDocumentType.contractTv ? "-tv" : string.Empty)}{Light.Easy.Domain.Common.Constants.FileExtension.DotZip}",
+                    ContentType = HttpContentType.ApplicationJson,
+                    Data = ZipUtility.CreateZipFromBase64Pdfs(docs),
+                    RequiresLockedStorage = true
+                };
+
+                res = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
+                    new ApiRequest
+                    {
+                        Url = NetPath.Combine(storage.Url, "document/upload"),
+                        Method = HttpMethod.Post,
+                        NoBrandRelatedRequest = true,
+                        SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                        Model = post,
+                        ModelReduced = model.CleanSessionFiles(),
+                        Headers = new Dictionary<string, string>
+                        {
+                            { HttpHeaders.UserAgent, General.EasyPortal },
+                            { HttpHeaders.Authorization, "Bearer " + SecurityHelper.CreateInstance().Auto(Light.Easy.Domain.Common.Constants.Users.UserSystem) },
+                            { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
+                        }
+                    }, Guid.NewGuid());
+            }
+
+            return res;
         }
 
         private IApiResponse<OrderDTO> ArchivePares(OrderDTO order, Domain.Model.Archive model) => this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
@@ -896,6 +947,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 case EDocumentType.IdCardResidence:
                 case EDocumentType.IdSignedContract:
                 case EDocumentType.IdAdditional:
+                case EDocumentType.sepa:
+                case EDocumentType.contractTv:
                     return true;
                 default:
                     return false;

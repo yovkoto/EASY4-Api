@@ -35,6 +35,8 @@
 
         public const string ParesSessionDate = "dd.MM.yyyy HH:mm:ss";
 
+        public const string GigabeamArchiveTimestamp = "yyyyMMdd_HHmmss";
+
         /// <summary>
         /// yyyyMMddHHmmss.
         /// </summary>
