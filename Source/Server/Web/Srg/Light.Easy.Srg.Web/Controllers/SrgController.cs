@@ -5,13 +5,13 @@ using System.Threading.Tasks;
 using Light.Easy.Srg.Web.Hubs;
 using Microsoft.AspNetCore.Authorization;
 using IO = System.IO;
-using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Common.Context;
 
 namespace Light.Easy.Srg.Web.Controllers
 {
 
-    [AllowAnonymous]
+    //TODO: Authorization
+    //[AllowAnonymous]
 
     [ApiController]
     [Route("[controller]")]
