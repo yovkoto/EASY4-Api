@@ -175,11 +175,36 @@
         [SwaggerOperation("Add to group (Temporary).", Tags = [UpdateTag])]
         [HttpPost]
         [Route("test/{id}")]
-        public async Task<IActionResult> TestSetGroups([FromRoute] string id, [FromBody] string groupName)
+        public async Task<IActionResult> TestAddToGroup([FromRoute] string id, [FromBody] string groupName)
         {
             try
             {
                 var result = await ((AccountService)this.accountService).AddAccessRight(id, groupName);
+
+                if (result.Success)
+                {
+                    return Ok();
+                }
+                else
+                {
+                    return StatusCode(500, $"Error setting group: {result.ErrorDetail}.");
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Failed setting group: {ex.Message}");
+                return generalErrorResult;
+            }
+        }
+
+        [SwaggerOperation("Remove from group (Temporary).", Tags = [UpdateTag])]
+        [HttpPost]
+        [Route("testRemove/{id}")]
+        public async Task<IActionResult> TestRemoveFromGroup([FromRoute] string id, [FromBody] string groupName)
+        {
+            try
+            {
+                var result = await ((AccountService)this.accountService).RemoveAccessRight(id, groupName);
 
                 if (result.Success)
                 {

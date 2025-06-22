@@ -12,7 +12,6 @@ using Light.Easy.Scim.Domain.DataAccess.Entities;
 using System.Runtime.CompilerServices;
 using Light.Easy.Scim.BusinessLogic;
 using Microsoft.Extensions.Logging;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 public class AccountService : IAccountService
 {
@@ -22,12 +21,12 @@ public class AccountService : IAccountService
         public string GroupName { get; set; }
     }
 
-    private readonly ScimDbContext _context;
+    private readonly ScimDbContext context;
     private readonly ILogger<AccountService> logger;
 
     public AccountService(ScimDbContext context, ILogger<AccountService> logger)
     {
-        _context = context;
+        this.context = context;
         this.logger = logger;
     }
 
@@ -104,11 +103,11 @@ public class AccountService : IAccountService
 
     public async Task<GetAccountResponse> GetAccountByIdAsync(string uId)
     {
-        var query = from account in _context.Account
+        var query = from account in context.Account
                     where account.U_ID == uId
-                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
+                    join membership in context.Membership on account.U_ID equals membership.M_U_ID into memberships
                     from m in memberships.DefaultIfEmpty()
-                    join accessRight in _context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
+                    join accessRight in context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
                     from r in rights.DefaultIfEmpty()
                     select new AccountWithGroup
                     {
@@ -125,10 +124,10 @@ public class AccountService : IAccountService
 
     public async Task<List<GetAccountResponse>> GetAllAccountsAsync()
     {
-        var query = from account in _context.Account
-                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
+        var query = from account in context.Account
+                    join membership in context.Membership on account.U_ID equals membership.M_U_ID into memberships
                     from m in memberships.DefaultIfEmpty()
-                    join accessRight in _context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
+                    join accessRight in context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
                     from r in rights.DefaultIfEmpty()
                     select new AccountWithGroup
                     {
@@ -147,7 +146,7 @@ public class AccountService : IAccountService
     {
         try
         {
-            bool externalIdExists = await _context.Account
+            bool externalIdExists = await context.Account
             .AnyAsync(a => a.EXTERNAL_ID == dto.ExternalId);
 
             if (externalIdExists)
@@ -185,8 +184,8 @@ public class AccountService : IAccountService
                 Created = DateTime.UtcNow
             };
 
-            _context.Account.Add(entity);
-            await _context.SaveChangesAsync();
+            context.Account.Add(entity);
+            await context.SaveChangesAsync();
 
             return new ScimServiceResponse
             {
@@ -203,7 +202,11 @@ public class AccountService : IAccountService
 
     private async Task<(ScimAccount, ScimServiceResponse)> TryGetScimAccount(string uId)
     {
-        var account = await _context.Account.FirstOrDefaultAsync(a => a.U_ID == uId);
+        var account = await context
+                                    .Account
+                                    .Include(x => x.Memberships)
+                                    .FirstOrDefaultAsync(x => x.U_ID == uId);
+
         ScimServiceResponse sr = null;
 
         if (account == null)
@@ -249,8 +252,8 @@ public class AccountService : IAccountService
             account.OU_LONG = dto.OuLong ?? account.OU_LONG;
             account.DIVISION = dto.Division ?? account.DIVISION;
 
-            _context.Account.Update(account);
-            await _context.SaveChangesAsync();
+            context.Account.Update(account);
+            await context.SaveChangesAsync();
 
             return ScimServiceResponse.OkResponse;
         }
@@ -272,7 +275,7 @@ public class AccountService : IAccountService
             }
 
             //Retrieve the access right, create it if it's not found.
-            var accessRight = await _context.AccessRight.FirstOrDefaultAsync(x => x.AccessRightName == accessRightName);
+            var accessRight = await context.AccessRight.FirstOrDefaultAsync(x => x.AccessRightName == accessRightName);
 
             var setAccessRight = false;
 
@@ -286,9 +289,9 @@ public class AccountService : IAccountService
 
                 logger.LogInformation($"Will create a new access right: {accessRightName}");
 
-                _context.AccessRight.Add(accessRight);
+                context.AccessRight.Add(accessRight);
 
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
 
                 setAccessRight = true;
             }
@@ -296,10 +299,10 @@ public class AccountService : IAccountService
             {
                 // if the account has the access right, don't duplicate it.
 
-                var currentAccessRightsQuery = from membership in _context.Membership
+                var currentAccessRightsQuery = from membership in context.Membership
                                                where membership.M_U_ID == uId
                                                where accessRight.AccessRightName == accessRightName
-                                               join accessRights in _context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID into rights
+                                               join accessRights in context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID into rights
                                                from r in rights.DefaultIfEmpty()
                                                select r;
 
@@ -311,13 +314,49 @@ public class AccountService : IAccountService
                 var newMembership = new Membership()
                 {
                     M_U_ID = retrievedAccount.U_ID,
-                    M_AR_ID = accessRight.AR_ID,                    
+                    M_AR_ID = accessRight.AR_ID,
                     AccountId = retrievedAccount.Id,
                     AccessRightId = accessRight.Id
                 };
 
-                _context.Membership.Add(newMembership);
-                await _context.SaveChangesAsync();
+                context.Membership.Add(newMembership);
+                await context.SaveChangesAsync();
+            }
+
+            return ScimServiceResponse.OkResponse;
+        }
+        catch (Exception ex)
+        {
+            return ex.ToScimServiceResponse();
+        }
+    }
+
+    public async Task<ScimServiceResponse> RemoveAccessRight(string uId, string accessRightName)
+    {
+        try
+        {
+            var (retrievedAccount, errorResponse) = await TryGetScimAccount(uId);
+
+            if (errorResponse != null)
+            {
+                return errorResponse;
+            }
+
+            var accessRight = await context.AccessRight.FirstOrDefaultAsync(x => x.AccessRightName == accessRightName);
+
+            if (accessRight != null)
+            {
+                var memberships = retrievedAccount.Memberships.Where(x => x.AccessRightId == accessRight.Id);
+
+                if (memberships.Any())
+                {
+                    foreach (var membership in memberships)
+                    {
+                        retrievedAccount.Memberships.Remove(membership);
+                    }
+                }
+
+                await context.SaveChangesAsync();
             }
 
             return ScimServiceResponse.OkResponse;
