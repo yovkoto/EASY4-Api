@@ -297,16 +297,8 @@ public class AccountService : IAccountService
             }
             else
             {
-                // if the account has the access right, don't duplicate it.
-
-                var currentAccessRightsQuery = from membership in context.Membership
-                                               where membership.M_U_ID == uId
-                                               where accessRight.AccessRightName == accessRightName
-                                               join accessRights in context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID into rights
-                                               from r in rights.DefaultIfEmpty()
-                                               select r;
-
-                setAccessRight = await currentAccessRightsQuery.FirstOrDefaultAsync() == null;
+                // if the account has the access right, don't duplicate it.             
+                setAccessRight = !retrievedAccount.Memberships.Any(x => x.AccessRightId == accessRight.Id);
             }
 
             if (setAccessRight)
@@ -319,7 +311,7 @@ public class AccountService : IAccountService
                     AccessRightId = accessRight.Id
                 };
 
-                context.Membership.Add(newMembership);
+                retrievedAccount.Memberships.Add(newMembership);
                 await context.SaveChangesAsync();
             }
 
