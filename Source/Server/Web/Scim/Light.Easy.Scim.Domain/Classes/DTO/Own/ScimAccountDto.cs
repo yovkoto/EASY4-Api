@@ -79,6 +79,7 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
         [JsonPropertyName("division")]
         public string Division { get; set; }  // Optional
 
+        [AlteringNotAllowed]
         [JsonPropertyName("groups")]
         public List<string> Groups { get; set; }
 
