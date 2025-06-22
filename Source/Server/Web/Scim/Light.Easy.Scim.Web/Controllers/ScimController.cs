@@ -9,8 +9,8 @@
     using Light.Easy.Scim.BusinessLogic;
     using System.Linq;
     using Swashbuckle.AspNetCore.Annotations;
-    using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
     using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
@@ -147,10 +147,11 @@
                 {
                     var value = ok.Value;
 
-                    if (value is GetAccountResponse account)
+                    if (value is ScimAccountDto account)
                     {
-                        var processor = new AccountPropertyProcessor(account);
-                        var updateAccountEntityInDB = processor.Apply(alterationDto);
+                        var processor = new AccountPropertyProcessor(accountService, account);
+
+                        var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
 
                         if (updateAccountEntityInDB)
                         {
@@ -168,56 +169,6 @@
             catch (Exception ex)
             {
                 logger.LogError(ex, $"Failed to alter account: {ex.Message}");
-                return generalErrorResult;
-            }
-        }
-
-        [SwaggerOperation("Add to group (Temporary).", Tags = [UpdateTag])]
-        [HttpPost]
-        [Route("test/{id}")]
-        public async Task<IActionResult> TestAddToGroup([FromRoute] string id, [FromBody] string groupName)
-        {
-            try
-            {
-                var result = await ((AccountService)this.accountService).AddAccessRight(id, groupName);
-
-                if (result.Success)
-                {
-                    return Ok();
-                }
-                else
-                {
-                    return StatusCode(500, $"Error setting group: {result.ErrorDetail}.");
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, $"Failed setting group: {ex.Message}");
-                return generalErrorResult;
-            }
-        }
-
-        [SwaggerOperation("Remove from group (Temporary).", Tags = [UpdateTag])]
-        [HttpPost]
-        [Route("testRemove/{id}")]
-        public async Task<IActionResult> TestRemoveFromGroup([FromRoute] string id, [FromBody] string groupName)
-        {
-            try
-            {
-                var result = await ((AccountService)this.accountService).RemoveAccessRight(id, groupName);
-
-                if (result.Success)
-                {
-                    return Ok();
-                }
-                else
-                {
-                    return StatusCode(500, $"Error setting group: {result.ErrorDetail}.");
-                }
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, $"Failed setting group: {ex.Message}");
                 return generalErrorResult;
             }
         }

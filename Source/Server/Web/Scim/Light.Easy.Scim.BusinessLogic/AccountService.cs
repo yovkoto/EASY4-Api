@@ -5,13 +5,13 @@ using Light.Easy.Web.Scim.DataAccess;
 using System.Linq;
 using Light.Easy.Scim.Domain.Enumerations;
 using Microsoft.EntityFrameworkCore;
-using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using System.Collections.Generic;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
 using System.Runtime.CompilerServices;
 using Light.Easy.Scim.BusinessLogic;
 using Microsoft.Extensions.Logging;
+using Light.Easy.Scim.Domain.Classes.DTO.Own;
 
 public class AccountService : IAccountService
 {
@@ -69,11 +69,11 @@ public class AccountService : IAccountService
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IQueryable<GetAccountResponse> BindToAccountResponse(IQueryable<AccountWithGroup> query)
+    private IQueryable<ScimAccountDto> BindToAccountResponse(IQueryable<AccountWithGroup> query)
     {
         var result = query
             .GroupBy(x => x.Account)
-            .Select(g => new GetAccountResponse
+            .Select(g => new ScimAccountDto
             {
                 U_ID = g.Key.U_ID,
                 ExternalId = g.Key.EXTERNAL_ID,
@@ -101,7 +101,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<GetAccountResponse> GetAccountByIdAsync(string uId)
+    public async Task<ScimAccountDto> GetAccountByIdAsync(string uId)
     {
         var query = from account in context.Account
                     where account.U_ID == uId
@@ -122,7 +122,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<List<GetAccountResponse>> GetAllAccountsAsync()
+    public async Task<List<ScimAccountDto>> GetAllAccountsAsync()
     {
         var query = from account in context.Account
                     join membership in context.Membership on account.U_ID equals membership.M_U_ID into memberships
@@ -331,7 +331,7 @@ public class AccountService : IAccountService
         }
     }
 
-    public async Task<ScimServiceResponse> RemoveAccessRight(string uId, string accessRightName)
+    public async Task<ScimServiceResponse> RevokeAccessRight(string uId, string accessRightName)
     {
         try
         {

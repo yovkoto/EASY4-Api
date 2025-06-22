@@ -1,46 +1,72 @@
 ﻿namespace Light.Easy.Scim.BusinessLogic
 {
+    using Light.Easy.Scim.BusinessLogic.Abstractions;
     using Light.Easy.Scim.Domain.Classes;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.Domain.Enumerations;
     using System;
+    using System.Threading.Tasks;
 
     public class AccountPropertyProcessor
     {
+        private static string validGroupsOperationName = nameof(ScimAccountDto.Groups).ToLower();
+
+        private readonly IAccountService accountService;
+
         public ScimAccountDto Dto { get; }
 
-        public AccountPropertyProcessor(ScimAccountDto dto)
+        public AccountPropertyProcessor(IAccountService accountService, ScimAccountDto dto)
         {
+            this.accountService = accountService;
             this.Dto = dto;
         }
 
-        private void Add(PropertyValue pv)
+        private void ValidateAddRemoveProperty(PropertyValue pv)
         {
+            if (pv.Name.ToLower() != validGroupsOperationName)
+            {
+                throw new NotImplementedException($"Only /{validGroupsOperationName} is supported.");
+            }
         }
 
-        private void Remove(PropertyValue pv)
+        //TODO: Extend this in case there are other list properties besides the groups.
+        private async Task AddAsync(PropertyValue pv)
         {
+            ValidateAddRemoveProperty(pv);
+
+            await accountService.AddAccessRight(this.Dto.U_ID, pv.Value);
+        }
+
+        //TODO: Extend this in case there are other list properties besides the groups.
+        private async Task RemoveAsync(PropertyValue pv)
+        {
+            ValidateAddRemoveProperty(pv);
+
+            await accountService.RevokeAccessRight(this.Dto.U_ID, pv.Value);
         }
 
         private void Replace(PropertyValue pv)
         {
             var propSetter = new PropertySetter(this.Dto);
+
             propSetter.SetProperty(pv);
         }
 
-        public bool Apply(AccountAlterationRequest alterationDto)
+        public async Task<bool> ApplyAsync(AccountAlterationRequest alterationDto)
         {
-
             var pv = PropertyValue.FromDto(alterationDto);
 
             switch (alterationDto.AlterationType)
             {
                 case AlterationTypes.Add:
-                    this.Add(pv);
+                    await this.AddAsync(pv);
                     break;
+
                 case AlterationTypes.Remove:
-                    this.Remove(pv);
+                    await this.RemoveAsync(pv);
                     break;
+
                 case AlterationTypes.Replace:
                     this.Replace(pv);
                     return true;
