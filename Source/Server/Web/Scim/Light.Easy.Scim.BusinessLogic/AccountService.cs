@@ -12,6 +12,7 @@ using System.Runtime.CompilerServices;
 using Light.Easy.Scim.BusinessLogic;
 using Microsoft.Extensions.Logging;
 using Light.Easy.Scim.Domain.Classes.DTO.Own;
+using Microsoft.EntityFrameworkCore.Query;
 
 public class AccountService : IAccountService
 {
@@ -53,10 +54,6 @@ public class AccountService : IAccountService
         return result;
     }
 
-    private string GetEnumString(AccountStatuses status)
-    {
-        return status.ToString().ToLower();
-    }
 
     private void ValidateAccountStatusFlags(ScimAccountDto dto)
     {
@@ -69,75 +66,26 @@ public class AccountService : IAccountService
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IQueryable<ScimAccountDto> BindToAccountResponse(IQueryable<AccountWithGroup> query)
+    private IIncludableQueryable<ScimAccount, AccessRight> BaseSelectAccountPredicate()
     {
-        var result = query
-            .GroupBy(x => x.Account)
-            .Select(g => new ScimAccountDto
-            {
-                U_ID = g.Key.U_ID,
-                ExternalId = g.Key.EXTERNAL_ID,
-                UserName = g.Key.USER_ID,
-                FirstName = g.Key.FIRST_NAME,
-                LastName = g.Key.LAST_NAME,
-                JobTitle = g.Key.JOB_TITLE,
-                UserType = g.Key.USER_TYPE,
-                Active = g.Key.STATUS == GetEnumString(AccountStatuses.Active),
-                Disabled = g.Key.STATUS == GetEnumString(AccountStatuses.Disabled),
-                Deleted = g.Key.STATUS == GetEnumString(AccountStatuses.Deleted),
-                Locked = g.Key.LOCKED,
-                Password = g.Key.PASSWORD,
-                Email = g.Key.EMAIL,
-                PhoneNumber = g.Key.PhoneNumber,
-                Manager = g.Key.MANAGER,
-                PartnerManager = g.Key.PARTNER_MANAGER,
-                OuShort = g.Key.OU_SHORT,
-                OuLong = g.Key.OU_LONG,
-                Division = g.Key.DIVISION,
-
-                Groups = g.Select(x => x.GroupName).Distinct().ToList()
-            });
-
-        return result;
+        return context
+                        .Account
+                        .Include(x => x.Memberships)
+                        .ThenInclude(x => x.AccessRight);
     }
 
     public async Task<ScimAccountDto> GetAccountByIdAsync(string uId)
     {
-        var query = from account in context.Account
-                    where account.U_ID == uId
-                    join membership in context.Membership on account.U_ID equals membership.M_U_ID into memberships
-                    from m in memberships.DefaultIfEmpty()
-                    join accessRight in context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
-                    from r in rights.DefaultIfEmpty()
-                    select new AccountWithGroup
-                    {
-                        Account = account,
-                        GroupName = r != null ? r.AccessRightName : null
-                    };
+        var result = await BaseSelectAccountPredicate().Where(x => x.U_ID == uId).FirstOrDefaultAsync();
 
-        var binding = BindToAccountResponse(query);
-
-        var result = await binding.FirstOrDefaultAsync();
-
-        return result;
+        return result.FromEntity();
     }
 
     public async Task<List<ScimAccountDto>> GetAllAccountsAsync()
     {
-        var query = from account in context.Account
-                    join membership in context.Membership on account.U_ID equals membership.M_U_ID into memberships
-                    from m in memberships.DefaultIfEmpty()
-                    join accessRight in context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
-                    from r in rights.DefaultIfEmpty()
-                    select new AccountWithGroup
-                    {
-                        Account = account,
-                        GroupName = r != null ? r.AccessRightName : null
-                    };
+        var allEntities = await BaseSelectAccountPredicate().ToListAsync();
 
-        var binding = BindToAccountResponse(query);
-
-        var result = await binding.ToListAsync();
+        var result = allEntities.ConvertAll(x => x.FromEntity());
 
         return result;
     }
@@ -171,7 +119,7 @@ public class AccountService : IAccountService
                 LAST_NAME = dto.LastName,
                 JOB_TITLE = dto.JobTitle,
                 USER_TYPE = dto.UserType,
-                STATUS = GetEnumString(statusEnum),
+                STATUS = statusEnum.GetEnumString(),
                 LOCKED = dto.Disabled ?? false,
                 PASSWORD = dto.Password,
                 EMAIL = dto.Email,
@@ -202,11 +150,7 @@ public class AccountService : IAccountService
 
     private async Task<(ScimAccount, ScimServiceResponse)> TryGetScimAccount(string uId)
     {
-        var account = await context
-                                    .Account
-                                    .Include(x => x.Memberships)
-                                    .ThenInclude(x => x.AccessRight)
-                                    .FirstOrDefaultAsync(x => x.U_ID == uId);
+        var account = await BaseSelectAccountPredicate().FirstOrDefaultAsync(x => x.U_ID == uId);
 
         ScimServiceResponse sr = null;
 
@@ -242,7 +186,7 @@ public class AccountService : IAccountService
             account.LAST_NAME = dto.LastName ?? account.LAST_NAME;
             account.JOB_TITLE = dto.JobTitle ?? account.JOB_TITLE;
             account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
-            account.STATUS = GetEnumString(statusEnum);
+            account.STATUS = statusEnum.GetEnumString();
             account.LOCKED = dto.Locked ?? account.LOCKED;
             account.PASSWORD = dto.Password ?? account.PASSWORD;
             account.EMAIL = dto.Email ?? account.EMAIL;
@@ -264,7 +208,7 @@ public class AccountService : IAccountService
         }
     }
 
-    public async Task<ScimServiceResponse> AddAccessRight(string uId, string accessRightName)
+    public async Task<ScimServiceResponse> GrantAccessRight(string uId, string accessRightName)
     {
         try
         {
@@ -290,10 +234,6 @@ public class AccountService : IAccountService
 
                 logger.LogInformation($"Will create a new access right: {accessRightName}");
 
-                context.AccessRight.Add(accessRight);
-
-                await context.SaveChangesAsync();
-
                 setAccessRight = true;
             }
             else
@@ -308,8 +248,8 @@ public class AccountService : IAccountService
                 {
                     M_U_ID = retrievedAccount.U_ID,
                     M_AR_ID = accessRight.AR_ID,
-                    AccountId = retrievedAccount.Id,
-                    AccessRightId = accessRight.Id
+                    Account = retrievedAccount,
+                    AccessRight = accessRight
                 };
 
                 retrievedAccount.Memberships.Add(newMembership);

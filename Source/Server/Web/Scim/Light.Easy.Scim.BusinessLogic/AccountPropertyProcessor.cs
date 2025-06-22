@@ -35,7 +35,7 @@
         {
             ValidateAddRemoveProperty(pv);
 
-            await accountService.AddAccessRight(this.Dto.U_ID, pv.Value);
+            await accountService.GrantAccessRight(this.Dto.U_ID, pv.Value);
         }
 
         //TODO: Extend this in case there are other list properties besides the groups.

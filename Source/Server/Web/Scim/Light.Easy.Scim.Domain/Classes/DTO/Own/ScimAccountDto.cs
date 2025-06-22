@@ -81,5 +81,6 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
 
         [JsonPropertyName("groups")]
         public List<string> Groups { get; set; }
+
     }
 }

@@ -15,7 +15,7 @@
 
         Task<ScimServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto);
 
-        Task<ScimServiceResponse> AddAccessRight(string uId, string accessRightName);
+        Task<ScimServiceResponse> GrantAccessRight(string uId, string accessRightName);
 
         Task<ScimServiceResponse> RevokeAccessRight(string uId, string accessRightName);
     }
