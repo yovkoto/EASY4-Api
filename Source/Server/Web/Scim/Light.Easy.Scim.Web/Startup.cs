@@ -39,5 +39,12 @@ public class Startup : EasyStartupBase
 
         services.AddScoped<IAccountService, AccountService>()
             .AddSqlServerDb<ScimDbContext, ScimDbContext>();
+        
+        services.AddAuthentication(x =>
+        {
+            x.AddScheme<BasicAuthenticationHandler>("Basic", null);
+            x.DefaultAuthenticateScheme = "Basic";
+            x.DefaultChallengeScheme = "Basic";
+        });
     }
 }
