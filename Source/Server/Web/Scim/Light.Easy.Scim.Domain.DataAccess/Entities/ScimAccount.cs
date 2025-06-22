@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Domain.Data.Base;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Light.Easy.Scim.Domain.DataAccess.Entities
@@ -63,5 +64,7 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
 
         [MaxLength(64)]
         public string DIVISION { get; set; }
+
+        public virtual ICollection<Membership> Memberships { get; set; }
     }
 }

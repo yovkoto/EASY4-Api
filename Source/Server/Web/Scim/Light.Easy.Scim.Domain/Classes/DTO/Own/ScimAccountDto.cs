@@ -1,8 +1,9 @@
 ﻿using Light.Easy.Scim.Domain.Classes.Attributes;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Requests
+namespace Light.Easy.Scim.Domain.Classes.DTO.Own
 {
     public class ScimAccountDto
     {
@@ -77,6 +78,9 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Requests
 
         [JsonPropertyName("division")]
         public string Division { get; set; }  // Optional
+
+        [JsonPropertyName("groups")]
+        public List<string> Groups { get; set; }
 
     }
 }

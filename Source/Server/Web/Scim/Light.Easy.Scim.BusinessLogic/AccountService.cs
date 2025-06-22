@@ -5,14 +5,14 @@ using Light.Easy.Web.Scim.DataAccess;
 using System.Linq;
 using Light.Easy.Scim.Domain.Enumerations;
 using Microsoft.EntityFrameworkCore;
-using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using System.Collections.Generic;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
 using System.Runtime.CompilerServices;
 using Light.Easy.Scim.BusinessLogic;
 using Microsoft.Extensions.Logging;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Light.Easy.Scim.Domain.Classes.DTO.Own;
+using Microsoft.EntityFrameworkCore.Query;
 
 public class AccountService : IAccountService
 {
@@ -22,12 +22,12 @@ public class AccountService : IAccountService
         public string GroupName { get; set; }
     }
 
-    private readonly ScimDbContext _context;
+    private readonly ScimDbContext context;
     private readonly ILogger<AccountService> logger;
 
     public AccountService(ScimDbContext context, ILogger<AccountService> logger)
     {
-        _context = context;
+        this.context = context;
         this.logger = logger;
     }
 
@@ -54,10 +54,6 @@ public class AccountService : IAccountService
         return result;
     }
 
-    private string GetEnumString(AccountStatuses status)
-    {
-        return status.ToString().ToLower();
-    }
 
     private void ValidateAccountStatusFlags(ScimAccountDto dto)
     {
@@ -70,75 +66,26 @@ public class AccountService : IAccountService
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private IQueryable<GetAccountResponse> BindToAccountResponse(IQueryable<AccountWithGroup> query)
+    private IIncludableQueryable<ScimAccount, AccessRight> BaseSelectAccountPredicate()
     {
-        var result = query
-            .GroupBy(x => x.Account)
-            .Select(g => new GetAccountResponse
-            {
-                U_ID = g.Key.U_ID,
-                ExternalId = g.Key.EXTERNAL_ID,
-                UserName = g.Key.USER_ID,
-                FirstName = g.Key.FIRST_NAME,
-                LastName = g.Key.LAST_NAME,
-                JobTitle = g.Key.JOB_TITLE,
-                UserType = g.Key.USER_TYPE,
-                Active = g.Key.STATUS == GetEnumString(AccountStatuses.Active),
-                Disabled = g.Key.STATUS == GetEnumString(AccountStatuses.Disabled),
-                Deleted = g.Key.STATUS == GetEnumString(AccountStatuses.Deleted),
-                Locked = g.Key.LOCKED,
-                Password = g.Key.PASSWORD,
-                Email = g.Key.EMAIL,
-                PhoneNumber = g.Key.PhoneNumber,
-                Manager = g.Key.MANAGER,
-                PartnerManager = g.Key.PARTNER_MANAGER,
-                OuShort = g.Key.OU_SHORT,
-                OuLong = g.Key.OU_LONG,
-                Division = g.Key.DIVISION,
-
-                Groups = g.Select(x => x.GroupName).Distinct().ToList()
-            });
-
-        return result;
+        return context
+                        .Account
+                        .Include(x => x.Memberships)
+                        .ThenInclude(x => x.AccessRight);
     }
 
-    public async Task<GetAccountResponse> GetAccountByIdAsync(string uId)
+    public async Task<ScimAccountDto> GetAccountByIdAsync(string uId)
     {
-        var query = from account in _context.Account
-                    where account.U_ID == uId
-                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
-                    from m in memberships.DefaultIfEmpty()
-                    join accessRight in _context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
-                    from r in rights.DefaultIfEmpty()
-                    select new AccountWithGroup
-                    {
-                        Account = account,
-                        GroupName = r != null ? r.AccessRightName : null
-                    };
+        var result = await BaseSelectAccountPredicate().Where(x => x.U_ID == uId).FirstOrDefaultAsync();
 
-        var binding = BindToAccountResponse(query);
-
-        var result = await binding.FirstOrDefaultAsync();
-
-        return result;
+        return result.FromEntity();
     }
 
-    public async Task<List<GetAccountResponse>> GetAllAccountsAsync()
+    public async Task<List<ScimAccountDto>> GetAllAccountsAsync()
     {
-        var query = from account in _context.Account
-                    join membership in _context.Membership on account.U_ID equals membership.M_U_ID into memberships
-                    from m in memberships.DefaultIfEmpty()
-                    join accessRight in _context.AccessRight on m.M_AR_ID equals accessRight.AR_ID into rights
-                    from r in rights.DefaultIfEmpty()
-                    select new AccountWithGroup
-                    {
-                        Account = account,
-                        GroupName = r != null ? r.AccessRightName : null
-                    };
+        var allEntities = await BaseSelectAccountPredicate().ToListAsync();
 
-        var binding = BindToAccountResponse(query);
-
-        var result = await binding.ToListAsync();
+        var result = allEntities.ConvertAll(x => x.FromEntity());
 
         return result;
     }
@@ -147,7 +94,7 @@ public class AccountService : IAccountService
     {
         try
         {
-            bool externalIdExists = await _context.Account
+            bool externalIdExists = await context.Account
             .AnyAsync(a => a.EXTERNAL_ID == dto.ExternalId);
 
             if (externalIdExists)
@@ -172,7 +119,7 @@ public class AccountService : IAccountService
                 LAST_NAME = dto.LastName,
                 JOB_TITLE = dto.JobTitle,
                 USER_TYPE = dto.UserType,
-                STATUS = GetEnumString(statusEnum),
+                STATUS = statusEnum.GetEnumString(),
                 LOCKED = dto.Disabled ?? false,
                 PASSWORD = dto.Password,
                 EMAIL = dto.Email,
@@ -185,8 +132,8 @@ public class AccountService : IAccountService
                 Created = DateTime.UtcNow
             };
 
-            _context.Account.Add(entity);
-            await _context.SaveChangesAsync();
+            context.Account.Add(entity);
+            await context.SaveChangesAsync();
 
             return new ScimServiceResponse
             {
@@ -203,7 +150,8 @@ public class AccountService : IAccountService
 
     private async Task<(ScimAccount, ScimServiceResponse)> TryGetScimAccount(string uId)
     {
-        var account = await _context.Account.FirstOrDefaultAsync(a => a.U_ID == uId);
+        var account = await BaseSelectAccountPredicate().FirstOrDefaultAsync(x => x.U_ID == uId);
+
         ScimServiceResponse sr = null;
 
         if (account == null)
@@ -238,7 +186,7 @@ public class AccountService : IAccountService
             account.LAST_NAME = dto.LastName ?? account.LAST_NAME;
             account.JOB_TITLE = dto.JobTitle ?? account.JOB_TITLE;
             account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
-            account.STATUS = GetEnumString(statusEnum);
+            account.STATUS = statusEnum.GetEnumString();
             account.LOCKED = dto.Locked ?? account.LOCKED;
             account.PASSWORD = dto.Password ?? account.PASSWORD;
             account.EMAIL = dto.Email ?? account.EMAIL;
@@ -249,8 +197,8 @@ public class AccountService : IAccountService
             account.OU_LONG = dto.OuLong ?? account.OU_LONG;
             account.DIVISION = dto.Division ?? account.DIVISION;
 
-            _context.Account.Update(account);
-            await _context.SaveChangesAsync();
+            context.Account.Update(account);
+            await context.SaveChangesAsync();
 
             return ScimServiceResponse.OkResponse;
         }
@@ -260,7 +208,7 @@ public class AccountService : IAccountService
         }
     }
 
-    public async Task<ScimServiceResponse> AddAccessRight(string uId, string accessRightName)
+    public async Task<ScimServiceResponse> GrantAccessRight(string uId, string accessRightName)
     {
         try
         {
@@ -272,7 +220,7 @@ public class AccountService : IAccountService
             }
 
             //Retrieve the access right, create it if it's not found.
-            var accessRight = await _context.AccessRight.FirstOrDefaultAsync(x => x.AccessRightName == accessRightName);
+            var accessRight = await context.AccessRight.FirstOrDefaultAsync(x => x.AccessRightName == accessRightName);
 
             var setAccessRight = false;
 
@@ -286,24 +234,12 @@ public class AccountService : IAccountService
 
                 logger.LogInformation($"Will create a new access right: {accessRightName}");
 
-                _context.AccessRight.Add(accessRight);
-
-                await _context.SaveChangesAsync();
-
                 setAccessRight = true;
             }
             else
             {
-                // if the account has the access right, don't duplicate it.
-
-                var currentAccessRightsQuery = from membership in _context.Membership
-                                               where membership.M_U_ID == uId
-                                               where accessRight.AccessRightName == accessRightName
-                                               join accessRights in _context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID into rights
-                                               from r in rights.DefaultIfEmpty()
-                                               select r;
-
-                setAccessRight = await currentAccessRightsQuery.FirstOrDefaultAsync() == null;
+                // if the account has the access right, don't duplicate it.             
+                setAccessRight = !retrievedAccount.Memberships.Any(x => x.AccessRightId == accessRight.Id);
             }
 
             if (setAccessRight)
@@ -311,13 +247,53 @@ public class AccountService : IAccountService
                 var newMembership = new Membership()
                 {
                     M_U_ID = retrievedAccount.U_ID,
-                    M_AR_ID = accessRight.AR_ID,                    
-                    AccountId = retrievedAccount.Id,
-                    AccessRightId = accessRight.Id
+                    M_AR_ID = accessRight.AR_ID,
+                    Account = retrievedAccount,
+                    AccessRight = accessRight
                 };
 
-                _context.Membership.Add(newMembership);
-                await _context.SaveChangesAsync();
+                retrievedAccount.Memberships.Add(newMembership);
+                await context.SaveChangesAsync();
+            }
+
+            return ScimServiceResponse.OkResponse;
+        }
+        catch (Exception ex)
+        {
+            return ex.ToScimServiceResponse();
+        }
+    }
+
+    public async Task<ScimServiceResponse> RevokeAccessRight(string uId, string accessRightName)
+    {
+        try
+        {
+            var (retrievedAccount, errorResponse) = await TryGetScimAccount(uId);
+
+            if (errorResponse != null)
+            {
+                return errorResponse;
+            }
+
+            var memberships = retrievedAccount
+                                                .Memberships
+                                                .Where(
+                                                        x =>
+                                                        string.Equals(
+                                                                        x.AccessRight.AccessRightName,
+                                                                        accessRightName,
+                                                                        StringComparison.InvariantCultureIgnoreCase
+                                                                        )
+                                                        );
+
+            if (memberships.Any())
+            {
+                foreach (var membership in memberships)
+                {
+                    retrievedAccount.Memberships.Remove(membership);
+                }
+
+                await context.SaveChangesAsync();
             }
 
             return ScimServiceResponse.OkResponse;
