@@ -271,7 +271,11 @@
 
         public static EasyPrincipal FromContext(HttpContext context)
         {
-            if (context != null && context.Request.Headers.ContainsKey(Security.Token))
+            if (
+                    context != null
+                    && context.Request.Headers.ContainsKey(Security.Token)
+                    && !context.Request.Headers[Security.Token].ToString().StartsWith("Basic") // Need this for the SCIM basic auth scheme
+               )
             {
                 return FromToken(GetAuthorizationHeaderValue(context));
             }
