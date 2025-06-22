@@ -12,6 +12,7 @@ using Light.Easy.Scim.Domain.DataAccess.Entities;
 using System.Runtime.CompilerServices;
 using Light.Easy.Scim.BusinessLogic;
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 public class AccountService : IAccountService
 {
@@ -251,10 +252,7 @@ public class AccountService : IAccountService
             _context.Account.Update(account);
             await _context.SaveChangesAsync();
 
-            return new ScimServiceResponse
-            {
-                Success = true
-            };
+            return ScimServiceResponse.OkResponse;
         }
         catch (Exception ex)
         {
@@ -262,7 +260,7 @@ public class AccountService : IAccountService
         }
     }
 
-    public async Task<object> SetGroups(string uId, List<string> groups)
+    public async Task<ScimServiceResponse> AddAccessRight(string uId, string accessRightName)
     {
         try
         {
@@ -273,50 +271,56 @@ public class AccountService : IAccountService
                 return errorResponse;
             }
 
-            //Create missing groups...
-            var allAccessRights = await (from accessRight in _context.AccessRight
-                                         select accessRight.AccessRightName).ToListAsync();
+            //Retrieve the access right, create it if it's not found.
+            var accessRight = await _context.AccessRight.FirstOrDefaultAsync(x => x.AccessRightName == accessRightName);
 
-            var accessRightsToCreateInDB = groups.Where(x => !allAccessRights.Contains(x)).ToList();
+            var setAccessRight = false;
 
-            if (accessRightsToCreateInDB.Any())
+            if (accessRight == null)
             {
-                foreach (var accessRightName in accessRightsToCreateInDB)
+                accessRight = new AccessRight()
                 {
-                    var newArEntity = new AccessRight()
-                    {
-                        AR_ID = Guid.NewGuid().ToString(),
-                        AccessRightName = accessRightName
-                    };
+                    AR_ID = Guid.NewGuid().ToString(),
+                    AccessRightName = accessRightName
+                };
 
-                    logger.LogInformation($"Will create a new access right: {accessRightName}");
+                logger.LogInformation($"Will create a new access right: {accessRightName}");
 
-                    _context.AccessRight.Add(newArEntity);
-                }
+                _context.AccessRight.Add(accessRight);
 
+                await _context.SaveChangesAsync();
+
+                setAccessRight = true;
+            }
+            else
+            {
+                // if the account has the access right, don't duplicate it.
+
+                var currentAccessRightsQuery = from membership in _context.Membership
+                                               where membership.M_U_ID == uId
+                                               where accessRight.AccessRightName == accessRightName
+                                               join accessRights in _context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID into rights
+                                               from r in rights.DefaultIfEmpty()
+                                               select r;
+
+                setAccessRight = await currentAccessRightsQuery.FirstOrDefaultAsync() == null;
+            }
+
+            if (setAccessRight)
+            {
+                var newMembership = new Membership()
+                {
+                    M_U_ID = retrievedAccount.U_ID,
+                    M_AR_ID = accessRight.AR_ID,                    
+                    AccountId = retrievedAccount.Id,
+                    AccessRightId = accessRight.Id
+                };
+
+                _context.Membership.Add(newMembership);
                 await _context.SaveChangesAsync();
             }
 
-            var currentAccountGroupsQuery = from membership in _context.Membership
-                                            where membership.M_U_ID == uId
-                                            join accessRight in _context.AccessRight on membership.M_AR_ID equals accessRight.AR_ID into rights
-                                            from r in rights.DefaultIfEmpty()
-                                            select r.AccessRightName;
-
-            var currentAccountGroups = await currentAccountGroupsQuery.ToListAsync();
-
-
-
-
-
-
-
-            return new
-            {
-                AllAccessRights = allAccessRights,
-                CurrentGroups = currentAccountGroups,
-                AccessRightsToCreateInDB = accessRightsToCreateInDB
-            };
+            return ScimServiceResponse.OkResponse;
         }
         catch (Exception ex)
         {
