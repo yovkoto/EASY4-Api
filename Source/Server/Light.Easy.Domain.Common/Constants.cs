@@ -502,6 +502,11 @@
             {
                 Vodafone, Otelo, Cable, Dsl, Unity, Dsl2
             };
+
+            public static List<string> Epos => new List<string>()
+            {
+                Vodafone, VodafoneBusiness, Dsl
+            };
         }
 
         public static class MessageEndpoints

@@ -1,15 +1,10 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Light.Easy.Ds.Api")]
 
 namespace Light.Easy.Ds.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
@@ -48,6 +43,13 @@ namespace Light.Easy.Ds.BusinessLogic
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Security.Cryptography;
+    using System.Threading.Tasks;
     using static Easy.Domain.Common.Constants;
     using Constants = Light.Easy.Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Light.Easy.Ds.Domain.Dtos.IdNow.DownloadSignedPdfResponse;
@@ -508,6 +510,41 @@ namespace Light.Easy.Ds.BusinessLogic
 
             return response;
         }
+
+        private async Task<IApiResponse> ArchiveRemote(
+            OrderDTO order,
+            Domain.Model.Archive model)
+        {
+            if (order.BrandId == BrandKeys.Cable)
+            {
+                this.ArchiveGigabeam(order, model);
+            }
+            else if(BrandKeys.Epos.Contains(order.BrandId))
+            {
+                this.ArchivePares(order, model);
+            }
+        }
+
+        private IApiResponse<OrderDTO> ArchiveGigabeam(OrderDTO order, Domain.Model.Archive model)
+        {
+            foreach(var f in model.SesssionFiles.Where(x=>x.))
+        }
+
+        private IApiResponse<OrderDTO> ArchivePares(OrderDTO order, Domain.Model.Archive model) => this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
+            new ApiRequest
+            {
+                Url = this.options.ArchiveUrl,
+                Method = HttpMethod.Post,
+                NoBrandRelatedRequest = true,
+                SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                Model = model,
+                ModelReduced = model.CleanSessionFiles(),
+                Headers = new Dictionary<string, string>
+                {
+                    { HttpHeaders.UserAgent, General.EasyPortal },
+                    { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
+                }
+            }, Guid.NewGuid());
 
         /// <summary>
         /// Will deliver the last active entity.
