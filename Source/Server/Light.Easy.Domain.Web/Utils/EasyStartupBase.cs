@@ -349,6 +349,12 @@
             {
                 if (request.Headers.ContainsKey(Constants.HttpHeaders.Authorization))
                 {
+                    // Need this for the SCIM basic auth.
+                    if (request.Headers[Constants.HttpHeaders.Authorization].ToString().StartsWith("Basic"))
+                    {
+                        return true;
+                    }
+
                     var bl = Blacklist.CreteInstance();
 
                     string key = string.Empty;
