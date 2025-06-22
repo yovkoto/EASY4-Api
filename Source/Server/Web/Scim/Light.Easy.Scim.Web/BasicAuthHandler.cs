@@ -11,6 +11,8 @@
     using System.Text;
     using System.IO;
     using Newtonsoft.Json;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
 
     public class BasicAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
     {
@@ -53,6 +55,12 @@
         protected async override Task<AuthenticateResult> HandleAuthenticateAsync()
 #pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
         {
+            var endpoint = Context.GetEndpoint();
+            if (endpoint?.Metadata?.GetMetadata<IAllowAnonymous>() != null)
+            {
+                return AuthenticateResult.NoResult();
+            }
+
             if (!Request.Headers.ContainsKey(HeaderName))
             {
                 return AuthenticateResult.Fail($"No authorization header. Path: {Request.Path.Value}, Client IP :{Request.HttpContext?.Connection?.RemoteIpAddress}");
