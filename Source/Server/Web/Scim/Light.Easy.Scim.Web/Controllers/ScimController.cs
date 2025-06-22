@@ -10,10 +10,11 @@
     using System.Linq;
     using Swashbuckle.AspNetCore.Annotations;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
-    using System.Collections.Generic;
+    using Microsoft.AspNetCore.Authorization;
 
     //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
 
+    [AllowAnonymous]
     [ApiController]
     [Route("v{version:apiVersion}")]
     [ApiVersion("1.0")]
@@ -171,14 +172,29 @@
             }
         }
 
-        [SwaggerOperation("TODO -> Set Groups.", Tags = [UpdateTag])]
+        [SwaggerOperation("Add to group (Temporary).", Tags = [UpdateTag])]
         [HttpPost]
         [Route("test/{id}")]
-        public async Task<IActionResult> TestSetGroups([FromRoute] string id, [FromBody] List<string> groupNames)
+        public async Task<IActionResult> TestSetGroups([FromRoute] string id, [FromBody] string groupName)
         {
-            var a = await ((AccountService)accountService).SetGroups(id, groupNames);
+            try
+            {
+                var result = await ((AccountService)this.accountService).AddAccessRight(id, groupName);
 
-            return Ok(a);
+                if (result.Success)
+                {
+                    return Ok();
+                }
+                else
+                {
+                    return StatusCode(500, $"Error setting group: {result.ErrorDetail}.");
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, $"Failed setting group: {ex.Message}");
+                return generalErrorResult;
+            }
         }
     }
 }
