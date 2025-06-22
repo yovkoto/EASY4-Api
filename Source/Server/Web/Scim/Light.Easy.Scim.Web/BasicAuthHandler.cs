@@ -55,7 +55,7 @@
         {
             if (!Request.Headers.ContainsKey(HeaderName))
             {
-                return AuthenticateResult.Fail("No authorization header");
+                return AuthenticateResult.Fail($"No authorization header. Path: {Request.Path.Value}, Client IP :{Request.HttpContext?.Connection?.RemoteIpAddress}");
             }
 
             try
