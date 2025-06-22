@@ -12,9 +12,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Light.Easy.Scim.Domain.Classes.DTO.Own;
 
-    //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
-
-    [AllowAnonymous]
+    [Authorize(AuthenticationSchemes = "Basic")]
     [ApiController]
     [Route("v{version:apiVersion}")]
     [ApiVersion("1.0")]

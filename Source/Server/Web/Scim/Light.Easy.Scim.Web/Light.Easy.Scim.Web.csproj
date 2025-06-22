@@ -23,4 +23,10 @@
 	<ProjectReference Include="..\Light.Easy.Scim.Domain.DataAccess\Light.Easy.Scim.Domain.DataAccess.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="Data\BasicAuth.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
