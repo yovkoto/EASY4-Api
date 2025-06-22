@@ -82,7 +82,7 @@ public class PropertySetter
                 break;
 
             case AccountProperties.Active:
-                var currentActive = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var currentActive = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);                
                 var previousActive = dto.Active;
                 ZeroStatusFlagProperties();
 
@@ -95,7 +95,7 @@ public class PropertySetter
                 break;
 
             case AccountProperties.Disabled:
-                var currentDisabled = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var currentDisabled = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);                
                 var previousDisabled = dto.Disabled;
                 ZeroStatusFlagProperties();
 
@@ -108,7 +108,7 @@ public class PropertySetter
                 break;
 
             case AccountProperties.Deleted:
-                var currentDeleted = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+                var currentDeleted = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);                
                 var previousDeleted = dto.Deleted;
                 ZeroStatusFlagProperties();
 
