@@ -26,6 +26,9 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
         [MaxLength(64)]
         public string FIRST_NAME { get; set; }
 
+        [MaxLength(64)]
+        public string MIDDLE_NAME { get; set; }
+
         [MaxLength(80)]
         public string JOB_TITLE { get; set; } //FUNCTION
 
@@ -64,6 +67,12 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
 
         [MaxLength(64)]
         public string DIVISION { get; set; }
+
+        [MaxLength(64)]
+        public string ORGANIZATION { get; set; }
+
+        [MaxLength(64)]
+        public string DEPARTMENT { get; set; }
 
         public virtual ICollection<Membership> Memberships { get; set; }
     }
