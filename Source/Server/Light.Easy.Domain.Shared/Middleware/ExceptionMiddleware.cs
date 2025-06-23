@@ -116,7 +116,7 @@
                     Detail = new ApiErrorDetail()
                     {
                         Code = "ebe-" + StringExtensions.RandomString(),
-                        Text = "Easy backend error"
+                        Text = "Easy backend error " + exception.ToDetailedString()
                     }
                 };
 

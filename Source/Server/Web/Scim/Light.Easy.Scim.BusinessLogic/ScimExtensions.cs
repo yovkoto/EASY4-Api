@@ -41,6 +41,7 @@ namespace Light.Easy.Scim.BusinessLogic
                     UserName = scimAccount.USER_ID,
                     FirstName = scimAccount.FIRST_NAME,
                     LastName = scimAccount.LAST_NAME,
+                    MiddleName = scimAccount.MIDDLE_NAME,
                     JobTitle = scimAccount.JOB_TITLE,
                     UserType = scimAccount.USER_TYPE,
                     Active = scimAccount.STATUS == GetEnumString(AccountStatuses.Active),
@@ -55,6 +56,8 @@ namespace Light.Easy.Scim.BusinessLogic
                     OuShort = scimAccount.OU_SHORT,
                     OuLong = scimAccount.OU_LONG,
                     Division = scimAccount.DIVISION,
+                    Organization = scimAccount.ORGANIZATION,
+                    Department = scimAccount.DEPARTMENT,
 
                     Groups = scimAccount.Memberships.Select(x => x.AccessRight.AccessRightName).ToList()
                 };

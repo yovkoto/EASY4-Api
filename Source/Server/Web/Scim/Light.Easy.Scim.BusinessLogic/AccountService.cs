@@ -117,6 +117,7 @@ public class AccountService : IAccountService
                 USER_ID = dto.UserName,
                 FIRST_NAME = dto.FirstName,
                 LAST_NAME = dto.LastName,
+                MIDDLE_NAME = dto.MiddleName,
                 JOB_TITLE = dto.JobTitle,
                 USER_TYPE = dto.UserType,
                 STATUS = statusEnum.GetEnumString(),
@@ -129,6 +130,8 @@ public class AccountService : IAccountService
                 OU_SHORT = dto.OuShort,
                 OU_LONG = dto.OuLong,
                 DIVISION = dto.Division,
+                ORGANIZATION = dto.Organization,
+                DEPARTMENT = dto.Department,
                 Created = DateTime.UtcNow
             };
 
@@ -184,6 +187,7 @@ public class AccountService : IAccountService
             account.USER_ID = dto.UserName ?? account.USER_ID;
             account.FIRST_NAME = dto.FirstName ?? account.FIRST_NAME;
             account.LAST_NAME = dto.LastName ?? account.LAST_NAME;
+            account.MIDDLE_NAME = dto.MiddleName ?? account.MIDDLE_NAME;
             account.JOB_TITLE = dto.JobTitle ?? account.JOB_TITLE;
             account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
             account.STATUS = statusEnum.GetEnumString();
@@ -196,6 +200,8 @@ public class AccountService : IAccountService
             account.OU_SHORT = dto.OuShort ?? account.OU_SHORT;
             account.OU_LONG = dto.OuLong ?? account.OU_LONG;
             account.DIVISION = dto.Division ?? account.DIVISION;
+            account.ORGANIZATION = dto.Organization ?? account.ORGANIZATION;
+            account.DEPARTMENT = dto.Department ?? account.DEPARTMENT;
 
             context.Account.Update(account);
             await context.SaveChangesAsync();

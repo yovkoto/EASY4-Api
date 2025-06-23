@@ -27,6 +27,9 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
         [JsonPropertyName("lastName")]
         public string LastName { get; set; }
 
+        [JsonPropertyName("organization")]
+        public string MiddleName { get; set; }  // Optional
+
         [JsonPropertyName("jobTitle")]
         public string JobTitle { get; set; }  // Optional
 
@@ -78,6 +81,12 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
 
         [JsonPropertyName("division")]
         public string Division { get; set; }  // Optional
+
+        [JsonPropertyName("organization")]
+        public string Organization { get; set; }  // Optional
+
+        [JsonPropertyName("department")]
+        public string Department { get; set; }  // Optional
 
         [AlteringNotAllowed]
         [JsonPropertyName("groups")]
