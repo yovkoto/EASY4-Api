@@ -41,8 +41,8 @@ namespace Light.Easy.Web.IO.BusinessLogic
                     srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.smppSettings.SystemId))
                 {
                     ServiceType = "CMT",
-                    EsmClass = EsmClass.DeliveryReceipt,
-                    RegisteredDelivery = RegisteredDelivery.DeliveryReceipt // was RegisteredDelivery.None
+                    EsmClass = EsmClass.Default,
+                    RegisteredDelivery = RegisteredDelivery.None // was RegisteredDelivery.None
                 };
 
                 pdu.SetMessageText(text, DataCoding.SMSCDefault);

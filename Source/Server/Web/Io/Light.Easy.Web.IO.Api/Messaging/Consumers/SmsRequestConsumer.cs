@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.IO.Api.Messaging.Consumers
 {
     using System.Threading.Tasks;
+    using JamaaTech.Smpp.Net.Lib;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Web.IO.Abstractions.Services;
     using Light.Easy.Web.IO.Domain.Messages;
@@ -25,6 +26,11 @@
                 this.logger.LogDebug("TrySendSms: {Reciever}, {SmsText}", context.Message.Receiver, context.Message.Text);
                 await this.smsService.Send(context.Message.Receiver, context.Message.Text);
                 this.logger.LogDebug("SmsSend: {Reciever}, {SmsText}", context.Message.Receiver, context.Message.Text);
+            }
+            catch(SmppException ex)
+            {
+                this.logger.LogError("SmsSendError: {Exception}, {Reciever}, {ErrorCode}", ex.ToString(), context.Message.Receiver, ex.ErrorCode.ToString());
+                throw;
             }
             catch (System.Exception ex)
             {
