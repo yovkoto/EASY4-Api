@@ -11,6 +11,7 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
         [JsonPropertyName("u_id")]
         public string U_ID { get; set; }
 
+        [AlteringNotAllowed]
         [Required]
         [JsonPropertyName("externalId")]
         public string ExternalId { get; set; }
