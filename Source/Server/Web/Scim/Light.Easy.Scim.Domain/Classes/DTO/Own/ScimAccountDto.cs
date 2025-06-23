@@ -27,7 +27,7 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
         [JsonPropertyName("lastName")]
         public string LastName { get; set; }
 
-        [JsonPropertyName("organization")]
+        [JsonPropertyName("middleName")]
         public string MiddleName { get; set; }  // Optional
 
         [JsonPropertyName("jobTitle")]
