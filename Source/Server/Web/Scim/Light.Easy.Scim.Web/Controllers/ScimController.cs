@@ -11,6 +11,9 @@
     using Swashbuckle.AspNetCore.Annotations;
     using Microsoft.AspNetCore.Authorization;
     using Light.Easy.Scim.Domain.Classes.DTO.Own;
+    using Microsoft.AspNetCore.Http.HttpResults;
+    using System.Diagnostics;
+    using Light.Easy.Domain.Common.Extensions;
 
     [Authorize(AuthenticationSchemes = "Basic")]
     [ApiController]
@@ -21,6 +24,7 @@
         private const string CreationTag = "Creation";
         private const string UpdateTag = "Update";
         private const string RetrievalTag = "Retrieval";
+        private const string DeleteTag = "Delete";
 
         private IAccountService accountService;
         private readonly ILogger<ScimController> logger;
@@ -97,7 +101,7 @@
             }
             catch (Exception ex)
             {
-                return BadRequest(new { detail = ex.ToString() }); // includes inner exceptions stacktrace
+                return BadRequest(new { detail = ex.ToDetailedString() }); 
             }
         }
 
@@ -170,5 +174,30 @@
                 return generalErrorResult;
             }
         }
+
+        [SwaggerOperation("Delete an account.", Tags = [DeleteTag])]
+        [HttpDelete]
+        [AllowAnonymous]
+        [Route("{id}")]
+        public async Task<IActionResult> DeleteAccount([FromRoute] string id)
+        {
+            try
+            {
+                var result = await accountService.DeleteAccountAsync(id);
+                if (result.Success)
+                {
+                    return Ok();
+                }
+                else
+                {
+                    return NotFound(new { detail = result.ErrorDetail });
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { detail = ex.ToDetailedString() }); 
+            }
+        }
+
     }
 }

@@ -309,4 +309,54 @@ public class AccountService : IAccountService
             return ex.ToScimServiceResponse();
         }
     }
+
+    public async Task<ScimServiceResponse> DeleteAccountAsync(string id)
+    {
+        try
+        {
+            var strategy = context.Database.CreateExecutionStrategy();
+
+            ScimServiceResponse result = null;
+
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync();
+
+                var exists = await context.Account.AnyAsync(a => a.U_ID == id);
+                if (!exists)
+                {
+                    result = new ScimServiceResponse
+                    {
+                        Success = false,
+                        ErrorDetail = $"Account with ID '{id}' not found.",
+                        ExceptionType = "AccountNotFoundException"
+                    };
+                    return;
+                }
+
+                await context.Membership
+                    .Where(m => m.M_U_ID == id)
+                    .ExecuteDeleteAsync();
+
+                await context.Account
+                    .Where(a => a.U_ID == id)
+                    .ExecuteDeleteAsync();
+
+                await transaction.CommitAsync();
+
+                result = new ScimServiceResponse
+                {
+                    Success = true,
+                    CreatedId = id
+                };
+            });
+
+            return result!;
+        }
+        catch (Exception ex)
+        {
+            return ex.ToScimServiceResponse();
+        }
+    }
+
 }
