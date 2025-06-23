@@ -9,10 +9,10 @@ using System;
 
 public enum AccountProperties
 {
-    ExternalId,
     UserName,
     FirstName,
     LastName,
+    MiddleName,
     JobTitle,
     UserType,
     Active,
@@ -27,6 +27,8 @@ public enum AccountProperties
     OuShort,
     OuLong,
     Division,
+    Organization,
+    Department,
 }
 
 public class PropertySetter
@@ -57,10 +59,6 @@ public class PropertySetter
 
         switch (property)
         {
-            case AccountProperties.ExternalId:
-                dto.ExternalId = value;
-                break;
-
             case AccountProperties.UserName:
                 dto.UserName = value;
                 break;
@@ -71,6 +69,10 @@ public class PropertySetter
 
             case AccountProperties.LastName:
                 dto.LastName = value;
+                break;
+
+            case AccountProperties.MiddleName:
+                dto.MiddleName = value;
                 break;
 
             case AccountProperties.JobTitle:
@@ -155,6 +157,14 @@ public class PropertySetter
 
             case AccountProperties.Division:
                 dto.Division = value;
+                break;
+
+            case AccountProperties.Organization:
+                dto.Organization = value;
+                break;
+
+            case AccountProperties.Department:
+                dto.Department = value;
                 break;
 
         }
