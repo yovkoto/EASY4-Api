@@ -8,7 +8,7 @@
 <#@ import namespace="System.Collections.Generic" #>
 <#@ import namespace="Microsoft.CSharp" #>
 <#@ import namespace="System.CodeDom" #>
-<#@ import namespace="Light.Easy.Scim.Domain.Classes.DTO.Own.Requests" #>
+<#@ import namespace="Light.Easy.Scim.Domain.Classes.DTO.Own" #>
 <#@ import namespace="Light.Easy.Scim.Domain.Classes.Attributes" #>
 <#@ output extension=".cs" #>
 // THE .CS FILE IS AUTO-GENERATED. DO NOT CHANGE IT!
@@ -17,7 +17,7 @@
 // Actually... DO NOT EDIT EITHER IF POSSIBLE.
 
 using Light.Easy.Scim.Domain.Classes;
-using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
+using Light.Easy.Scim.Domain.Classes.DTO.Own;
 using System;
 
 <#

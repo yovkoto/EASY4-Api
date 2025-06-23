@@ -2,6 +2,8 @@
 {
     public class ScimServiceResponse
     {
+        public static ScimServiceResponse OkResponse = new ScimServiceResponse { Success = true };
+
         public bool Success { get; set; }
         public string ErrorDetail { get; set; }
         public string CreatedName { get; set; }

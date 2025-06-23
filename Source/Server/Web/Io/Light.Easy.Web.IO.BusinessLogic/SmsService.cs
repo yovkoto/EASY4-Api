@@ -26,20 +26,8 @@ namespace Light.Easy.Web.IO.BusinessLogic
         {
             this.logger = logger;
 
-            this.logger.LogInformation("Smpp settings init");
+            this.logger.LogDebug("SmsService ctor");
             this.CreateSmppClient(options.CurrentValue);
-
-            this.settingsOnChangeListener = options.OnChange((smppNew) =>
-            {
-                lock (this)
-                {
-                    if (!smppNew.Equals(this.smppSettings))
-                    {
-                        this.CreateSmppClient(smppNew);
-                        this.logger.LogInformation("Smpp settings changed");
-                    }
-                }
-            });
         }
 
         public Task Send(string reciever, string text)
@@ -53,8 +41,8 @@ namespace Light.Easy.Web.IO.BusinessLogic
                     srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.smppSettings.SystemId))
                 {
                     ServiceType = "CMT",
-                    EsmClass = EsmClass.DeliveryReceipt,
-                    RegisteredDelivery = RegisteredDelivery.DeliveryReceipt // was RegisteredDelivery.None
+                    EsmClass = EsmClass.Default,
+                    RegisteredDelivery = RegisteredDelivery.None // was RegisteredDelivery.None
                 };
 
                 pdu.SetMessageText(text, DataCoding.SMSCDefault);

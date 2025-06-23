@@ -9,11 +9,10 @@
     using Light.Easy.Scim.BusinessLogic;
     using System.Linq;
     using Swashbuckle.AspNetCore.Annotations;
-    using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
-    using System.Collections.Generic;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own;
 
-    //MS TODO: User/Pass auth (won't use token from Easy, talked to Freddy on 18.06.2025
-
+    [Authorize(AuthenticationSchemes = "Basic")]
     [ApiController]
     [Route("v{version:apiVersion}")]
     [ApiVersion("1.0")]
@@ -146,10 +145,11 @@
                 {
                     var value = ok.Value;
 
-                    if (value is GetAccountResponse account)
+                    if (value is ScimAccountDto account)
                     {
-                        var processor = new AccountPropertyProcessor(account);
-                        var updateAccountEntityInDB = processor.Apply(alterationDto);
+                        var processor = new AccountPropertyProcessor(accountService, account);
+
+                        var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
 
                         if (updateAccountEntityInDB)
                         {
@@ -169,16 +169,6 @@
                 logger.LogError(ex, $"Failed to alter account: {ex.Message}");
                 return generalErrorResult;
             }
-        }
-
-        [SwaggerOperation("TODO -> Set Groups.", Tags = [UpdateTag])]
-        [HttpPost]
-        [Route("test/{id}")]
-        public async Task<IActionResult> TestSetGroups([FromRoute] string id, [FromBody] List<string> groupNames)
-        {
-            var a = await ((AccountService)accountService).SetGroups(id, groupNames);
-
-            return Ok(a);
         }
     }
 }
