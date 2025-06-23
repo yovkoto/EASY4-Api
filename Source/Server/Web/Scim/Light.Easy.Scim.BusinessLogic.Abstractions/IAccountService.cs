@@ -18,5 +18,7 @@
         Task<ScimServiceResponse> GrantAccessRight(string uId, string accessRightName);
 
         Task<ScimServiceResponse> RevokeAccessRight(string uId, string accessRightName);
+
+        Task<ScimServiceResponse> DeleteAccountAsync(string id);
     }
 }
