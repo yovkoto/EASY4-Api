@@ -142,7 +142,8 @@
 
         public string noticeUnits { get; set; }
 
-        public List<ProductPrice> productPrice { get; set; }
+        // 2025-06-24 sm: removed because of exception in vvl. EO-5608
+        //public List<ProductPrice> productPrice { get; set; }
 
         public List<Characteristic> characteristic { get; set; }
 
