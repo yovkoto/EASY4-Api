@@ -59,7 +59,6 @@
             var message = MappingProfile.MapperInstance.Map<Message>(entity);
 
             // Setting latest possible times for the day
-            message.ValidFrom = entity.ValidFrom.Date.AddDays(-1).AddSeconds(1);
             message.ValidTo = entity.ValidTo.Date.AddDays(1).AddSeconds(-1);
             await this.messageRepository.Add(message);
 
