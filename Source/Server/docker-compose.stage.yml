@@ -162,6 +162,68 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
+  easy4-scim:
+    container_name: "easy4-scim"
+    image: lightdsstage.azurecr.io/easy4-scim:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Scim/Light.Easy.Scim.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-scim:latest
+        - lightdsstage.azurecr.io/easy4-scim:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Scim/Light.Easy.Scim.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5020"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5020
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  easy4-srg:
+    container_name: "easy4-srg"
+    image: lightdsstage.azurecr.io/easy4-srg:${TAG}
+    build:
+      context: .
+      dockerfile: ./Web/Srg/Light.Easy.Srg.Web/Dockerfile
+      tags: 
+        - lightdsstage.azurecr.io/easy4-srg:latest
+        - lightdsstage.azurecr.io/easy4-srg:${TAG}
+      args:
+        - BuildPathSuffix=./Web/Srg/Light.Easy.Srg.Web/bin/Release/net8.0
+    networks:
+      backend:
+    ports:
+      - "5021"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5021
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
   easy4-cable:
     container_name: "easy4-cable"
     image: lightdsstage.azurecr.io/easy4-cable:${TAG}
