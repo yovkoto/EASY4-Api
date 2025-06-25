@@ -15,6 +15,7 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
         public string AR_ID { get; set; }
 
         [Required]
+        [MaxLength(255)]
         public string AccessRightName { get; set; }
     }
 }

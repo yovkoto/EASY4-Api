@@ -105,15 +105,6 @@
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
         {
-            // g.p. remove the callback for this order to stop sending requests for it
-            if (process.Orders is not null)
-            {
-                foreach (var order in process.Orders)
-                {
-                    this.RemoveActiveDsCallback(order.Id);
-                }
-            }
-
             var existing = await this.GetProcess(process.Id);
 
             var postDelete = new List<object>();
@@ -1077,11 +1068,6 @@
             }
 
             return forRemoval;
-        }
-
-        private void RemoveActiveDsCallback(Guid orderId)
-        {
-            DsCallbackHandlerService.RemoveCallbackRequestData(orderId);
         }
     }
 }

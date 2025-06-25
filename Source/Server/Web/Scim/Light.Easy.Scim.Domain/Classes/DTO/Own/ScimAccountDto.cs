@@ -11,6 +11,7 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
         [JsonPropertyName("u_id")]
         public string U_ID { get; set; }
 
+        [AlteringNotAllowed]
         [Required]
         [JsonPropertyName("externalId")]
         public string ExternalId { get; set; }
@@ -26,6 +27,9 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
         [Required]
         [JsonPropertyName("lastName")]
         public string LastName { get; set; }
+
+        [JsonPropertyName("middleName")]
+        public string MiddleName { get; set; }  // Optional
 
         [JsonPropertyName("jobTitle")]
         public string JobTitle { get; set; }  // Optional
@@ -78,6 +82,12 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
 
         [JsonPropertyName("division")]
         public string Division { get; set; }  // Optional
+
+        [JsonPropertyName("organization")]
+        public string Organization { get; set; }  // Optional
+
+        [JsonPropertyName("department")]
+        public string Department { get; set; }  // Optional
 
         [AlteringNotAllowed]
         [JsonPropertyName("groups")]

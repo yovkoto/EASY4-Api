@@ -19,12 +19,13 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
-                                            .Annotation("SqlServer:Identity", "1, 1"),
+                                        .Annotation("SqlServer:Identity", "1, 1"),
                     U_ID = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     EXTERNAL_ID = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     USER_ID = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                     LAST_NAME = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                     FIRST_NAME = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
+                    MIDDLE_NAME = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
                     JOB_TITLE = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: true),
                     USER_TYPE = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     STATUS = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
@@ -37,6 +38,8 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     OU_SHORT = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
                     OU_LONG = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: true),
                     DIVISION = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
+                    ORGANIZATION = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
+                    DEPARTMENT = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
                     Created = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Changed = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
@@ -54,9 +57,9 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
-                                            .Annotation("SqlServer:Identity", "1, 1"),
+                                        .Annotation("SqlServer:Identity", "1, 1"),
                     AR_ID = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    AccessRightName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AccessRightName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     Created = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Changed = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
@@ -64,6 +67,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 {
                     table.PrimaryKey("PK_AccessRight", x => x.Id);
                     table.UniqueConstraint("AK_AccessRight_AR_ID", x => x.AR_ID);
+                    table.UniqueConstraint("AK_AccessRight_Name", x => x.AccessRightName);
                 });
 
             // 4) create Membership
@@ -72,8 +76,8 @@ namespace Light.Easy.Migrations.Scim.Migrations
                 schema: "scim",
                 columns: table => new
                 {
-                    M_ID = table.Column<int>(type: "int", nullable: false)
-                                      .Annotation("SqlServer:Identity", "1, 1"),
+                    Id = table.Column<int>(type: "int", nullable: false)
+                                    .Annotation("SqlServer:Identity", "1, 1"),
                     M_U_ID = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     M_AR_ID = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     AccountId = table.Column<int>(type: "int", nullable: false),
@@ -81,27 +85,27 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     Created = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Changed = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
-                 constraints: table =>
-                 {
-                     table.PrimaryKey("PK_Membership", x => x.M_ID);
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Membership", x => x.Id);
 
-                     table.ForeignKey(
-                         name: "FK_Membership_Account_Id_Int",
-                         column: x => x.AccountId,
-                         principalSchema: "scim",
-                         principalTable: "Account",
-                         principalColumn: "Id",
-                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Membership_Account_Id_Int",
+                        column: x => x.AccountId,
+                        principalSchema: "scim",
+                        principalTable: "Account",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
 
-                     table.ForeignKey(
-                         name: "FK_Membership_AccessRight_Id_Int",
-                         column: x => x.AccessRightId,
-                         principalSchema: "scim",
-                         principalTable: "AccessRight",
-                         principalColumn: "Id",
-                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Membership_AccessRight_Id_Int",
+                        column: x => x.AccessRightId,
+                        principalSchema: "scim",
+                        principalTable: "AccessRight",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
 
-                     table.ForeignKey(
+                    table.ForeignKey(
                         name: "FK_Membership_Account_U_ID",
                         column: x => x.M_U_ID,
                         principalSchema: "scim",
@@ -109,15 +113,14 @@ namespace Light.Easy.Migrations.Scim.Migrations
                         principalColumn: "U_ID",
                         onDelete: ReferentialAction.Restrict);
 
-                     table.ForeignKey(
-                         name: "FK_Membership_AccessRight_AR_ID",
-                         column: x => x.M_AR_ID,
-                         principalSchema: "scim",
-                         principalTable: "AccessRight",
-                         principalColumn: "AR_ID",
-                         onDelete: ReferentialAction.Restrict);
-
-                 });
+                    table.ForeignKey(
+                        name: "FK_Membership_AccessRight_AR_ID",
+                        column: x => x.M_AR_ID,
+                        principalSchema: "scim",
+                        principalTable: "AccessRight",
+                        principalColumn: "AR_ID",
+                        onDelete: ReferentialAction.Restrict);
+                });
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

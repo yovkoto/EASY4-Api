@@ -6,6 +6,7 @@ namespace Light.Easy.Ds.Domain.Model
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
@@ -123,6 +124,12 @@ namespace Light.Easy.Ds.Domain.Model
 
     public class ArchiveFile
     {
+        /// <summary>
+        /// Used for internal needs. Wont be sent to archive.
+        /// </summary>
+        [JsonIgnore]
+        public EDocumentType Type { get; set; }
+
         public bool IsHeader { get; set; }
 
         public string FileName { get; set; }
