@@ -802,8 +802,6 @@
 
                 if (pc == null)
                 {
-                    logger.LogInformation($"gp test => problematic OSF key - {c.OsfKey}");
-
                     throw new EasyException(ErrorCodes.Container.Osf.OsfPcatNoProduct);
                 }
                 else
