@@ -341,9 +341,21 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <param name="archive">Wil lcontain the stored information about this DS process <see cref="DigitalSignArchiveDTO"/>.</param>
         /// <returns><see cref="Archive"/>.</returns>
         /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
-        public async Task<Archive> PrepareArchive(string orderId, DigitalSignArchiveDTO archive = null)
+        public async Task<Archive> PrepareArchive(
+            string orderId,
+            DigitalSignArchiveDTO archive = null,
+            bool isFetch = false)
         {
             var order = await this.easyService.GetOrder(Guid.Parse(orderId));
+
+            if (isFetch)
+            {
+                if (order.Data.Contract == null) {
+                    order.Data.Contract = new ContractDTO() { };
+                }
+
+                order.Data.Contract.RemoteCustomerId = "x";
+            }
 
             if (!order.Ok)
             {
@@ -362,7 +374,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 archive = await this.LoadArchive(Guid.Parse(orderId));
 
-                if(archive == null)
+                if (archive == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Ds.MissingArchive);
                 }
@@ -420,7 +432,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var entity = await this.LoadArchive(innerId);
 
-            var model = await this.PrepareArchive(innerId.ToString(), entity);
+            var model = await this.PrepareArchive(innerId.ToString(), entity, true);
 
             var ident = string.IsNullOrEmpty(entity.Ident) ? new GetIdentDataResponse() : JsonConvert.DeserializeObject<GetIdentDataResponse>(entity.Ident);
 
