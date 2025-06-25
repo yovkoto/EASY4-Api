@@ -21,6 +21,7 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Infrastructure.Swagger;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Extensions;
@@ -349,6 +350,12 @@
             {
                 if (request.Headers.ContainsKey(Constants.HttpHeaders.Authorization))
                 {
+                    // Need this for the SCIM basic auth.
+                    if (request.Headers[Constants.HttpHeaders.Authorization].ToString().StartsWith("Basic"))
+                    {
+                        return false;
+                    }
+
                     var bl = Blacklist.CreteInstance();
 
                     string key = string.Empty;
@@ -575,6 +582,11 @@
 
             app.UseExceptionMiddleware();
 
+            if (!env.IsProduction())
+            {
+                app.SetupSwaggerUi(this.configuration, this.env);
+            }
+
             app.UseRouting();
 
             // if (env.IsProduction())
@@ -589,11 +601,6 @@
             app.UseAuthorization();  // 2 order is important
 
             app.UseMiddleware<Middlewares.EnrichSerilogMiddleware>();
-
-            if (!env.IsProduction())
-            {
-                app.SetupSwaggerUi(this.configuration, this.env);
-            }
 
             app.UseEndpoints(endpoints =>
             {

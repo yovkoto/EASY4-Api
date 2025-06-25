@@ -1704,6 +1704,28 @@ spec:
                 port:
                   name: web
 
+    - host: scim.vf-easy.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-scim
+                port:
+                  name: web
+
+    - host: srg.vf-easy.de
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-srg
+                port:
+                  name: web
+
     - host: tm.vf-easy.de
       http:
         paths:

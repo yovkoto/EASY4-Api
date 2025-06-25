@@ -2291,7 +2291,8 @@
                     // 2024-11-04 sm: repeat for vfb
                     else if (container.GetContainerType() == EOsfContainerType.Mobile && (orderDTO != null && orderDTO.IsVfb))
                     {
-                        if (string.IsNullOrEmpty(orderDTO.RvnId))
+                        // 2025-06-24 sm+sp: disabled for onenumber
+                        if (string.IsNullOrEmpty(orderDTO.RvnId) && orderDTO.ActivationType != EActivationType.multiSimBooking)
                         {
                             throw new EasyException(ErrorCodes.Container.Osf.RvnIdMissing);
                         }
