@@ -1827,6 +1827,20 @@ spec:
                 name: easy4-support
                 port:
                   name: web
+          - path: "/scim/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-scim
+                port:
+                  name: web
+          - path: "/srg/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-srg
+                port:
+                  name: web
           - path: "/cus/(.*)"
             pathType: Prefix
             backend:
