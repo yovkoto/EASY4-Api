@@ -8,6 +8,7 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
     using global::Azure.Storage.Files.Shares;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Domain.Common;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System;
@@ -15,6 +16,10 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
     using System.IO;
     using System.Security.Cryptography.X509Certificates;
     using System.Threading.Tasks;
+
+    public class StorageArchiveService(IOptionsMonitor<BlobStorageArchiveSettings> options, ILogger<IStorageService> logger) : StorageService(options, logger), IStorageArchiveService
+    {
+    }
 
     public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<IStorageService> logger)
         : IStorageService, ICommonStorageService
@@ -101,15 +106,17 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
             string container,
             byte[] bytes)
         {
-            string connectionString = $"DefaultEndpointsProtocol=https;AccountName={this.settings.BlobName};AccountKey={this.settings.BlobName};EndpointSuffix=core.windows.net";
+            string connectionString = $"DefaultEndpointsProtocol=https;AccountName={this.settings.BlobName};AccountKey={this.settings.BlobKey};EndpointSuffix=core.windows.net";
+
+            var target = container.Split(Defaults.DefaultKeyValueSeparator);
 
             // Create the ShareClient
-            ShareClient share = new ShareClient(connectionString, name);
+            ShareClient share = new ShareClient(connectionString, target[0]);
 
             // Get root or subdirectory
-            ShareDirectoryClient directory = string.IsNullOrEmpty(container)
+            ShareDirectoryClient directory = string.IsNullOrEmpty(target[1])
                 ? share.GetRootDirectoryClient()
-                : share.GetDirectoryClient(container);
+                : share.GetDirectoryClient(target[1]);
 
             // Ensure the directory exists (optional)
             await directory.CreateIfNotExistsAsync();

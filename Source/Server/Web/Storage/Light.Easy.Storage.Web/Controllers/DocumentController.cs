@@ -53,15 +53,15 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Upload(BlobFileUploadRequest model)
+        public async Task<IActionResult> Upload(BlobFileUploadDto model)
         {
-            logger.LogInformation($"Try to upload {model.BlobName}/{model.Data.ToString().Length} -> {model.ContainerName} ");
+            logger.LogInformation($"Try to upload {model.BlobName}/{model.DataX.ToString().Length} -> {model.ContainerName} ");
 
             var service = await storageServiceFactory.GetStorageService(model);
 
             if (model.StorageDocumentType == EStorageDocumentType.Share)
             {
-                await service.Share(model.BlobName, model.ContainerName, await model.Data.Value);
+                await service.Share(model.BlobName, model.ContainerName, model.DataX);
             }
             else
             {

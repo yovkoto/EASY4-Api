@@ -8,9 +8,16 @@
         EStorageDocumentType StorageDocumentType { get; set; }
     }
 
-    public class BlobFileUploadRequest : IBlobFileUploadRequest
+    public class BlobFileUploadRequest : BlobFileUploadDto, IBlobFileUploadRequest
     {
         public MessageData<byte[]> Data { get; set; }
+    }
+
+    public class BlobFileUploadDto : IBlobFileUploadRequest
+    {
+        public MessageData<byte[]> Data { get; set; }
+
+        public byte[] DataX { get; set; }
 
         public string ContentType { get; set; }
 
@@ -19,6 +26,8 @@
         public IDictionary<string, string> Tags { get; set; }
 
         public bool RequiresLockedStorage { get; set; }
+
+        public bool IsArchive { get; set; }
 
         public string BlobName { get; set; }
 

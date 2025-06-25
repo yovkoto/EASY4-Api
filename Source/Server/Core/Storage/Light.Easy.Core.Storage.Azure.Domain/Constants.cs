@@ -23,6 +23,7 @@
 
             public const string IdNow = "idnow";
 
+            public const string VfSftp = "vodafone-sftp";
             public const string Archive = "archive";
             public const string ArchiveContracts = "contracts";
             public const string ArchiveDocuments = "documents";

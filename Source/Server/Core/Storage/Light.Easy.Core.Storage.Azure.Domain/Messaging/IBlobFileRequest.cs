@@ -9,5 +9,7 @@
     public interface IBlobFileRequest : IBlobIdentifier
     {
         bool RequiresLockedStorage { get; }
+
+        bool IsArchive { get; }
     }
 }

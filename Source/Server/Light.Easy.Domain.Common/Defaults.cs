@@ -67,6 +67,8 @@
 
         public const string DefaultSqlSeparator = ",";
 
+        public const string DefaultKeyValueSeparator = ":";
+
         public const string DefaultParentSeparator = ".";
 
         public const string DefaultUrlSeparator = "/";

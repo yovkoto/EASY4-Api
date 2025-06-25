@@ -550,14 +550,15 @@ namespace Light.Easy.Ds.BusinessLogic
                     }
                 };
 
-                var post = new BlobFileUploadRequest()
+                var post = new
                 {
-                    StorageDocumentType = EStorageDocumentType.Share,
-                    ContainerName = Constants.BlobContainerNames.Archive,
+                    StorageDocumentType = (int)EStorageDocumentType.Share,
+                    ContainerName = $"{Constants.BlobContainerNames.VfSftp}{Defaults.DefaultKeyValueSeparator}{Constants.BlobContainerNames.Archive}",
                     BlobName = $"fhs-{DateTime.Now.ToString(Defaults.GigabeamArchiveTimestamp)}{(f.Type == EDocumentType.contractTv ? "-tv" : string.Empty)}{Light.Easy.Domain.Common.Constants.FileExtension.DotZip}",
                     ContentType = HttpContentType.ApplicationJson,
-                    Data = ZipUtility.CreateZipFromBase64Pdfs(docs),
-                    RequiresLockedStorage = true
+                    DataX = ZipUtility.CreateZipFromBase64Pdfs(docs),
+                    RequiresLockedStorage = false,
+                    IsArchive = true
                 };
 
                 res = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
