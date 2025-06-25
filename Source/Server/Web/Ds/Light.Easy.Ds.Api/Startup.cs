@@ -39,6 +39,7 @@ namespace Light.Easy.Ds.Api
             services
                 .AddSingleton<BsonClassMap<SignState>, SignStateClassMap>()
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
+                .AddScoped<ICallbackService, CallbackService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISignerService, SignerService>()
                 .AddScoped<IPDFService, PDFService>()

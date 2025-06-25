@@ -318,6 +318,22 @@ namespace Light.Easy.Ds.BusinessLogic
             return documents;
         }
 
+        public async Task<DigitalSignArchiveDTO> Verify(VerifyModel model)
+        {
+            var entity = await this.LoadArchive(model.OrderId);
+
+            return await this.repo.ModifyAsync(model.OrderId, Defaults.NA, (m) => {
+                if (model.Type == EVerifyType.ReceiveUi)
+                {
+                    m.ReceiveUi = model.Date;
+                }
+                else if (model.Type == EVerifyType.RecieveBackend)
+                {
+                    m.ReceiveApi = model.Date;
+                }
+            });
+        }
+
         /// <summary>
         /// Will create a new archive object.
         /// </summary>
@@ -325,9 +341,21 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <param name="archive">Wil lcontain the stored information about this DS process <see cref="DigitalSignArchiveDTO"/>.</param>
         /// <returns><see cref="Archive"/>.</returns>
         /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
-        public async Task<Archive> PrepareArchive(string orderId, DigitalSignArchiveDTO archive = null)
+        public async Task<Archive> PrepareArchive(
+            string orderId,
+            DigitalSignArchiveDTO archive = null,
+            bool isFetch = false)
         {
             var order = await this.easyService.GetOrder(Guid.Parse(orderId));
+
+            if (isFetch)
+            {
+                if (order.Data.Contract == null) {
+                    order.Data.Contract = new ContractDTO() { };
+                }
+
+                order.Data.Contract.RemoteCustomerId = "x";
+            }
 
             if (!order.Ok)
             {
@@ -346,7 +374,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 archive = await this.LoadArchive(Guid.Parse(orderId));
 
-                if(archive == null)
+                if (archive == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Ds.MissingArchive);
                 }
@@ -382,6 +410,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 result.AddFile(new ArchiveFile
                 {
                     IsHeader = false,
+                    Type = d.Type,
                     // 2025-06-03 sm: ensure the new prolongated name does not go to pares
                     FileName = d.Name.Replace($"-{archive.RemoteOrderId}", string.Empty, StringComparison.OrdinalIgnoreCase),
                     BinaryData = d.Content
@@ -392,6 +421,28 @@ namespace Light.Easy.Ds.BusinessLogic
         }
 
         public void Dispose() => this.httpClient.Dispose();
+
+        public async Task<DsCallbackModel> Fetch(Guid id)
+        {
+            var innerId = id;
+
+#if DEBUG
+            //innerId = Guid.Parse("bdee456f-f1ae-97dc-749c-1e7c7a843a0d");
+#endif
+
+            var entity = await this.LoadArchive(innerId);
+
+            var model = await this.PrepareArchive(innerId.ToString(), entity, true);
+
+            var ident = string.IsNullOrEmpty(entity.Ident) ? new GetIdentDataResponse() : JsonConvert.DeserializeObject<GetIdentDataResponse>(entity.Ident);
+
+            return new DsCallbackModel()
+            {
+                SecurityCheckFailed = ident.SecurityCheckFailed,
+                Pdf = model.SesssionFiles.Where(x => x.Type == EDocumentType.IdSignedContract).First().BinaryData,
+                OrderId = id.ToString(),
+            };
+        }
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
