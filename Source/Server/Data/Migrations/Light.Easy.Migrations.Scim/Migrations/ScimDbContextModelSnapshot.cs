@@ -23,7 +23,7 @@ namespace Light.Easy.Migrations.Scim.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.AccessRight", b =>
+            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.Entities.AccessRight", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -31,11 +31,12 @@ namespace Light.Easy.Migrations.Scim.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AccessRightName")
+                    b.Property<string>("AR_ID")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
-                    b.Property<string>("AcessRight_ID")
+                    b.Property<string>("AccessRightName")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -51,7 +52,46 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     b.ToTable("AccessRight", "scim");
                 });
 
-            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.ScimAccount", b =>
+            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.Entities.Membership", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AccessRightId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("M_AR_ID")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("M_U_ID")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessRightId");
+
+                    b.HasIndex("AccountId");
+
+                    b.ToTable("Membership", "scim");
+                });
+
+            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.Entities.ScimAccount", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -142,33 +182,28 @@ namespace Light.Easy.Migrations.Scim.Migrations
                     b.ToTable("Account", "scim");
                 });
 
-            modelBuilder.Entity("Membership", b =>
+            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.Entities.Membership", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.HasOne("Light.Easy.Scim.Domain.DataAccess.Entities.AccessRight", "AccessRight")
+                        .WithMany()
+                        .HasForeignKey("AccessRightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.HasOne("Light.Easy.Scim.Domain.DataAccess.Entities.ScimAccount", "Account")
+                        .WithMany("Memberships")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<DateTime?>("Changed")
-                        .HasColumnType("datetime2");
+                    b.Navigation("AccessRight");
 
-                    b.Property<DateTime>("Created")
-                        .HasColumnType("datetime2");
+                    b.Navigation("Account");
+                });
 
-                    b.Property<string>("M_AR_ID")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("M_U_ID")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Membership", "scim");
+            modelBuilder.Entity("Light.Easy.Scim.Domain.DataAccess.Entities.ScimAccount", b =>
+                {
+                    b.Navigation("Memberships");
                 });
 #pragma warning restore 612, 618
         }

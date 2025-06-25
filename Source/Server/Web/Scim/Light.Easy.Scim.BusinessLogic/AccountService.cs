@@ -117,6 +117,7 @@ public class AccountService : IAccountService
                 USER_ID = dto.UserName,
                 FIRST_NAME = dto.FirstName,
                 LAST_NAME = dto.LastName,
+                MIDDLE_NAME = dto.MiddleName,
                 JOB_TITLE = dto.JobTitle,
                 USER_TYPE = dto.UserType,
                 STATUS = statusEnum.GetEnumString(),
@@ -129,6 +130,8 @@ public class AccountService : IAccountService
                 OU_SHORT = dto.OuShort,
                 OU_LONG = dto.OuLong,
                 DIVISION = dto.Division,
+                ORGANIZATION = dto.Organization,
+                DEPARTMENT = dto.Department,
                 Created = DateTime.UtcNow
             };
 
@@ -184,6 +187,7 @@ public class AccountService : IAccountService
             account.USER_ID = dto.UserName ?? account.USER_ID;
             account.FIRST_NAME = dto.FirstName ?? account.FIRST_NAME;
             account.LAST_NAME = dto.LastName ?? account.LAST_NAME;
+            account.MIDDLE_NAME = dto.MiddleName ?? account.MIDDLE_NAME;
             account.JOB_TITLE = dto.JobTitle ?? account.JOB_TITLE;
             account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
             account.STATUS = statusEnum.GetEnumString();
@@ -196,6 +200,8 @@ public class AccountService : IAccountService
             account.OU_SHORT = dto.OuShort ?? account.OU_SHORT;
             account.OU_LONG = dto.OuLong ?? account.OU_LONG;
             account.DIVISION = dto.Division ?? account.DIVISION;
+            account.ORGANIZATION = dto.Organization ?? account.ORGANIZATION;
+            account.DEPARTMENT = dto.Department ?? account.DEPARTMENT;
 
             context.Account.Update(account);
             await context.SaveChangesAsync();
@@ -303,4 +309,54 @@ public class AccountService : IAccountService
             return ex.ToScimServiceResponse();
         }
     }
+
+    public async Task<ScimServiceResponse> DeleteAccountAsync(string id)
+    {
+        try
+        {
+            var strategy = context.Database.CreateExecutionStrategy();
+
+            ScimServiceResponse result = null;
+
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync();
+
+                var exists = await context.Account.AnyAsync(a => a.U_ID == id);
+                if (!exists)
+                {
+                    result = new ScimServiceResponse
+                    {
+                        Success = false,
+                        ErrorDetail = $"Account with ID '{id}' not found.",
+                        ExceptionType = "AccountNotFoundException"
+                    };
+                    return;
+                }
+
+                await context.Membership
+                    .Where(m => m.M_U_ID == id)
+                    .ExecuteDeleteAsync();
+
+                await context.Account
+                    .Where(a => a.U_ID == id)
+                    .ExecuteDeleteAsync();
+
+                await transaction.CommitAsync();
+
+                result = new ScimServiceResponse
+                {
+                    Success = true,
+                    CreatedId = id
+                };
+            });
+
+            return result!;
+        }
+        catch (Exception ex)
+        {
+            return ex.ToScimServiceResponse();
+        }
+    }
+
 }
