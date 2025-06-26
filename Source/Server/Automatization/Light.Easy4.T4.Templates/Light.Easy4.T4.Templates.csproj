@@ -7,11 +7,30 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Update="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt">
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\Environments.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\Internals.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\MicroServiceConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\TemplateProcessor.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="MicroserviceConfiguration\Code\TemplateProcessor.cs.include" />
+    <Compile Include="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>MicroserviceConfigurationGenerator.tt</DependentUpon>
-    </None>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\Environments.cs" />
+    <None Include="MicroserviceConfiguration\Code\Internals.cs" />
+    <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfo.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="MicroserviceConfiguration\MicroserviceConfigurationGenerator.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>MicroserviceConfigurationGenerator.output.txt</LastGenOutput>
