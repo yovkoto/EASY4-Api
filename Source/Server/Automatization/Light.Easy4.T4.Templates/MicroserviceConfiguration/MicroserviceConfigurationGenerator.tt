@@ -1,13 +1,19 @@
 ﻿<#@ template debug="true" hostspecific="false" language="C#" #>
 <#@ assembly name="System.Core" #>
 <#@ assembly name="System.Runtime" #>
-<#@ assembly name="Automatization\Light.Easy.T4.Backbone\bin\Debug\net8.0\Light.Easy.T4.Backbone.dll" #>
 <#@ import namespace="System" #>
 <#@ import namespace="System.IO" #>
 <#@ import namespace="System.Linq" #>
 <#@ import namespace="System.Collections.Generic" #>
-<#@ import namespace="Light.Easy.T4.Backbone.MicroserviceConfiguration" #>
+<#@ import namespace="System.Threading.Tasks" #>
 <#@ output extension=".output.txt" #>
+
+<#@ include file="Code/MicroserviceConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/Environments.cs" once="true" #>
+<#@ include file="Code/ConfigurationsInfo.cs" once="true" #>
+<#@ include file="Code/Internals.cs" once="true" #>
+<#@ include file="Code/TemplateProcessor.cs.include" once="true" #>
+
 T4 loaded.
 <# var configurationDefinition = @"
 #This is TAB-delimited.
@@ -35,6 +41,8 @@ support		support		5019	ALL
 scim		scim		5020	ALL
 srg			srg			5021	ALL
 ";
+
+// BELOW IS THE ACTUAL CODE; FOR NORMAL MAINTENANCE, IT DOESN'T MAKE SENSE TO CHANGE IT.
 
 var lines 
 		= configurationDefinition
@@ -74,16 +82,56 @@ foreach(var line in lines)
 	parsedConfigs.Add(config);
 }
 
-var allConfigurations = new ConfigurationsInfo()
-{
-	Configurations = parsedConfigs.ToArray()
-};
+var intConfigs = parsedConfigs.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(Environments.INT)).ToArray();
+var stgConfigs = parsedConfigs.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(Environments.STG)).ToArray();
+var prodConfigs = parsedConfigs.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(Environments.PROD)).ToArray();
+
+var allConfigurations = new ConfigurationsInfo() { Configurations = parsedConfigs.ToArray() };
+
+var intConfigurations = new ConfigurationsInfo() { Configurations = intConfigs };
+var stgConfigurations = new ConfigurationsInfo() { Configurations = stgConfigs };
+var prodConfigurations = new ConfigurationsInfo() { Configurations = prodConfigs };
+
+
 #>
 Configuration defined.
-The following microservice configuration will be applied:
+Configuration is:
 <#
 	foreach(var cfg in allConfigurations.Configurations)
 	{
-		WriteLine($"{cfg.Project}	{cfg.ContainerName}	{cfg.Port}	{string.Join(",",cfg.Environments)}");
+		WriteLine($"{cfg.Project}\r\n{cfg.ContainerName}\r\n{cfg.Port}\r\n{string.Join(",",cfg.Environments)}\r\n");
 	}
 #>
+
+=======================================================================================
+Started application for INT environment...
+The following microservice configuration will be applied:
+
+<#
+foreach(var cfg in intConfigurations.Configurations)
+{
+	WriteLine($"{cfg.Project}\r\n{cfg.ContainerName}\r\n{cfg.Port}\r\n");
+}
+
+var configs = intConfigurations.Configurations;
+var configsCount = configs.Length;
+var tasks = new Task[configsCount];
+
+for (var i=0; i<configsCount; i++)
+{
+	var configIndex = i;
+
+	var task = Task.Run(()=>
+	{
+		 //D:\git\Easy4\Api\Source\Server\Automatization\Light.Easy4.T4.Templates\MicroserviceConfiguration\TemplateSections\INT
+		var processor = new TemplateProcessor("TemplateSections/INT/easy4-[container name]-deployment.yaml", configs[configIndex]);
+		processor.ApplyAndSaveTo(@"D:\git\Easy4\Api\Source\Server\k8s-test\" + configs[configIndex].ContainerName + ".TEMP");
+	});
+
+	tasks[i] = task;
+}
+
+Task.WhenAll(tasks);
+#>
+
+DONE.
