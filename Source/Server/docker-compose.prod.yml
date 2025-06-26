@@ -172,7 +172,7 @@ services:
          - lightdsprod.azurecr.io/easy4-scim:latest
          - lightdsprod.azurecr.io/easy4-scim:${TAG}
        args:
-         - BuildPathSuffix=./Web/Scim/Light.Easy.Web.Scim/bin/Release/net8.0
+         - BuildPathSuffix=./Web/Scim/Light.Easy.Scim.Web/bin/Release/net8.0
      networks:
        backend:
      ports:
