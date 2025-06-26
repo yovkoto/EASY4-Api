@@ -7,8 +7,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5014
-    name: web
+    - port: 5014
+      name: web
   selector:
     app: easy4-tivano
 ---
@@ -21,23 +21,23 @@ spec:
     matchLabels:
       app: easy4-tivano # has to match .spec.template.metadata.labels
   serviceName: "easy4-tivano"
-  replicas: 1
+  replicas: 0
   template:
     metadata:
       labels:
         app: easy4-tivano # has to match .spec.selector.matchLabels
     spec:
       containers:
-      - env:
-        - name: TZ
-          value: Europe/Berlin
-        - name: ASPNETCORE_ENVIRONMENT
-          value: Production
-        - name: ASPNETCORE_URLS
-          value: http://+:5014
-        image: lightdsprod.azurecr.io/easy4-tivano
-        imagePullPolicy: Always
-        readinessProbe:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5014
+          image: lightdsprod.azurecr.io/easy4-tivano
+          imagePullPolicy: Always
+          readinessProbe:
             httpGet:
               path: /health
               port: 5014
@@ -46,23 +46,23 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
             initialDelaySeconds: 6
-        volumeMounts:
+          volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
               subPath: tivano
-        name: easy4-tivano
-        ports:
-        - containerPort: 5014
-          name: web
-        resources:
-          requests:
-            memory: "200Mi"
+          name: easy4-tivano
+          ports:
+            - containerPort: 5014
+              name: web
+          resources:
+            requests:
+              memory: "200Mi"
       restartPolicy: Always
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""

@@ -5,15 +5,19 @@
     using System.Text;
     using System.Threading.Tasks;
     using Automatonymous;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.Api.Messaging.Consumers;
     using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.Domain.Dtos;
     using Light.Easy.Ds.Domain.Messages;
+    using Light.Easy.Ds.Domain.Model;
     using Light.Easy.Ds.Domain.Settings;
     using MassTransit;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
@@ -73,10 +77,15 @@
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
         private readonly ILogger logger;
+        private ICallbackService _callbackService;
+        private readonly IServiceProvider provider;
 
-        public SignStateMachine(ILogger<SignStateMachine> logger)
+        public SignStateMachine(
+            ILogger<SignStateMachine> logger,
+            IServiceProvider provider)
         {
             this.logger = logger;
+            this.provider = provider;
 
             this.InstanceState(x => x.CurrentState, this.WaitForOnFinalCallback, this.CallbackReceived);
 
@@ -173,14 +182,13 @@
                   {
                       x.Saga.PdfFileName = x.Message.Name;
 
-                      using var client = new HttpClient();
-
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                      var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId, x.Message.SecurityCheckFailed };
-
-                      CallbackHandlerService.AddCallbackRequestData(Guid.Parse(x.Saga.OrderId), JsonConvert.SerializeObject(modelToSend), x.Saga.CallbackPostUrl);
-                      var response = await CallbackHandlerService.ExecuteRequest(Guid.Parse(x.Saga.OrderId));
+                      await this.CallbackService.Deliver(new DsCallbackModel() {
+                          Pdf = await x.Message.Base64PdfSigned.Value,
+                          OrderId = x.Saga.OrderId,
+                          SecurityCheckFailed = x.Message.SecurityCheckFailed
+                      });
                   }),
                 this.When(this.SignCallbackEvent)
                     .Publish(x => new DownloadExternalSignedPdfRequest
@@ -238,9 +246,19 @@
         // public Request<OrderState, ValidateOrder, OrderValidated> ValidateOrder { get; private set; } = null!;
         public Schedule<SignState, IExpiredSign> SignCompletionTimeout { get; private set; }
 
-        private void InitiateSigning(BehaviorContext<SignState, SignStartResponse> context)
-        { 
-        
+        private ICallbackService CallbackService
+        {
+            get
+            {
+                if (this._callbackService == null)
+                {
+                    using var scope = this.provider.CreateScope();
+
+                    this._callbackService = scope.ServiceProvider.GetRequiredService<ICallbackService>();
+                }
+
+                return this._callbackService;
+            }
         }
     }
 }

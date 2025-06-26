@@ -49,5 +49,10 @@
                     return false;
             }
         }
+
+        public static string TransformForwardSlashes(this string value)
+        {
+            return value.Replace('/', '\u2215');
+        }
     }
 }

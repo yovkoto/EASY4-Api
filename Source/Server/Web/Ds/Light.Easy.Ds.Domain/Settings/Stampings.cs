@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Ds.Domain.Settings
 {
+    using MongoDB.Bson.Serialization.Attributes;
+
+    [BsonIgnoreExtraElements]
     public class Stampings
     {
         public DsStamping Otelo { get; set; }

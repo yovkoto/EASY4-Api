@@ -58,6 +58,8 @@
 
             var message = MappingProfile.MapperInstance.Map<Message>(entity);
 
+            // Setting latest possible times for the day
+            message.ValidTo = entity.ValidTo.Date.AddDays(1).AddSeconds(-1);
             await this.messageRepository.Add(message);
 
             NetHelper.Run(new NetRequest
