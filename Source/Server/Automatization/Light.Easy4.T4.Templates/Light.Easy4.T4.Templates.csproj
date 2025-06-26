@@ -7,12 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Update="MicroserviceConfigurationGenerator.output.txt">
+    <None Update="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>MicroserviceConfigurationGenerator.tt</DependentUpon>
     </None>
-    <None Update="MicroserviceConfigurationGenerator.tt">
+    <None Update="MicroserviceConfiguration\MicroserviceConfigurationGenerator.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <LastGenOutput>MicroserviceConfigurationGenerator.output.txt</LastGenOutput>
     </None>

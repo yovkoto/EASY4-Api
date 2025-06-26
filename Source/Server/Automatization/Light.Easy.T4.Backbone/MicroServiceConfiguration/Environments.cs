@@ -1,9 +1,10 @@
-﻿namespace Light.Easy.T4.Backbone.MicroServiceConfiguration
+﻿namespace Light.Easy.T4.Backbone.MicroserviceConfiguration
 {
     public enum Environments
     {
-        INT = 0,
-        STG = 1,
-        PROD = 2
+        ALL = 0,
+        INT = 1,
+        STG = 2,
+        PROD = 3
     }
 }

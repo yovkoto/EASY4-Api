@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="MicroServiceConfiguration\Environments.cs" />
+    <None Include="MicroserviceConfiguration\Environments.cs" />
   </ItemGroup>
 
 </Project>

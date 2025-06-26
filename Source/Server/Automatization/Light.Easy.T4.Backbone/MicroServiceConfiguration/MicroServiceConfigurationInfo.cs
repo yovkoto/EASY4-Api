@@ -1,6 +1,6 @@
-﻿namespace Light.Easy.T4.Backbone.MicroServiceConfiguration
+﻿namespace Light.Easy.T4.Backbone.MicroserviceConfiguration
 {
-    public class MicroServiceConfigurationInfo
+    public class MicroserviceConfigurationInfo
     {
         public string Project { get; set; }
         public string ContainerName { get; set; }
