@@ -6,16 +6,34 @@
 <#@ import namespace="System.IO" #>
 <#@ import namespace="System.Linq" #>
 <#@ import namespace="System.Collections.Generic" #>
-<#@ import namespace="Light.Easy.T4.Backbone.MicroServiceConfiguration" #>
+<#@ import namespace="Light.Easy.T4.Backbone.MicroserviceConfiguration" #>
 <#@ output extension=".output.txt" #>
 T4 loaded.
 <# var configurationDefinition = @"
 #This is TAB-delimited.
 #To execute the template, SAVE the .tt file in Visual Studio.
 #Project| Container |	   | Environments
-#Name   | Name		| Port | (Comma-separated; INT,STG,PROD).
+#Name   | Name		| Port | (Comma-separated; INT,STG,PROD or just ALL).
 
-Scim	scim		  5020	INT,STG,PROD 
+
+epm			epm			5001	ALL
+store		store		5002	ALL
+otelo		otelo		5003	ALL
+gateway		gateway		5005	ALL
+osf			osf			5006	ALL
+log			log			5007	ALL
+cable		cable		5008	ALL
+am			am			5009	ALL
+storage		storage		5010	ALL
+epos		epos		5012	ALL
+#maps		maps		5013	???
+cron		cron		5015	ALL
+ds			ds			5016	ALL
+IO			IO			5017	ALL
+fibre		fibre		5018	ALL
+support		support		5019	ALL
+scim		scim		5020	ALL
+srg			srg			5021	ALL
 ";
 
 var lines 
@@ -24,13 +42,25 @@ var lines
 		.Where(x => !string.IsNullOrWhiteSpace(x) && !x.Trim().StartsWith("#"))
 		.ToList();
 
-var parsedConfigs = new List<MicroServiceConfigurationInfo>();
+var parsedConfigs = new List<MicroserviceConfigurationInfo>();
 
 foreach(var line in lines)
 {
 	var properties = line.Split(['\t'], StringSplitOptions.RemoveEmptyEntries);
 
-	var config = new MicroServiceConfigurationInfo()
+	var trimmedEnvironments = properties[3].Trim();
+	var environments = 
+						trimmedEnvironments
+						.Split([','], StringSplitOptions.RemoveEmptyEntries)
+						.Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true));
+
+	if (environments.Any(x => x == Environments.ALL))
+	{
+		environments = [ Environments.ALL ];
+	}
+	
+
+	var config = new MicroserviceConfigurationInfo()
 	{
 		Project = properties[0],
 		ContainerName = properties[1],
@@ -44,12 +74,10 @@ foreach(var line in lines)
 	parsedConfigs.Add(config);
 }
 
-var allConfigurations = new MicroServicesConfigurationInfo()
+var allConfigurations = new ConfigurationsInfo()
 {
 	Configurations = parsedConfigs.ToArray()
 };
-
-//var configs = MicroServicesConfigurationInfo.FromString(configurationDefinition);
 #>
 Configuration defined.
 The following microservice configuration will be applied:
