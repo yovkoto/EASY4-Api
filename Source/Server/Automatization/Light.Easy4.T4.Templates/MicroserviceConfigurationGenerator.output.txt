@@ -1,0 +1,4 @@
+﻿T4 loaded.
+Configuration defined.
+The following microservice configuration will be applied:
+Scim	scim	5020	INT,STG,PROD
