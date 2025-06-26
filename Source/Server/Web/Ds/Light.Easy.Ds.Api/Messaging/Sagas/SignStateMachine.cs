@@ -184,11 +184,24 @@
 
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                      await this.CallbackService.Deliver(new DsCallbackModel() {
-                          Pdf = await x.Message.Base64PdfSigned.Value,
-                          OrderId = x.Saga.OrderId,
-                          SecurityCheckFailed = x.Message.SecurityCheckFailed
-                      });
+                      x.Saga.PdfFileName = x.Message.Name;
+
+                      using var client = new HttpClient();
+
+                      this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
+
+                      var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId };
+
+                      var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
+
+                      HttpResponseMessage response = await client.PostAsync(x.Saga.CallbackPostUrl, content);
+
+                      //await this.CallbackService.Deliver(new DsCallbackModel() {
+                      //    CallbackUrl = x.Saga.CallbackPostUrl,
+                      //    Pdf = await x.Message.Base64PdfSigned.Value,
+                      //    OrderId = x.Saga.OrderId,
+                      //    SecurityCheckFailed = x.Message.SecurityCheckFailed
+                      //});
                   }),
                 this.When(this.SignCallbackEvent)
                     .Publish(x => new DownloadExternalSignedPdfRequest
