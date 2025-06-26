@@ -1,0 +1,61 @@
+﻿<#@ template debug="true" hostspecific="false" language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ assembly name="System.Runtime" #>
+<#@ assembly name="Automatization\Light.Easy.T4.Backbone\bin\Debug\net8.0\Light.Easy.T4.Backbone.dll" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.IO" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="Light.Easy.T4.Backbone.MicroServiceConfiguration" #>
+<#@ output extension=".output.txt" #>
+T4 loaded.
+<# var configurationDefinition = @"
+#This is TAB-delimited.
+#To execute the template, SAVE the .tt file in Visual Studio.
+#Project| Container |	   | Environments
+#Name   | Name		| Port | (Comma-separated; INT,STG,PROD).
+
+Scim	scim		  5020	INT,STG,PROD 
+";
+
+var lines 
+		= configurationDefinition
+		.Split(['\r','\n'], StringSplitOptions.RemoveEmptyEntries)
+		.Where(x => !string.IsNullOrWhiteSpace(x) && !x.Trim().StartsWith("#"))
+		.ToList();
+
+var parsedConfigs = new List<MicroServiceConfigurationInfo>();
+
+foreach(var line in lines)
+{
+	var properties = line.Split(['\t'], StringSplitOptions.RemoveEmptyEntries);
+
+	var config = new MicroServiceConfigurationInfo()
+	{
+		Project = properties[0],
+		ContainerName = properties[1],
+		Port = int.Parse(properties[2]),
+		Environments = properties[3]
+										.Split([','], StringSplitOptions.RemoveEmptyEntries)
+										.Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true))
+										.ToArray()
+	};
+
+	parsedConfigs.Add(config);
+}
+
+var allConfigurations = new MicroServicesConfigurationInfo()
+{
+	Configurations = parsedConfigs.ToArray()
+};
+
+//var configs = MicroServicesConfigurationInfo.FromString(configurationDefinition);
+#>
+Configuration defined.
+The following microservice configuration will be applied:
+<#
+	foreach(var cfg in allConfigurations.Configurations)
+	{
+		WriteLine($"{cfg.Project}	{cfg.ContainerName}	{cfg.Port}	{string.Join(",",cfg.Environments)}");
+	}
+#>
