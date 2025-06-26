@@ -12,7 +12,7 @@
 <#@ include file="Code/Environments.cs" once="true" #>
 <#@ include file="Code/ConfigurationsInfo.cs" once="true" #>
 <#@ include file="Code/Internals.cs" once="true" #>
-<#@ include file="Code/TemplateProcessor.cs.include" once="true" #>
+<#@ include file="Code/TemplateProcessor.cs" once="true" #>
 
 T4 loaded.
 <# var configurationDefinition = @"
