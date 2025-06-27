@@ -21,7 +21,7 @@
 
         Task<OrderDTO> Archive(ArchiveModel config);
 
-        Task<Archive> PrepareArchive(string externalOrderId, DigitalSignArchiveDTO archive = null);
+        Task<Archive> PrepareArchive(string externalOrderId, DigitalSignArchiveDTO archive = null, bool isFetch = false);
 
         Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId);
 
