@@ -27,7 +27,7 @@ public static class ConfigurationBuilder
     private static string[] SplitTrim(string rawValue, char[] separators)
      =>
         rawValue
-                .Split([','], StringSplitOptions.RemoveEmptyEntries)
+                .Split(separators, StringSplitOptions.RemoveEmptyEntries)
                 .Select(x => x.Trim())
                 .ToArray();
 
@@ -119,14 +119,12 @@ public static class ConfigurationBuilder
             if (rowTitle.StartsWith("Container_Values"))
             {
                 var columns = SplitTrim(line, ['|']).ToList();
-
                 columns.RemoveAt(0); //get rid of the row title.
 
                 result.Containers = columns.ToArray();
 
                 continue;
             }
-
 
             var customValuesSB = new StringBuilder();
             var columnsCount = columnValues.Length;
@@ -141,10 +139,7 @@ public static class ConfigurationBuilder
                 RowTitle = rowTitle,
                 Environments = ExtractEnvironmentsFromString(columnValues[1]),
                 DefaultValue = columnValues[2].Trim(),
-                CustomValues = customValuesSB.ToString()
-                                        .Split(['|'], StringSplitOptions.RemoveEmptyEntries)
-                                        .Select(x => x.Trim())
-                                        .ToArray()
+                CustomValues = SplitTrim(customValuesSB.ToString(), ['\t', ' '])
             };
 
             configRows.Add(parsedRow);
@@ -181,21 +176,28 @@ public static class ConfigurationBuilder
 
                         var valueIndexForContainer = Array.IndexOf(perEnvConfig.Containers, containerName);
 
-                        valueIndexForContainer = Math.Min(0, valueIndexForContainer); //0 is Default index.
-                        valueIndexForContainer += 1; //First index in the row is the row title, second is the env, the values begin at 3rd column (index 2).
+                        var valueForContainerStr = valueIndexForContainer > 0
+                            ? row.CustomValues[valueIndexForContainer - 1] //account for the title row
+                            : defaultValue;
 
-                        var valueForContainerStr = row.CustomValues[valueIndexForContainer];
+                        if (valueForContainerStr == "*")
+                        {
+                            valueForContainerStr = defaultValue;
+                        }
 
                         switch (rowTitle)
                         {
+                            case "Data_Mount_Path":
+                                msConfigInfo.DataMountPath = valueForContainerStr;
+                                break;
                             case "Memory_Mi":
                                 msConfigInfo.MemoryMi = int.Parse(valueForContainerStr);
                                 break;
-                            case "Failure_Threshold":
-                                msConfigInfo.FailureThreshold = int.Parse(valueForContainerStr);
+                            case "Readiness_Probe:Failure_Threshold":
+                                msConfigInfo.ReadinessProbeSettings.FailureThreshold = int.Parse(valueForContainerStr);
                                 break;
-                            case "Timeout_Seconds":
-                                msConfigInfo.TimeoutSeconds = int.Parse(valueForContainerStr);
+                            case "Readiness_Probe:Timeout_Seconds":
+                                msConfigInfo.ReadinessProbeSettings.TimeoutSeconds = int.Parse(valueForContainerStr);
                                 break;
                             default:
                                 throw new Exception($"No mapping known for {rowTitle}");

@@ -31,13 +31,19 @@ public class TemplateProcessor
         var linesCount = result.Length;
         var info = this.microserviceConfigurationInfo;
 
+        var readinessSettings = info.ReadinessProbeSettings;
+
         var replacements = new Dictionary<string, string>()
         {
-            { "CONTAINER NAME", info.ContainerName },
+            
             { "PORT", info.Port.ToString() },
+            { "DATA MOUNT PATH", info.DataMountPath },
             { "MEMORY MI", info.MemoryMi.ToString() },
-            { "READINESS FAILURE THRESHOLD", info.FailureThreshold.ToString() },
-            { "READINESS TIMEOUT SECONDS" , info.TimeoutSeconds.ToString() },
+            { "READINESS FAILURE THRESHOLD", readinessSettings.FailureThreshold.ToString() },
+            { "READINESS TIMEOUT SECONDS" , readinessSettings.TimeoutSeconds.ToString() },
+
+
+            { "CONTAINER NAME", info.ContainerName }, //This comes last so a replacement of a placeholder with another with a value is possible.
         };
 
         for (var i = 0; i < linesCount; i++)
