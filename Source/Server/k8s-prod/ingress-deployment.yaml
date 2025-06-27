@@ -1672,16 +1672,6 @@ spec:
                 name: easy4-log
                 port:
                   name: web
-    - host: tivano.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-tivano
-                port:
-                  name: web
 
     - host: fibre.vf-easy.de
       http:
@@ -1764,7 +1754,6 @@ spec:
         - base.vf-easy.de
         - sign.vf-easy.de
         - io.vf-easy.de
-        - tivano.vf-easy.de
         - tm.vf-easy.de
         - fibre.vf-easy.de
         - support.vf-easy.de
