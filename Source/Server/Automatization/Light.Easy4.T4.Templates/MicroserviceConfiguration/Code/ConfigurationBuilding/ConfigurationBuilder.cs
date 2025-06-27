@@ -10,9 +10,25 @@ public static class ConfigurationBuilder
                 .ToArray();
     }
 
-    private static string[] SplitToProperties(string rawLine)
+    private static string[] SplitToColumnValues(string rawLine)
     {
         return rawLine.Split(['\t'], StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    private static Environments[] ExtractEnvironmentsFromString(string rawValue)
+    {
+        var result = rawValue
+                               .Trim()
+                               .Split([','], StringSplitOptions.RemoveEmptyEntries)
+                               .Select(x => (Environments)Enum.Parse(typeof(Environments), x.Trim(), ignoreCase: true))
+                               .ToArray();
+
+        if (result.Any(x => x == Environments.ALL))
+        {
+            return [Environments.ALL];
+        }
+
+        return result;
     }
 
     private static List<MicroserviceConfigurationInfo> ParseMicroserviceConfiguration(string rawSection)
@@ -23,28 +39,14 @@ public static class ConfigurationBuilder
 
         foreach (var line in preProcessed)
         {
-            var properties = SplitToProperties(line);
-
-            var trimmedEnvironments = properties[3].Trim();
-            var environments =
-                                trimmedEnvironments
-                                .Split([','], StringSplitOptions.RemoveEmptyEntries)
-                                .Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true));
-
-            if (environments.Any(x => x == Environments.ALL))
-            {
-                environments = [Environments.ALL];
-            }
+            var properties = SplitToColumnValues(line);
 
             var config = new MicroserviceConfigurationInfo()
             {
                 Project = properties[0],
                 ContainerName = properties[1],
                 Port = int.Parse(properties[2]),
-                Environments = properties[3]
-                                                .Split([','], StringSplitOptions.RemoveEmptyEntries)
-                                                .Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true))
-                                                .ToArray()
+                Environments = ExtractEnvironmentsFromString(properties[3])
             };
 
             result.Add(config);
@@ -61,7 +63,7 @@ public static class ConfigurationBuilder
 
         foreach (var line in preProcessed)
         {
-            var properties = SplitToProperties(line);
+            var properties = SplitToColumnValues(line);
 
             var config = new EnvironmentConfigurationInfo()
             {
@@ -75,7 +77,36 @@ public static class ConfigurationBuilder
         return result;
     }
 
-    public static ConfigurationInfo BuildConfiguration(string msConfigSection, string envConfigSection)
+    private static List<PerEnvironmentContainerConfigurationRow> ParsePerEnvironmentContainerConfigurations(string rawSection)
+    {
+        var result = new List<PerEnvironmentContainerConfigurationRow>();
+
+        var preProcessed = PreProcessConfigSection(rawSection);
+
+        foreach (var line in preProcessed)
+        {
+            var columnValues = SplitToColumnValues(line);
+
+            var parsedRow = new PerEnvironmentContainerConfigurationRow()
+            {
+                RowTitle = columnValues[0],
+                Environments = ExtractEnvironmentsFromString(columnValues[1]),
+                DefaultValue = columnValues[2],
+                CustomValues = columnValues[3]
+                                                .Split([','], StringSplitOptions.RemoveEmptyEntries)
+                                                .Select(x => x.Trim())
+                                                .ToArray()
+            };
+        }
+
+        return result;
+    }
+
+    public static ConfigurationInfo BuildConfiguration(
+                                                        string msConfigSection,
+                                                        string envConfigSection,
+                                                        string perEnvContainerConfigSection
+                                                      )
     {
         var msConfig = ParseMicroserviceConfiguration(msConfigSection);
         var fullEnvConfig = ParseEnvironmentConfiguration(envConfigSection);

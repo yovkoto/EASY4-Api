@@ -10,7 +10,7 @@
 
 <#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/EnvironmentConfigurationInfo.cs" once="true" #>
-<#@ include file="Code/ConfigurationBuilding/PerEnviornmentConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/PerEnvironmentContainerConfigurationRow.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationBuilder.cs" once="true" #>
 
@@ -22,7 +22,7 @@
 <#@ include file="Code/TemplateProcessor.cs" once="true" #>
 
 T4 loaded.
-<# var microserviceConfigDefinition = @"
+<# var microserviceDefinition = @"
 #This is TAB-delimited.
 #To execute the template, SAVE the .tt file in Visual Studio.
 #Project| Container |		| Environments	
@@ -62,7 +62,7 @@ INT		k8s-test
 ";
 #>
 
-<# var perEnvironmentDefinition = @"
+<# var perEnvironmentContainerDefinition = @"
 #Again, TAB-delimited
 
 #			|Environments		|				|
@@ -72,7 +72,7 @@ INT		k8s-test
 
 Container					Default		|	cable	|		
 Memory (Mi)			INT		120			|	180		|
-Failure Threshold	INT		30			|	30		|
+Failure Threshold	INT		30			|	3		|
 Timeout (Seconds)	INT		1			|	5		|
 ";
 #>
@@ -81,7 +81,11 @@ Building configuration.
 
 <#
 
-var config = ConfigurationBuilder.BuildConfiguration(microserviceConfigDefinition, environmentsDefinition);
+var config = ConfigurationBuilder.BuildConfiguration(
+														microserviceDefinition, 
+														environmentsDefinition,
+														perEnvironmentContainerDefinition
+													);
 
 #>
 Configuration built.
