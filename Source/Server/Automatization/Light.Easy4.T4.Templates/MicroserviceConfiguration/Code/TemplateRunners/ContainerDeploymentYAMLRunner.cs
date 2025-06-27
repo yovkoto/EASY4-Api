@@ -17,7 +17,7 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
     public override void Run()
     {
         var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
-        var configsCount = configs.Length;
+        var configsCount = configs.Count;
         var tasks = new Task[configsCount];
 
         var deploymentDestination = base.EnvironmentConfiguration.DeploymentYamlDestination;
