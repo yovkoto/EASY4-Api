@@ -7,27 +7,38 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationBuilder.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnviornmentConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentDefinitionRow.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationDefinitionBuilder.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\EnvironmentConfigurationInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\Environments.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\Internals.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\MicroServiceConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateProcessor.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\TemplateRunnerBase.cs" />
     <Compile Remove="MicroserviceConfiguration\TemplateProcessor.cs" />
+    <Compile Remove="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt" />
   </ItemGroup>
-
   <ItemGroup>
-    <Compile Include="MicroserviceConfiguration\Code\TemplateProcessor.cs.include" />
-    <Compile Include="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>MicroserviceConfigurationGenerator.tt</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
+    <ApplicationDefinition Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationBuilder.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationBuilder.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnviornmentConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentDefinitionRow.cs" />
     <None Include="MicroserviceConfiguration\Code\Environments.cs" />
     <None Include="MicroserviceConfiguration\Code\Internals.cs" />
-    <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\TemplateRunnerBase.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateProcessor.cs" />
+    <None Include="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt" />
   </ItemGroup>
 
   <ItemGroup>

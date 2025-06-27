@@ -8,18 +8,27 @@
 <#@ import namespace="System.Threading.Tasks" #>
 <#@ output extension=".output.txt" #>
 
-<#@ include file="Code/MicroserviceConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/EnvironmentConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/PerEnviornmentConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/ConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/ConfigurationBuilder.cs" once="true" #>
+
+<#@ include file="Code/TemplateRunners/TemplateRunnerBase.cs" once="true" #>
+<#@ include file="Code/TemplateRunners/ContainerDeploymentYAMLRunner.cs" once="true" #>
+
 <#@ include file="Code/Environments.cs" once="true" #>
-<#@ include file="Code/ConfigurationsInfo.cs" once="true" #>
 <#@ include file="Code/Internals.cs" once="true" #>
-<#@ include file="Code/TemplateProcessor.cs.include" once="true" #>
+<#@ include file="Code/TemplateProcessor.cs" once="true" #>
 
 T4 loaded.
-<# var configurationDefinition = @"
+<# var microserviceConfigDefinition = @"
 #This is TAB-delimited.
 #To execute the template, SAVE the .tt file in Visual Studio.
-#Project| Container |	   | Environments
-#Name   | Name		| Port | (Comma-separated; INT,STG,PROD or just ALL).
+#Project| Container |		| Environments	
+#Name   | Name		| Port	| (Comma-separated;
+#		|			|		| INT,STG,PROD	
+#		|			|		|  or just ALL).
 
 
 epm			epm			5001	ALL
@@ -35,103 +44,83 @@ epos		epos		5012	ALL
 #maps		maps		5013	???
 cron		cron		5015	ALL
 ds			ds			5016	ALL
-IO			IO			5017	ALL
+IO			io			5017	ALL
 fibre		fibre		5018	ALL
 support		support		5019	ALL
 scim		scim		5020	ALL
 srg			srg			5021	ALL
 ";
 
-// BELOW IS THE ACTUAL CODE; FOR NORMAL MAINTENANCE, IT DOESN'T MAKE SENSE TO CHANGE IT.
+#><# var environmentsDefinition = @"
+#Again, TAB-delimited
 
-var lines 
-		= configurationDefinition
-		.Split(['\r','\n'], StringSplitOptions.RemoveEmptyEntries)
-		.Where(x => !string.IsNullOrWhiteSpace(x) && !x.Trim().StartsWith("#"))
-		.ToList();
+#Env	Deployment 
+#		YAML files 
+#		destination
 
-var parsedConfigs = new List<MicroserviceConfigurationInfo>();
+INT		k8s-test
+";
+#>
 
-foreach(var line in lines)
-{
-	var properties = line.Split(['\t'], StringSplitOptions.RemoveEmptyEntries);
+<# var perEnvironmentDefinition = @"
+#Again, TAB-delimited
 
-	var trimmedEnvironments = properties[3].Trim();
-	var environments = 
-						trimmedEnvironments
-						.Split([','], StringSplitOptions.RemoveEmptyEntries)
-						.Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true));
+#			|Environments		|				|
+# Parameter	|(Comma-separated,	| Default value | And then, just container names	
+#			|or ALL)			|				| for a specific value. Leave empty if default.
+#			|					|				| Pipe-delimited
 
-	if (environments.Any(x => x == Environments.ALL))
-	{
-		environments = [ Environments.ALL ];
-	}
-	
+Container					Default		|	cable	|		
+Memory (Mi)			INT		120			|	180		|
+Failure Threshold	INT		30			|	30		|
+Timeout (Seconds)	INT		1			|	5		|
+";
+#>
 
-	var config = new MicroserviceConfigurationInfo()
-	{
-		Project = properties[0],
-		ContainerName = properties[1],
-		Port = int.Parse(properties[2]),
-		Environments = properties[3]
-										.Split([','], StringSplitOptions.RemoveEmptyEntries)
-										.Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true))
-										.ToArray()
-	};
+Building configuration.
 
-	parsedConfigs.Add(config);
-}
+<#
 
-var intConfigs = parsedConfigs.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(Environments.INT)).ToArray();
-var stgConfigs = parsedConfigs.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(Environments.STG)).ToArray();
-var prodConfigs = parsedConfigs.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(Environments.PROD)).ToArray();
-
-var allConfigurations = new ConfigurationsInfo() { Configurations = parsedConfigs.ToArray() };
-
-var intConfigurations = new ConfigurationsInfo() { Configurations = intConfigs };
-var stgConfigurations = new ConfigurationsInfo() { Configurations = stgConfigs };
-var prodConfigurations = new ConfigurationsInfo() { Configurations = prodConfigs };
-
+var config = ConfigurationBuilder.BuildConfiguration(microserviceConfigDefinition, environmentsDefinition);
 
 #>
-Configuration defined.
+Configuration built.
+
 Configuration is:
 <#
-	foreach(var cfg in allConfigurations.Configurations)
+	foreach(var cfg in config.MicroservicesConfiguration)
 	{
-		WriteLine($"{cfg.Project}\r\n{cfg.ContainerName}\r\n{cfg.Port}\r\n{string.Join(",",cfg.Environments)}\r\n");
+		WriteLine($"{cfg.Project}--->{cfg.ContainerName}--->{cfg.Port}--->{string.Join(",",cfg.Environments)}");
 	}
 #>
 
 =======================================================================================
-Started application for INT environment...
-The following microservice configuration will be applied:
+WILL APPLY CONFIGURATIONS
 
 <#
-foreach(var cfg in intConfigurations.Configurations)
+foreach(var envConfig in config.EnvironmentsConfiguration)
 {
-	WriteLine($"{cfg.Project}\r\n{cfg.ContainerName}\r\n{cfg.Port}\r\n");
-}
-
-var configs = intConfigurations.Configurations;
-var configsCount = configs.Length;
-var tasks = new Task[configsCount];
-
-for (var i=0; i<configsCount; i++)
-{
-	var configIndex = i;
-
-	var task = Task.Run(()=>
+	WriteLine($"FOR {envConfig.Environment} ENVIRONMENT:");
+	WriteLine("=======================================================================================");
+	foreach(var cfg in envConfig.MicroservicesConfiguration)
 	{
-		 //D:\git\Easy4\Api\Source\Server\Automatization\Light.Easy4.T4.Templates\MicroserviceConfiguration\TemplateSections\INT
-		var processor = new TemplateProcessor("TemplateSections/INT/easy4-[container name]-deployment.yaml", configs[configIndex]);
-		processor.ApplyAndSaveTo(@"D:\git\Easy4\Api\Source\Server\k8s-test\" + configs[configIndex].ContainerName + ".TEMP");
-	});
-
-	tasks[i] = task;
+		WriteLine($"{cfg.Project}->{cfg.ContainerName}->{cfg.Port}");
+	}
+	WriteLine($"END OF {envConfig.Environment} ENVIRONMENT");
+	WriteLine("=======================================================================================");
+	WriteLine("");
 }
 
-Task.WhenAll(tasks);
+#>
+
+Container Deployment YAML...
+
+<#
+foreach(var envConfig in config.EnvironmentsConfiguration)
+{
+	var cdyRunner = new ContainerDeploymentYAMLRunner(envConfig);
+	cdyRunner.Run();
+}
 #>
 
 DONE.

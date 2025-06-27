@@ -394,6 +394,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Scim.BusinessLog
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Scim.Domain", "Web\Scim\Light.Easy.Scim.Domain\Light.Easy.Scim.Domain.csproj", "{2B50D3D3-B6B3-44A2-8449-FC31843F13D8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Scim", "Data\Migrations\Light.Easy.Migrations.Scim\Light.Easy.Migrations.Scim.csproj", "{90AA6A40-56A7-43AD-9261-476C79848A3D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Scim.Domain.DataAccess", "Web\Scim\Light.Easy.Scim.Domain.DataAccess\Light.Easy.Scim.Domain.DataAccess.csproj", "{B90A211D-E7AD-44C1-88B6-9FA3F3C70E55}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Srg", "Srg", "{E2E9C409-32DD-469E-A84E-48B2CEFEF1C9}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Srg.Web", "Web\Srg\Light.Easy.Srg.Web\Light.Easy.Srg.Web.csproj", "{3025E034-DAAA-4B90-BAA5-1CC643AB22B0}"
@@ -407,10 +411,6 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Automatization", "Automatization", "{A7931F38-2D11-4177-9910-3E1295A77CDC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy4.T4.Templates", "Automatization\Light.Easy4.T4.Templates\Light.Easy4.T4.Templates.csproj", "{90CB72AD-F705-4628-ADEA-4F4211F7515A}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Scim", "Data\Migrations\Light.Easy.Migrations.Scim\Light.Easy.Migrations.Scim.csproj", "{90AA6A40-56A7-43AD-9261-476C79848A3D}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Scim.Domain.DataAccess", "Web\Scim\Light.Easy.Scim.Domain.DataAccess\Light.Easy.Scim.Domain.DataAccess.csproj", "{B90A211D-E7AD-44C1-88B6-9FA3F3C70E55}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
