@@ -21,12 +21,14 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Gateway.Domain.Email;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
+    using Light.Easy.Web.Log.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
@@ -1263,5 +1265,125 @@
             }
         }
 
+        public async Task SendEmailNotifications(Dictionary<EEmailNotificationType, IEnumerable<string>> sentEmailNotifications)
+        {
+            var users = new List<User>();
+            foreach (var type in Enum.GetValues(typeof(EEmailNotificationType)))
+            {
+                // Skipping undefined and delete values
+                if ((EEmailNotificationType)type == EEmailNotificationType.Undefined || (EEmailNotificationType)type == EEmailNotificationType.UserDelete)
+                {
+                    continue;
+                }
+
+                var query = this.GetUsersByNotificationType((EEmailNotificationType)type);
+
+                if (sentEmailNotifications.TryGetValue((EEmailNotificationType)type, out var sentList))
+                {
+                    query = query.Where(x => !sentList.Contains(x.Email));
+                }
+
+                users = query
+                    .AsEnumerable()
+                    .Where(user => user.Status == EUserStatus.active && user.LastLoginDate.HasValue)
+                    .Where(user => !user.Email.StartsWith("Gelöscht"))
+                    .ToList();
+
+                if (users.Count > 0)
+                {
+                    var emailTitle = string.Empty;
+                    var emailType = EEmailType.Layout;
+
+                    foreach (var user in users)
+                    {
+                        emailType = (EEmailNotificationType)type switch
+                        {
+                            EEmailNotificationType.PasswordChange => EEmailType.Password7Days,
+                            EEmailNotificationType.UserBlock => EEmailType.BlockInactiveUserReminder,
+                            // We omit this case until further discusion is made
+                            //EEmailNotificationType.UserDelete => EEmailType.DeleteUser
+                        };
+
+                        emailTitle = (EEmailNotificationType)type switch
+                        {
+                            EEmailNotificationType.PasswordChange => "Dein Kennwort läuft ab",
+                            EEmailNotificationType.UserBlock => "Dein Zugang wird gesperrt",
+                            //EEmailNotificationType.UserDelete => EEmailType.DeleteUser
+                        };
+
+                        SendEmailRequest emailRequest = new SendEmailRequest()
+                        {
+                            EmailType = emailType,
+                            To = user.Email,
+                            Properties = new Dictionary<string, dynamic>
+                        {
+                            { "Firstname", user.Firstname },
+                            { "Username", user.Username },
+                            { "title", emailTitle },
+
+                        },
+                        };
+
+                        try
+                        {
+                            // Sending email via masstransit
+                            await this.bus.Publish(new EmailSenderMessageRequest
+                            {
+                                EmailRequest = emailRequest
+                            });
+
+                            var emailNotificationLogModel = new EmailNotificationModel()
+                            {
+                                Creator = Constants.Users.UserSystem,
+                                Email = user.Email,
+                                Subject = (EEmailType)type switch
+                                {
+                                    EEmailType.Password7Days => "vf-EASY - Kennwort läuft ab!",
+                                    EEmailType.DeleteUser => "vf-EASY - Zugang wird gelöscht!",
+                                    EEmailType.ResetPassword => "vf-EASY",
+                                    _ => "vf-EASY"
+                                },
+                                Type = (EEmailNotificationType)type
+                            };
+
+                            // Logging into DB
+                            await this.bus.Publish(emailNotificationLogModel);
+                        }
+                        catch (Exception e)
+                        {
+                            this.logger.LogError(e.ToDetailedString());
+                            this.logger.LogError(JsonConvert.SerializeObject(emailRequest));
+
+                            throw;
+                        }
+                    }
+                }
+            }
+        }
+
+        public IQueryable<User> GetUsersByNotificationType(EEmailNotificationType type)
+        {
+            var query = this.mainRepository.Query();
+
+            switch (type)
+            {
+                // User password expires after 7 days
+                case EEmailNotificationType.PasswordChange:
+                    query = query.Where(x => EF.Functions.DateDiffDay(x.PwChangedDate, DateTime.Today.AddDays(-23)) == 0);
+                    break;
+
+                // User will be blocked after 5 days
+                case EEmailNotificationType.UserBlock:
+                    query = query.Where(x => EF.Functions.DateDiffDay(x.LastLoginDate, DateTime.Today.AddDays(-85)) == 0);
+                    break;
+
+                // User is deleted after being inactive for more than 90 days in the past year
+                case EEmailNotificationType.UserDelete:
+                    query = query.Where(x => x.LastLoginDate.Value.Date <= DateTime.Today.AddDays(-90).Date && x.LastLoginDate.Value.Date > DateTime.Today.AddDays(-365).Date);
+                    break;
+            }
+
+            return query;
+        }
     }
 }

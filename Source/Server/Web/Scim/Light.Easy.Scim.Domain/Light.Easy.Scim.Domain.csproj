@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Classes\DTO\External\**" />
+    <EmbeddedResource Remove="Classes\DTO\External\**" />
+    <None Remove="Classes\DTO\External\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\Brand\Light.Easy.Brand.BusinessLogic\Light.Easy.Brand.BusinessLogic.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Classes\Exceptions\" />
+  </ItemGroup>
+
+</Project>

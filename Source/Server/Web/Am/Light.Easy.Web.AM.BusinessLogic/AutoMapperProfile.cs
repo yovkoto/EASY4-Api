@@ -134,7 +134,7 @@
 
 
             this.CreateMap<AccountDTO, DealerBooking>();
-            this.CreateMap<AccountDTO, Domain.Shared.Models.Address>();
+            this.CreateMap<AccountDTO, Address>();
 
             this.CreateMap<AccountPropertiesDTO, AccountProperties>();
             this.CreateMap<AccountProperties, AccountPropertiesDTO>();

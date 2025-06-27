@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Ds.Domain.Dtos;
@@ -20,10 +21,14 @@
 
         Task<OrderDTO> Archive(ArchiveModel config);
 
-        Task<Archive> PrepareArchive(string externalOrderId, DigitalSignArchiveDTO archive = null);
+        Task<Archive> PrepareArchive(string externalOrderId, DigitalSignArchiveDTO archive = null, bool isFetch = false);
 
         Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId);
 
         Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId);
+
+        Task<DigitalSignArchiveDTO> Verify(VerifyModel model);
+
+        Task<DsCallbackModel> Fetch(Guid id);
     }
 }
