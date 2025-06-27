@@ -8,9 +8,11 @@
 <#@ import namespace="System.Threading.Tasks" #>
 <#@ output extension=".output.txt" #>
 
+<#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationRow.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/EnvironmentConfigurationInfo.cs" once="true" #>
-<#@ include file="Code/ConfigurationBuilding/PerEnvironmentContainerConfigurationRow.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/ParsedPerEnvronmentConfiguration.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/PerEnvironmentConfigurationRow.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationBuilder.cs" once="true" #>
 
@@ -65,15 +67,15 @@ INT		k8s-test
 <# var perEnvironmentContainerDefinition = @"
 #Again, TAB-delimited
 
-#			|Environments		|				|
-# Parameter	|(Comma-separated,	| Default value | And then, just container names	
-#			|or ALL)			|				| for a specific value. Leave empty if default.
-#			|					|				| Pipe-delimited
+#			|Environments		|				|			|
+# Parameter	|(Comma-separated,	|				|			|
+#			|or ALL)			|				|			|
+#			|					|				|			|
+Container_Values				|	Default		|	cable	|		
 
-Container					Default		|	cable	|		
-Memory (Mi)			INT		120			|	180		|
-Failure Threshold	INT		30			|	3		|
-Timeout (Seconds)	INT		1			|	5		|
+Memory_Mi					INT		120			|	180		|
+Failure_Threshold			INT		30			|	3		|
+Timeout_Seconds				INT		1			|	5		|
 ";
 #>
 
@@ -92,7 +94,7 @@ Configuration built.
 
 Configuration is:
 <#
-	foreach(var cfg in config.MicroservicesConfiguration)
+	foreach(var cfg in config.MicroservicesConfigurationRows)
 	{
 		WriteLine($"{cfg.Project}--->{cfg.ContainerName}--->{cfg.Port}--->{string.Join(",",cfg.Environments)}");
 	}

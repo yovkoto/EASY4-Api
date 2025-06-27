@@ -11,7 +11,9 @@
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationInfo.cs" />
-    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentContainerConfigurationRow.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationRow.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ParsedPerEnvronmentConfiguration.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentConfigurationRow.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationDefinitionBuilder.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\EnvironmentConfigurationInfo.cs" />
@@ -30,7 +32,9 @@
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationInfo.cs" />
-    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentContainerConfigurationRow.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationRow.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ParsedPerEnvronmentConfiguration.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentConfigurationRow.cs" />
     <None Include="MicroserviceConfiguration\Code\Environments.cs" />
     <None Include="MicroserviceConfiguration\Code\Internals.cs" />
     <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />

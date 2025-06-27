@@ -1,5 +1,5 @@
 ﻿<#+
-public class PerEnvironmentContainerConfigurationRow
+public class PerEnvironmentConfigurationRow
 {
     public string RowTitle { get; set; }
     public Environments[] Environments { get; set; }

@@ -1,7 +1,7 @@
 ﻿<#+
 public class ConfigurationInfo
 {
-    public MicroserviceConfigurationInfo[] MicroservicesConfiguration { get; set; }
+    public MicroserviceConfigurationRow[] MicroservicesConfigurationRows { get; set; }
     public EnvironmentConfigurationInfo[] EnvironmentsConfiguration { get; set; }
 }
 #>
