@@ -71,15 +71,15 @@ INT		k8s-test
 <# var perEnvironmentContainerDefinition = @"
 #Again, TAB-delimited
 
-#							|Environments		|				|			|		|			|
-# Parameter					|(Comma-separated,	|				|			|		|			|
-#							|or ALL)			|				|			|		|			|
-#							|					|				|			|		|			|
-Container_Values								|	Default		|	cable	|	am	|	cron	|
+#							|Environments		|				|			|		|			|		|		|			|
+# Parameter					|(Comma-separated,	|				|			|		|			|		|		|			|
+#							|or ALL)			|				|			|		|			|		|		|			|
+#							|					|				|			|		|			|		|		|			|
+Container_Values								|	Default		|	cable	|	epm	|	gateway |	log	|	osf	|	otelo	|
 
-Memory_Mi							INT				120				180			150		150
-Readiness_Probe:Failure_Threshold	INT				30				2			2		2
-Readiness_Probe:Timeout_Seconds		INT				1				1			1		*
+Memory_Mi							INT				150				180			150		120			200		450		200
+Readiness_Probe:Failure_Threshold	INT				2				*			*		*			*		*		*
+Readiness_Probe:Timeout_Seconds		INT				1				*			*		*			*		*		*
 ";
 #>
 
