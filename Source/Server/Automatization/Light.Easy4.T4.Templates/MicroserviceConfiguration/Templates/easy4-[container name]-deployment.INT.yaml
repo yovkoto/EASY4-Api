@@ -51,9 +51,9 @@ spec:
               path: /health
               port: [[[PORT]]]
             successThreshold: 1
-            failureThreshold: 2
+            failureThreshold: [[[READINESS FAILURE THRESHOLD]]]
             periodSeconds: 5
-            timeoutSeconds: 1
+            timeoutSeconds: [[[READINESS TIMEOUT SECONDS]]]
             initialDelaySeconds: 2
           # startupProbe:
           #     httpGet:
@@ -76,7 +76,7 @@ spec:
               name: web
           resources:
             requests:
-              memory: "150Mi"
+              memory: "[[[MEMORY MI]]]Mi"
       restartPolicy: Always
       volumes:
         - name: static-data
