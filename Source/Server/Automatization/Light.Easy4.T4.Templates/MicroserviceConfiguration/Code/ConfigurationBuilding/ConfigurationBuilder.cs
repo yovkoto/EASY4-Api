@@ -187,6 +187,9 @@ public static class ConfigurationBuilder
 
                         switch (rowTitle)
                         {
+                            case "Data_Mount_Path":
+                                msConfigInfo.DataMountPath = valueForContainerStr;
+                                break;
                             case "Memory_Mi":
                                 msConfigInfo.MemoryMi = int.Parse(valueForContainerStr);
                                 break;

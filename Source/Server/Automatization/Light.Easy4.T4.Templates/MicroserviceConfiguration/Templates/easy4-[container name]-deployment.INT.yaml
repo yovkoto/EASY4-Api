@@ -69,7 +69,7 @@ spec:
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
-              subPath: [[[CONTAINER NAME]]]
+              subPath: [[[DATA MOUNT PATH]]]
           name: easy4-[[[CONTAINER NAME]]]
           ports:
             - containerPort: [[[PORT]]]
