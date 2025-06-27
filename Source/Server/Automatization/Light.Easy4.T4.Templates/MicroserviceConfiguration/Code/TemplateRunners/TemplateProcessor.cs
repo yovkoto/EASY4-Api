@@ -1,0 +1,60 @@
+﻿using System.Collections.Generic;
+using System.Text;
+
+<#+
+public class TemplateProcessor
+{
+    private readonly string templateFile;
+    private readonly MicroserviceConfigurationInfo microserviceConfigurationInfo;
+
+    public TemplateProcessor(string templateFile, MicroserviceConfigurationInfo microserviceConfigurationInfo)
+    {
+        this.templateFile = Path.Combine(Internals.BasePath, templateFile);
+        this.microserviceConfigurationInfo = microserviceConfigurationInfo;
+    }
+
+    private string ApplyValues(string originalLine, Dictionary<string, string> values)
+    {
+        var sb = new StringBuilder(originalLine);
+
+        foreach (var pair in values)
+        {
+            sb.Replace($"[[[{pair.Key}]]]", pair.Value);
+        }
+
+        return sb.ToString();
+    }
+
+    public string[] Apply()
+    {
+        var result = File.ReadAllLines(this.templateFile);
+        var linesCount = result.Length;
+        var info = this.microserviceConfigurationInfo;
+
+        var replacements = new Dictionary<string, string>()
+        {
+            { "CONTAINER NAME", info.ContainerName },
+            { "PORT", info.Port.ToString() },
+            { "MEMORY MI", info.MemoryMi.ToString() },
+            { "READINESS FAILURE THRESHOLD", info.FailureThreshold.ToString() },
+            { "READINESS TIMEOUT SECONDS" , info.TimeoutSeconds.ToString() },
+        };
+
+        for (var i = 0; i < linesCount; i++)
+        {
+            var original = result[i];
+
+            result[i] = ApplyValues(original, replacements);
+        }
+
+        return result;
+    }
+
+    public void ApplyAndSaveTo(string outputFile)
+    {
+        var applied = this.Apply();
+
+        File.WriteAllLines(outputFile, applied);
+    }
+}
+#>

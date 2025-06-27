@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 
 <#+
 public static class ConfigurationBuilder
@@ -8,6 +9,11 @@ public static class ConfigurationBuilder
     private static Environments[] ValidEnvironments
         =  //T4 engine doesn't pick up the Generic form of GetValues() for some reason.
         ((Environments[])Enum.GetValues(typeof(Environments))).Where(x => x != Environments.ALL).ToArray();
+
+    private static Environments[] ToEnvironments(Environments[] original)
+        => original.Any(x => x == Environments.ALL)
+                ? ValidEnvironments
+                : original;
 
     private static string[] PreProcessConfigSection(string rawSection)
     {
@@ -121,15 +127,24 @@ public static class ConfigurationBuilder
                 continue;
             }
 
+
+            var customValuesSB = new StringBuilder();
+            var columnsCount = columnValues.Length;
+
+            for (var j = 3; j < columnsCount; j++)
+            {
+                customValuesSB.Append(columnValues[j] + " ");
+            }
+
             var parsedRow = new PerEnvironmentConfigurationRow()
             {
                 RowTitle = rowTitle,
                 Environments = ExtractEnvironmentsFromString(columnValues[1]),
                 DefaultValue = columnValues[2].Trim(),
-                CustomValues = columnValues[3]
-                                                .Split([','], StringSplitOptions.RemoveEmptyEntries)
-                                                .Select(x => x.Trim())
-                                                .ToArray()
+                CustomValues = customValuesSB.ToString()
+                                        .Split(['|'], StringSplitOptions.RemoveEmptyEntries)
+                                        .Select(x => x.Trim())
+                                        .ToArray()
             };
 
             configRows.Add(parsedRow);
@@ -148,11 +163,46 @@ public static class ConfigurationBuilder
         foreach (var row in perEnvConfig.ConfigurationRows)
         {
             var rowTitle = row.RowTitle;
-            var environments = row.Environments;
+            var rowEnvs = row.Environments;
             var defaultValue = row.DefaultValue;
             var customValues = row.CustomValues;
 
+            var environments = ToEnvironments(rowEnvs);
 
+            foreach (var currentEnvironment in environments)
+            {
+                var currentEnvConfig = configuration.EnvironmentsConfiguration.SingleOrDefault(x => x.Environment == currentEnvironment);
+
+                if (currentEnvConfig != null)
+                {
+                    foreach (var msConfigInfo in currentEnvConfig.MicroservicesConfiguration)
+                    {
+                        var containerName = msConfigInfo.ContainerName;
+
+                        var valueIndexForContainer = Array.IndexOf(perEnvConfig.Containers, containerName);
+
+                        valueIndexForContainer = Math.Min(0, valueIndexForContainer); //0 is Default index.
+                        valueIndexForContainer += 1; //First index in the row is the row title, second is the env, the values begin at 3rd column (index 2).
+
+                        var valueForContainerStr = row.CustomValues[valueIndexForContainer];
+
+                        switch (rowTitle)
+                        {
+                            case "Memory_Mi":
+                                msConfigInfo.MemoryMi = int.Parse(valueForContainerStr);
+                                break;
+                            case "Failure_Threshold":
+                                msConfigInfo.FailureThreshold = int.Parse(valueForContainerStr);
+                                break;
+                            case "Timeout_Seconds":
+                                msConfigInfo.TimeoutSeconds = int.Parse(valueForContainerStr);
+                                break;
+                            default:
+                                throw new Exception($"No mapping known for {rowTitle}");
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -170,9 +220,7 @@ public static class ConfigurationBuilder
 
         foreach (var msConfigRow in allMsConfigurationRows)
         {
-            var environmentsForMs = msConfigRow.Environments.Any(x => x == Environments.ALL)
-                ? validEnvironments
-                : msConfigRow.Environments;
+            var environmentsForMs = ToEnvironments(msConfigRow.Environments);
 
             foreach (var env in environmentsForMs)
             {
@@ -192,23 +240,6 @@ public static class ConfigurationBuilder
                 }
             }
         }
-
-        //foreach (var env in validEnvironments)
-        //{
-        //    var currentEnvMicroservicesRows = allMsConfigurationRows.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(env)).ToList();
-
-        //    var currentEnvConfig = allEnvConfigs.Where(x => x.Environment == env).FirstOrDefault();
-
-        //    if (currentEnvConfig != null)
-        //    {
-        //        foreach(var msRow in currentEnvMicroservicesRows)
-        //        {
-
-        //        }
-
-        //        currentEnvConfig.MicroservicesConfiguration = currentEnvMicroservicesRows.ToArray();
-        //    }
-        //}
 
         var result = new ConfigurationInfo()
         {

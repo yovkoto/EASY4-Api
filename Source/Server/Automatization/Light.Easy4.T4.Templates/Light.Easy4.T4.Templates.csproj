@@ -22,6 +22,7 @@
     <Compile Remove="MicroserviceConfiguration\Code\MicroServiceConfigurationInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateProcessor.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\TemplateProcessor.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\TemplateRunnerBase.cs" />
     <Compile Remove="MicroserviceConfiguration\TemplateProcessor.cs" />
     <Compile Remove="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt" />
@@ -38,8 +39,8 @@
     <None Include="MicroserviceConfiguration\Code\Environments.cs" />
     <None Include="MicroserviceConfiguration\Code\Internals.cs" />
     <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\TemplateProcessor.cs" />
     <None Include="MicroserviceConfiguration\Code\TemplateRunners\TemplateRunnerBase.cs" />
-    <None Include="MicroserviceConfiguration\Code\TemplateProcessor.cs" />
     <None Include="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
