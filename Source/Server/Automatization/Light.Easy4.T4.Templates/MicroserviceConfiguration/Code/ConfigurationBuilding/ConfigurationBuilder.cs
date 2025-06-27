@@ -1,6 +1,14 @@
-﻿<#+
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+<#+
 public static class ConfigurationBuilder
 {
+    private static Environments[] ValidEnvironments
+        =  //T4 engine doesn't pick up the Generic form of GetValues() for some reason.
+        ((Environments[])Enum.GetValues(typeof(Environments))).Where(x => x != Environments.ALL).ToArray();
+
     private static string[] PreProcessConfigSection(string rawSection)
     {
         return
@@ -10,41 +18,50 @@ public static class ConfigurationBuilder
                 .ToArray();
     }
 
-    private static string[] SplitToProperties(string rawLine)
+    private static string[] SplitTrim(string rawValue, char[] separators)
+     =>
+        rawValue
+                .Split([','], StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .ToArray();
+
+    private static string[] SplitToColumnValues(string rawLine)
     {
         return rawLine.Split(['\t'], StringSplitOptions.RemoveEmptyEntries);
     }
 
-    private static List<MicroserviceConfigurationInfo> ParseMicroserviceConfiguration(string rawSection)
+    private static Environments[] ExtractEnvironmentsFromString(string rawValue)
+    {
+        var result = rawValue
+                               .Trim()
+                               .Split([','], StringSplitOptions.RemoveEmptyEntries)
+                               .Select(x => (Environments)Enum.Parse(typeof(Environments), x.Trim(), ignoreCase: true))
+                               .ToArray();
+
+        if (result.Any(x => x == Environments.ALL))
+        {
+            return [Environments.ALL];
+        }
+
+        return result;
+    }
+
+    private static List<MicroserviceConfigurationRow> ParseMicroserviceConfiguration(string rawSection)
     {
         var preProcessed = PreProcessConfigSection(rawSection);
 
-        var result = new List<MicroserviceConfigurationInfo>();
+        var result = new List<MicroserviceConfigurationRow>();
 
         foreach (var line in preProcessed)
         {
-            var properties = SplitToProperties(line);
+            var properties = SplitToColumnValues(line);
 
-            var trimmedEnvironments = properties[3].Trim();
-            var environments =
-                                trimmedEnvironments
-                                .Split([','], StringSplitOptions.RemoveEmptyEntries)
-                                .Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true));
-
-            if (environments.Any(x => x == Environments.ALL))
-            {
-                environments = [Environments.ALL];
-            }
-
-            var config = new MicroserviceConfigurationInfo()
+            var config = new MicroserviceConfigurationRow()
             {
                 Project = properties[0],
                 ContainerName = properties[1],
                 Port = int.Parse(properties[2]),
-                Environments = properties[3]
-                                                .Split([','], StringSplitOptions.RemoveEmptyEntries)
-                                                .Select(x => (Environments)Enum.Parse(typeof(Environments), x, ignoreCase: true))
-                                                .ToArray()
+                Environments = ExtractEnvironmentsFromString(properties[3])
             };
 
             result.Add(config);
@@ -61,7 +78,7 @@ public static class ConfigurationBuilder
 
         foreach (var line in preProcessed)
         {
-            var properties = SplitToProperties(line);
+            var properties = SplitToColumnValues(line);
 
             var config = new EnvironmentConfigurationInfo()
             {
@@ -75,31 +92,131 @@ public static class ConfigurationBuilder
         return result;
     }
 
-    public static ConfigurationInfo BuildConfiguration(string msConfigSection, string envConfigSection)
+    private static ParsedPerEnvronmentConfiguration ParsePerEnvironmentContainerConfigurations(string rawSection)
     {
-        var msConfig = ParseMicroserviceConfiguration(msConfigSection);
-        var fullEnvConfig = ParseEnvironmentConfiguration(envConfigSection);
+        var result = new ParsedPerEnvronmentConfiguration();
 
-        //T4 engine doesn't pick up the Generic form of GetValues() for some reason.
-        var environmentKeys = ((Environments[])Enum.GetValues(typeof(Environments))).Where(x => x != Environments.ALL).ToArray();
+        var configRows = new List<PerEnvironmentConfigurationRow>();
 
-        foreach (var env in environmentKeys)
+        var preProcessed = PreProcessConfigSection(rawSection);
+
+        var count = preProcessed.Length;
+
+        for (var i = 0; i < count; i++)
         {
-            var envMicroservices = msConfig.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(env)).ToList();
+            var line = preProcessed[i];
 
-            var envConfig = fullEnvConfig.Where(x => x.Environment == env).FirstOrDefault();
+            var columnValues = SplitToColumnValues(line);
 
-            if (envConfig != null)
+            var rowTitle = columnValues[0].Trim();
+
+            if (rowTitle.StartsWith("Container_Values"))
             {
-                envConfig.MicroservicesConfiguration = envMicroservices.ToArray();
+                var columns = SplitTrim(line, ['|']).ToList();
+
+                columns.RemoveAt(0); //get rid of the row title.
+
+                result.Containers = columns.ToArray();
+
+                continue;
+            }
+
+            var parsedRow = new PerEnvironmentConfigurationRow()
+            {
+                RowTitle = rowTitle,
+                Environments = ExtractEnvironmentsFromString(columnValues[1]),
+                DefaultValue = columnValues[2].Trim(),
+                CustomValues = columnValues[3]
+                                                .Split([','], StringSplitOptions.RemoveEmptyEntries)
+                                                .Select(x => x.Trim())
+                                                .ToArray()
+            };
+
+            configRows.Add(parsedRow);
+        }
+
+        result.ConfigurationRows = configRows;
+
+        return result;
+    }
+
+    private static void BindPerEnvironmentConfigs(
+                                                    ParsedPerEnvronmentConfiguration perEnvConfig,
+                                                    ConfigurationInfo configuration
+                                                 )
+    {
+        foreach (var row in perEnvConfig.ConfigurationRows)
+        {
+            var rowTitle = row.RowTitle;
+            var environments = row.Environments;
+            var defaultValue = row.DefaultValue;
+            var customValues = row.CustomValues;
+
+
+        }
+    }
+
+    public static ConfigurationInfo BuildConfiguration(
+                                                        string msConfigSection,
+                                                        string envConfigSection,
+                                                        string perEnvConfigSection
+                                                      )
+    {
+        var allMsConfigurationRows = ParseMicroserviceConfiguration(msConfigSection);
+        var allEnvConfigs = ParseEnvironmentConfiguration(envConfigSection);
+        var perEnvironmentConfig = ParsePerEnvironmentContainerConfigurations(perEnvConfigSection);
+
+        var validEnvironments = ValidEnvironments;
+
+        foreach (var msConfigRow in allMsConfigurationRows)
+        {
+            var environmentsForMs = msConfigRow.Environments.Any(x => x == Environments.ALL)
+                ? validEnvironments
+                : msConfigRow.Environments;
+
+            foreach (var env in environmentsForMs)
+            {
+                var currentEnvConfig = allEnvConfigs.FirstOrDefault(x => x.Environment == env);
+
+                if (currentEnvConfig != null)
+                {
+                    var msConfigInfo = new MicroserviceConfigurationInfo()
+                    {
+                        Environment = env,
+                        Project = msConfigRow.Project,
+                        ContainerName = msConfigRow.ContainerName,
+                        Port = msConfigRow.Port
+                    };
+
+                    currentEnvConfig.MicroservicesConfiguration.Add(msConfigInfo);
+                }
             }
         }
 
+        //foreach (var env in validEnvironments)
+        //{
+        //    var currentEnvMicroservicesRows = allMsConfigurationRows.Where(x => x.Environments.Contains(Environments.ALL) || x.Environments.Contains(env)).ToList();
+
+        //    var currentEnvConfig = allEnvConfigs.Where(x => x.Environment == env).FirstOrDefault();
+
+        //    if (currentEnvConfig != null)
+        //    {
+        //        foreach(var msRow in currentEnvMicroservicesRows)
+        //        {
+
+        //        }
+
+        //        currentEnvConfig.MicroservicesConfiguration = currentEnvMicroservicesRows.ToArray();
+        //    }
+        //}
+
         var result = new ConfigurationInfo()
         {
-            MicroservicesConfiguration = msConfig.ToArray(),
-            EnvironmentsConfiguration = fullEnvConfig.ToArray()
+            MicroservicesConfigurationRows = allMsConfigurationRows.ToArray(),
+            EnvironmentsConfiguration = allEnvConfigs.ToArray()
         };
+
+        BindPerEnvironmentConfigs(perEnvironmentConfig, result);
 
         return result;
     }
