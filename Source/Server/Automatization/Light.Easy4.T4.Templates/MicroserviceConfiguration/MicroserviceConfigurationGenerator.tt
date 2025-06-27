@@ -10,9 +10,9 @@
 
 <#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/EnvironmentConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/PerEnviornmentConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationBuilder.cs" once="true" #>
-
 
 <#@ include file="Code/TemplateRunners/TemplateRunnerBase.cs" once="true" #>
 <#@ include file="Code/TemplateRunners/ContainerDeploymentYAMLRunner.cs" once="true" #>
@@ -25,8 +25,10 @@ T4 loaded.
 <# var microserviceConfigDefinition = @"
 #This is TAB-delimited.
 #To execute the template, SAVE the .tt file in Visual Studio.
-#Project| Container |	   | Environments
-#Name   | Name		| Port | (Comma-separated; INT,STG,PROD or just ALL).
+#Project| Container |		| Environments	
+#Name   | Name		| Port	| (Comma-separated;
+#		|			|		| INT,STG,PROD	
+#		|			|		|  or just ALL).
 
 
 epm			epm			5001	ALL
@@ -42,17 +44,14 @@ epos		epos		5012	ALL
 #maps		maps		5013	???
 cron		cron		5015	ALL
 ds			ds			5016	ALL
-IO			IO			5017	ALL
+IO			io			5017	ALL
 fibre		fibre		5018	ALL
 support		support		5019	ALL
 scim		scim		5020	ALL
 srg			srg			5021	ALL
 ";
 
-
-
 #><# var environmentsDefinition = @"
-
 #Again, TAB-delimited
 
 #Env	Deployment 
@@ -60,6 +59,21 @@ srg			srg			5021	ALL
 #		destination
 
 INT		k8s-test
+";
+#>
+
+<# var perEnvironmentDefinition = @"
+#Again, TAB-delimited
+
+#			|Environments		|				|
+# Parameter	|(Comma-separated,	| Default value | And then, just container names	
+#			|or ALL)			|				| for a specific value. Leave empty if default.
+#			|					|				| Pipe-delimited
+
+Container					Default		|	cable	|		
+Memory (Mi)			INT		120			|	180		|
+Failure Threshold	INT		30			|	30		|
+Timeout (Seconds)	INT		1			|	5		|
 ";
 #>
 

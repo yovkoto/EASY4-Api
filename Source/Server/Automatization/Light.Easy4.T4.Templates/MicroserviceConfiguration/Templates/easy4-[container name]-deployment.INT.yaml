@@ -36,7 +36,7 @@ spec:
             - name: ASPNETCORE_URLS
               value: http://+:[[[PORT]]]
 
-          image: lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]
+          image: lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
           imagePullPolicy: Always
           # livenessProbe:
           #     httpGet:

@@ -11,6 +11,8 @@
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnviornmentConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentDefinitionRow.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationDefinitionBuilder.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\EnvironmentConfigurationInfo.cs" />
@@ -37,6 +39,8 @@
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnviornmentConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentDefinitionRow.cs" />
     <None Include="MicroserviceConfiguration\Code\Environments.cs" />
     <None Include="MicroserviceConfiguration\Code\Internals.cs" />
     <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />

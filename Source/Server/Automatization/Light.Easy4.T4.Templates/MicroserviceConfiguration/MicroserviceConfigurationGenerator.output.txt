@@ -1,12 +1,12 @@
 ﻿
 
-
 using System.IO;
 
 
 
 
 T4 loaded.
+
 
 Building configuration.
 
@@ -25,7 +25,7 @@ storage--->storage--->5010--->ALL
 epos--->epos--->5012--->ALL
 cron--->cron--->5015--->ALL
 ds--->ds--->5016--->ALL
-IO--->IO--->5017--->ALL
+IO--->io--->5017--->ALL
 fibre--->fibre--->5018--->ALL
 support--->support--->5019--->ALL
 scim--->scim--->5020--->ALL
@@ -48,7 +48,7 @@ storage->storage->5010
 epos->epos->5012
 cron->cron->5015
 ds->ds->5016
-IO->IO->5017
+IO->io->5017
 fibre->fibre->5018
 support->support->5019
 scim->scim->5020
