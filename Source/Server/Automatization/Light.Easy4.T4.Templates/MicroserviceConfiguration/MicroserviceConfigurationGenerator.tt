@@ -10,17 +10,19 @@
 <#@ output extension=".output.txt" #>
 
 <#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationRow.cs" once="true" #>
-<#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/EnvironmentConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ParsedPerEnvronmentConfiguration.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/PerEnvironmentConfigurationRow.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ConfigurationBuilder.cs" once="true" #>
 
+<#@ include file="Code/MicroserviceConfigurationInfos/MicroserviceConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/MicroserviceConfigurationInfos/ReadinessProbeSettings.cs" once="true" #>
+
+
 <#@ include file="Code/TemplateRunners/TemplateProcessor.cs" once="true" #>
 <#@ include file="Code/TemplateRunners/TemplateRunnerBase.cs" once="true" #>
 <#@ include file="Code/TemplateRunners/ContainerDeploymentYAMLRunner.cs" once="true" #>
-
 
 <#@ include file="Code/Environments.cs" once="true" #>
 <#@ include file="Code/Internals.cs" once="true" #>
@@ -69,15 +71,15 @@ INT		k8s-test
 <# var perEnvironmentContainerDefinition = @"
 #Again, TAB-delimited
 
-#					|Environments		|				|			|
-# Parameter			|(Comma-separated,	|				|			|
-#					|or ALL)			|				|			|
-#					|					|				|			|
-Container_Values						|	Default		|	cable	|		
+#							|Environments		|				|			|		|
+# Parameter					|(Comma-separated,	|				|			|		|
+#							|or ALL)			|				|			|		|
+#							|					|				|			|		|
+Container_Values								|	Default		|	cable	|	am	|		
 
-Memory_Mi					INT				120			|	180		|
-Failure_Threshold			INT				30			|	3		|
-Timeout_Seconds				INT				1			|	5		|
+Memory_Mi							INT				120				180			150
+Readiness_Probe:Failure_Threshold	INT				30				2			2
+Readiness_Probe:Timeout_Seconds		INT				1				1			1
 ";
 #>
 

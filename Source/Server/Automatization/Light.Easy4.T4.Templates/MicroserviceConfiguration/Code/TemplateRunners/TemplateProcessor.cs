@@ -31,13 +31,15 @@ public class TemplateProcessor
         var linesCount = result.Length;
         var info = this.microserviceConfigurationInfo;
 
+        var readinessSettings = info.ReadinessProbeSettings;
+
         var replacements = new Dictionary<string, string>()
         {
             { "CONTAINER NAME", info.ContainerName },
             { "PORT", info.Port.ToString() },
             { "MEMORY MI", info.MemoryMi.ToString() },
-            { "READINESS FAILURE THRESHOLD", info.FailureThreshold.ToString() },
-            { "READINESS TIMEOUT SECONDS" , info.TimeoutSeconds.ToString() },
+            { "READINESS FAILURE THRESHOLD", readinessSettings.FailureThreshold.ToString() },
+            { "READINESS TIMEOUT SECONDS" , readinessSettings.TimeoutSeconds.ToString() },
         };
 
         for (var i = 0; i < linesCount; i++)
