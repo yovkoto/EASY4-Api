@@ -124,7 +124,7 @@ public static class ConfigurationBuilder
                 result.Containers = columns.ToArray();
 
                 continue;
-            }            
+            }
 
             var customValuesSB = new StringBuilder();
             var columnsCount = columnValues.Length;
@@ -176,13 +176,20 @@ public static class ConfigurationBuilder
 
                         var valueIndexForContainer = Array.IndexOf(perEnvConfig.Containers, containerName);
 
-                        valueIndexForContainer = Math.Max(0, valueIndexForContainer - 1); //0 is Default index.
-                        valueIndexForContainer += 0; //First index in the row is the row title, second is the env, the values begin at 3rd column (index 2).
+                        var valueForContainerStr = valueIndexForContainer > 0
+                            ? row.CustomValues[valueIndexForContainer - 1] //account for the title row
+                            : defaultValue;
 
-                        var valueForContainerStr = row.CustomValues[valueIndexForContainer];
+                        if (valueForContainerStr == "*")
+                        {
+                            valueForContainerStr = defaultValue;
+                        }
 
                         switch (rowTitle)
                         {
+                            case "Data_Mount_Path":
+                                msConfigInfo.DataMountPath = valueForContainerStr;
+                                break;
                             case "Memory_Mi":
                                 msConfigInfo.MemoryMi = int.Parse(valueForContainerStr);
                                 break;
