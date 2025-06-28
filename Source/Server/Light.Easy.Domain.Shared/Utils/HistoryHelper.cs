@@ -15,7 +15,7 @@
     public static class HistoryHelper<T>
         where T : class, ILogHistory, new()
     {
-        public static EasyList<EntityModel<T>> CompareRecords(EasyList<MongoLogEntity> collection)
+        public static EasyList<EntityModel<T>> CompareRecords(EasyList<MongoLogEntity> collection, bool skipFiltering = false)
         {
             if (collection.Data.Count() == 0)
             {
@@ -44,21 +44,28 @@
                 });
             }
 
-            for (int i = 0; i < parsedEntityDataList.Count - 1; i++)
+            if (!skipFiltering)
             {
-                EntityModel<T> currentItem = parsedEntityDataList[i];
-                EntityModel<T> nextItem = parsedEntityDataList[i + 1];
-
-                Dictionary<string, object> changedFields = CompareItems(currentItem, nextItem);
-
-                if (changedFields.Count > 0)
+                for (int i = 0; i < parsedEntityDataList.Count - 1; i++)
                 {
-                    nextItem.EntityData = changedFields;
-                    filterEntityDataList.Add(nextItem);
-                }
-            }
+                    EntityModel<T> currentItem = parsedEntityDataList[i];
+                    EntityModel<T> nextItem = parsedEntityDataList[i + 1];
 
-            filteredData.Data = filterEntityDataList;
+                    Dictionary<string, object> changedFields = CompareItems(currentItem, nextItem);
+
+                    if (changedFields.Count > 0)
+                    {
+                        nextItem.EntityData = changedFields;
+                        filterEntityDataList.Add(nextItem);
+                    }
+                }
+
+                filteredData.Data = filterEntityDataList;
+            }
+            else
+            {
+                filteredData.Data = parsedEntityDataList;
+            }
 
             return filteredData;
         }
