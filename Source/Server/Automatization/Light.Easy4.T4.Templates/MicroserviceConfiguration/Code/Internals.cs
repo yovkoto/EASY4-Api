@@ -16,6 +16,10 @@ public static class Internals
 #
 # SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.";
 
+    public const string BlobStorageDataSourceName = "Blob storage";
+    public const string BlobStorageDockerComposeLines = 
+        "      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}\r\n      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}";
+
     public const string BasePath = @"Automatization/Light.Easy4.T4.Templates/MicroserviceConfiguration";
     public static readonly string TemplatesPath = Path.Combine(BasePath, "Templates");
     public static string TemplateFile(string templateFileName) => Path.Combine(TemplatesPath, templateFileName);
