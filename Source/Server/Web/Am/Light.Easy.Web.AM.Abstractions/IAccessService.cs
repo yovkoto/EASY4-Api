@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Am.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.AM.Domain;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IAccessService
     {

@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.Api.Controllers.Internal.Tm
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
@@ -13,6 +10,9 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class DataController : BaseInternalController
     {

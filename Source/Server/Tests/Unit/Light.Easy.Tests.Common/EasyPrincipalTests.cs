@@ -3,8 +3,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Microsoft.IdentityModel.JsonWebTokens;
-    using Microsoft.IdentityModel.Tokens;
-    using System.IdentityModel.Tokens.Jwt;
     using System.Security.Claims;
     using Xunit;
 
@@ -18,7 +16,7 @@
             var token = new JsonWebTokenHandler().ReadJsonWebToken(IdToken);
 
             var p = new EasyPrincipal(new EasyIdentity(token.Claims, "Cookies"));
-            
+
             // Assert
             Assert.NotNull(p.VoId);
 

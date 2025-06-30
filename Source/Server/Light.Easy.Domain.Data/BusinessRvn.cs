@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using System.ComponentModel.DataAnnotations;
     using Light.Easy.Domain.Data.Base;
+    using System.ComponentModel.DataAnnotations;
 
     public class BusinessRvn : BaseEntity<int>
     {

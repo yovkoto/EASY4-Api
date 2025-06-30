@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -13,6 +8,11 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
     using Light.Easy.Osf.Domain.PCat;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     internal class PCatService : IPCatService
     {

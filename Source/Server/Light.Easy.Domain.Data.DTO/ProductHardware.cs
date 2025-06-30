@@ -26,6 +26,6 @@
 
         public EServiceType ServiceType { get; set; }
 
-        public EConfigTypeProductSubService ConfigType { get; set; } 
+        public EConfigTypeProductSubService ConfigType { get; set; }
     }
 }

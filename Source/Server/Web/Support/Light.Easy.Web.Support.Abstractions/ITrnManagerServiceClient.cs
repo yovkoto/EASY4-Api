@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Support.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Support.Domain.Filter;
     using Light.Easy.Web.Support.Domain.Models;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface ITrnManagerServiceClient
     {

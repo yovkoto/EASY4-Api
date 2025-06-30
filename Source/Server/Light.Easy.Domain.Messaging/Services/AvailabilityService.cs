@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.Services
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Messaging.Models;
@@ -10,6 +7,9 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using MassTransit;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class AvailabilityService : IAvailabilityService

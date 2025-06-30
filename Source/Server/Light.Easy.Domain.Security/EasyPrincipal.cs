@@ -1,5 +1,11 @@
 ﻿namespace Light.Easy.Domain.Security
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.IdentityModel.JsonWebTokens;
+    using Microsoft.IdentityModel.Tokens;
     using System;
     using System.Collections.Generic;
     using System.IdentityModel.Tokens.Jwt;
@@ -8,12 +14,6 @@
     using System.Security.Claims;
     using System.Security.Principal;
     using System.Text;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Extensions;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.IdentityModel.JsonWebTokens;
-    using Microsoft.IdentityModel.Tokens;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal

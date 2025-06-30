@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc
 {
+    using Light.Easy.Domain.Abstractions;
+    using Microsoft.AspNetCore.Mvc;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
-    using Microsoft.AspNetCore.Mvc;
 
     /// <summary>
     /// Provides an <see cref="ReadController{TEntity}"/> implementation with an underlying <see cref="IReadService{TEntity}"/> for business logic layer.

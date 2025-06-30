@@ -1,9 +1,9 @@
 ﻿namespace TestData
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public static class MockObject
     {

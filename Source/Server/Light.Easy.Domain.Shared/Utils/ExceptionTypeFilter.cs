@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
-    using System;
     using Sentry.Extensibility;
+    using System;
 
     public class ExceptionTypeFilter<TException> : IExceptionFilter
         where TException : Exception

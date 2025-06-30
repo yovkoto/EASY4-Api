@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Domain.Services.Mapping
 {
+    using AutoMapper;
+    using AutoMapper.Internal;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Reflection;
-
-    using AutoMapper;
-    using AutoMapper.Internal;
 
     public class MappingProfile : Profile
     {

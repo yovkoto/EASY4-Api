@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Profiles
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using AutoMapper;
     using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using System.Collections.Generic;
+    using System.Linq;
     using PriceInfoType = Light.Easy.Osf.Domain.DocumentModels.PriceInfoType;
     using SlidingPriceType = Light.Easy.Osf.Domain.DocumentModels.SlidingPriceType;
 

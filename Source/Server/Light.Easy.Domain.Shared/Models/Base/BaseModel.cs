@@ -1,11 +1,8 @@
 ﻿namespace Light.Easy.Domain.Shared.Models.Base
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
-    using Light.Easy.Domain.Shared.Error;
-    using MongoDB.Bson.Serialization.Attributes;
-    using Newtonsoft.Json;
+    using System;
 
     /// <summary>
     /// Id + Name model.

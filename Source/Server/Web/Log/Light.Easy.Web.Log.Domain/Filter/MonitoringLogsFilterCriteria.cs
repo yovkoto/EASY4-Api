@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain.Filter
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Models;
+    using System.Collections.Generic;
 
     public class MonitoringLogsFilterCriteria : FilterCriteriaPagination
     {

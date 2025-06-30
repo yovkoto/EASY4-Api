@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Gateway.Messaging.Consumers
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
@@ -11,7 +8,10 @@
     using Light.Easy.Web.AM.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class BridgeSmsConsumer : IConsumer<IBridgeSmsRequest>
     {

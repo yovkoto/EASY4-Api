@@ -1,17 +1,5 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Security.Cryptography.X509Certificates;
-    using System.ServiceModel;
-    using System.ServiceModel.Channels;
-    using System.Text;
-    using System.Threading.Tasks;
-    using System.Xml;
-    using System.Xml.Serialization;
-    using System.Xml.XPath;
     using AutoMapper;
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
@@ -39,6 +27,18 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Serilog;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Security.Cryptography.X509Certificates;
+    using System.ServiceModel;
+    using System.ServiceModel.Channels;
+    using System.Text;
+    using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
+    using System.Xml.XPath;
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EContractSummaryUseCase

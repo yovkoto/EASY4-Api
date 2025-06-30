@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Domain.Email;
     using MassTransit;
+    using System.Threading.Tasks;
 
     public class EmailSenderConsumer(IEmailService emailService) : IConsumer<EmailSenderMessageRequest>
     {

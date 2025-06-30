@@ -1,13 +1,11 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
+    using System;
+    using System.Threading.Tasks;
 
     public class LogWebRequestConsumer : IConsumer<LogWebRequest>
     {

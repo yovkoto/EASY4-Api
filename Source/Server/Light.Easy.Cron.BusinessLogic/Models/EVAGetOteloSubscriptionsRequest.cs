@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic.Models
 {
-    using System.Collections.Generic;
     using Light.Easy.Brand.BusinessLogic;
+    using System.Collections.Generic;
 
     public class EVAGetOteloSubscriptionsRequest : ApiRequest
     {

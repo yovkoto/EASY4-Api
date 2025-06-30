@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Shared.Error;
     using System;
     using System.Collections.Generic;
     using System.Globalization;
     using System.Linq;
     using System.Reflection;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
 
     public static class CsvMapper

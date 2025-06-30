@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess;
     using Light.Easy.Osf.Domain.VVL;
     using Microsoft.EntityFrameworkCore;
     using OfficeOpenXml;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class TippService : ITippService
     {

@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Brand.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Net.Http;
-    using System.Security.Principal;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Security.Principal;
 
     public interface IApiRequest
     {

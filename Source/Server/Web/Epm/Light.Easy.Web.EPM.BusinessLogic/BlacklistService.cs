@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.EPM.Abstractions;
     using Light.Easy.Web.EPM.Domain.Filter;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class BlacklistService : IBlacklistService
     {

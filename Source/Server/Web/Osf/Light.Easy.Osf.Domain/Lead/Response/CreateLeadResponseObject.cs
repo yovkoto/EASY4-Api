@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Response
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Models;
+    using System.Collections.Generic;
 
     public class CreateLeadResponseObject : IApiError
     {

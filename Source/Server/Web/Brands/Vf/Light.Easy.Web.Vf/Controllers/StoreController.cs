@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Vf.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Store.Web;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     public class StoreController : WebStoreController
     {

@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Bridge.Abstractions
 {
-    using System.Collections.Concurrent;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Bridge.Domain.Response;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IBridgeService : IContainerService
     {

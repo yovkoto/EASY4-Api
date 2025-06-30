@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Web.Utils.ConfigMap
 {
-    using System.Collections.Concurrent;
-    using System.IO;
-    using System.Reflection;
     using Microsoft.Extensions.FileProviders;
     using Microsoft.Extensions.FileProviders.Internal;
     using Microsoft.Extensions.FileProviders.Physical;
     using Microsoft.Extensions.Primitives;
+    using System.Collections.Concurrent;
+    using System.IO;
+    using System.Reflection;
 
     /// <summary>
     /// Simple <see cref="IFileProvider"/> implementation using config maps as source

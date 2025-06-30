@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
@@ -15,6 +14,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     [Route("[controller]/order")]
     [Authorize(Policy = Policies.Authenticated)]

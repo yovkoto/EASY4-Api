@@ -1,13 +1,8 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Reflection;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
-    using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
@@ -15,10 +10,12 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Support.Domain.Models;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
 

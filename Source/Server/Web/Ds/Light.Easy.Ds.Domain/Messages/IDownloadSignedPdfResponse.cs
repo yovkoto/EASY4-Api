@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Ds.Domain.Messages
 {
-    using System.Collections.Generic;
     using MassTransit;
+    using System.Collections.Generic;
 
     public interface IDownloadSignedPdfResponse
     {

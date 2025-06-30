@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
 
     public class PreactiveCard : BaseModelContext<string>, IContainsError
     {

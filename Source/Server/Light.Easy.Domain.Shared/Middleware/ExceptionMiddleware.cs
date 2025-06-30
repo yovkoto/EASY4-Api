@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Models;
@@ -11,10 +8,12 @@
     using Light.Easy.Domain.Shared.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Sentry;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public static class ExceptionMiddlewareExtensions
     {

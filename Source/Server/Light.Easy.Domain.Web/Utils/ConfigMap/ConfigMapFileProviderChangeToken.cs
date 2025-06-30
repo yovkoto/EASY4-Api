@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Web.Utils.ConfigMap
 {
+    using Microsoft.Extensions.Primitives;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Security.Cryptography;
     using System.Threading;
-    using Microsoft.Extensions.Primitives;
     using Timer = System.Threading.Timer;
 
     public sealed class ConfigMapFileProviderChangeToken : IChangeToken, IDisposable

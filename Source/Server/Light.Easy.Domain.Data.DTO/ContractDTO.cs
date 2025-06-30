@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
 
     public class ContractDTO : BaseModelContext<int>, IContainsError
     {

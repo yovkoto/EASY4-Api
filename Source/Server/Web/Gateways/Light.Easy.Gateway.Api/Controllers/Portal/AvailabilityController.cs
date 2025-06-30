@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
@@ -16,6 +15,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("portal/[controller]")]

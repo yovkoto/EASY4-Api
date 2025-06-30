@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
@@ -14,6 +11,9 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class LogJournalConsumer : IConsumer<JournalBusRequest>
     {

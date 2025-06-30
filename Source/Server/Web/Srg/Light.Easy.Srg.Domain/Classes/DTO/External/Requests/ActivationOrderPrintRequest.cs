@@ -1,19 +1,18 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Requests
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Srg.Domain.Classes.DTO.External.Requests.XML;
     using Light.Easy.Models.DTO.Booking;
-    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Srg.Domain.Classes.DTO.External.Requests.XML;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
     using System.Net.Http;
+    using System.Xml.Serialization;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ActivationOrderPrintRequest : ApiRequest
     {

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
 
     public class TopupDTO
     {

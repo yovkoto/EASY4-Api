@@ -1,18 +1,18 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic
 {
-    using System.Runtime.CompilerServices;
-    using Light.Easy.Fibre.Domain.Enumerations;
-    using Light.Easy.Fibre.Domain.Classes.Exceptions;
-    using System.IO.Compression;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules;
-    using Newtonsoft.Json;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
+    using Light.Easy.Fibre.Domain.Enumerations;
+    using Newtonsoft.Json;
+    using System.IO.Compression;
+    using System.Runtime.CompilerServices;
 
     public static class StaticResourcesShim
     {

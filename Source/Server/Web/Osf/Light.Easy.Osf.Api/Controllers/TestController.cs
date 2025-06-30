@@ -1,12 +1,5 @@
 namespace Light.Easy.Osf.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Reflection;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Web.Mvc;
@@ -17,12 +10,18 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.Domain.PcatEx;
     using Light.Easy.Osf.Domain.SessionModels;
     using Light.Easy.Osf.Domain.Settings;
-    using Light.Easy.Web.Log.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Reflection;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController

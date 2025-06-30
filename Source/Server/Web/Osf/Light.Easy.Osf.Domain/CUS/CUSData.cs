@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Osf.Domain.CUS
 {
+    using Light.Easy.Osf.Domain.Base;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
     using System;
     using System.Runtime.Serialization;
-    using Light.Easy.Osf.Domain.Base;
-    using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Microsoft.AspNetCore.Mvc.ModelBinding;
 
     public class CUSData : BaseOsfRequestModel
     {

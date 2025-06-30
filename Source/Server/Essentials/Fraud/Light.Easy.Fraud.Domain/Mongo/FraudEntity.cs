@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Common.Vodafone;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
     using System.ComponentModel.DataAnnotations;

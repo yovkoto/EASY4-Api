@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Requests.XML
 {
+    using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using System;
 
     [Serializable]
     [XmlRoot(ElementName = "product-and-location")]
@@ -42,7 +42,7 @@
         public List<ValidatedPhoneNumber> ExistingPhoneNumbers { get; set; }
     }
 
-    [Serializable()]    
+    [Serializable()]
     public class ValidatedPhoneNumber
     {
         [XmlElement("number")]

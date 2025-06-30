@@ -1,11 +1,11 @@
 namespace Light.Easy.Domain.Web.JsonConverters
 {
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Security.Claims;
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
 
     public class JsonClaimsPrincipalConverter : JsonConverter
     {

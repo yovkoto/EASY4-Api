@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Request.External
 {
-    using System.Collections.Generic;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public class SearchLeadExternalRequest
     {

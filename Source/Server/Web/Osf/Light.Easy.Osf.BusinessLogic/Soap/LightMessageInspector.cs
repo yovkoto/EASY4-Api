@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Soap
 {
+    using Microsoft.Extensions.Logging;
     using System;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
     using System.ServiceModel.Dispatcher;
-    using Microsoft.Extensions.Logging;
 
     public class LightMessageInspector : IClientMessageInspector
     {

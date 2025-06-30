@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic.Models
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class EVAGetOteloSubscriptionsResponse : Base, IApiResponse<DataRaw>
     {

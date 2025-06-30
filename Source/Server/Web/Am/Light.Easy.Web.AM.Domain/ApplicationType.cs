@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
+    using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
-    using Light.Easy.Domain.Data.Base;
 
     public class ApplicationType : BaseEntityName<Guid>
     {

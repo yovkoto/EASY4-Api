@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Filter
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
+    using System.Collections.Generic;
 
     public class UserSubFilterCriteria : FilterCriteriaPagination
     {

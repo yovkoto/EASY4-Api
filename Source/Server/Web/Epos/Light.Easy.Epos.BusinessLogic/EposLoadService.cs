@@ -1,15 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain.Model;
-    using Newtonsoft.Json;
-
     //public class EposLoadService : ICacheHash, IEposLoadService
     //{
     //    private const int FiveMinutes = 5;

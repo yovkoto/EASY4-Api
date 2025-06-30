@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Common.Models
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using MongoDB.Bson.Serialization.Attributes;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using System.Collections.Generic;
 
     /*
 {"type":"http:\\\/\\\/www.w3.org\\\/Protocols\\\/rfc2616\\\/rfc2616-sec10.html",

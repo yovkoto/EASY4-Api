@@ -1,19 +1,9 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Messaging;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
@@ -27,10 +17,9 @@
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Osf.Domain.GetNBAModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
+    using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Settings;
-    using Light.Easy.Osf.Domain.VVL;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
-    using LigReference;
     using MassTransit.Initializers;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
@@ -38,11 +27,13 @@
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
-    using System.Globalization;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Osf.Domain.Lead.Request.App;
-    using System.Drawing.Drawing2D;
-    using Light.Easy.Osf.Domain.Lead.Response;
 
     public class OsfCustomerService : IOsfCustomerService
     {
@@ -130,7 +121,7 @@
 
                 if (needNba && brand == BrandKeys.Vodafone)
                 {
-                   await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
+                    await this.LoadNBA(brand, res, context.Principal.VoId, context.Principal);
                 }
             }
 
@@ -174,13 +165,13 @@
 
             logger.LogInformation($"Trying to log customer {JsonConvert.SerializeObject(data)}");
 
-            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null, null,EOsfCasheType.AwsAuthToken);
+            var resp = await this.httpHelperService.MakeRequest<CUSResponse>(data, this.settings.CUSAnonymized, null, null, EOsfCasheType.AwsAuthToken);
 
             if (resp.Ok)
             {
                 var dataCus = JsonConvert.DeserializeObject<CUSResponse>(resp.Data.ToString()
                                                                          ?? throw new EasyException(ValidationMessages.CUSNotFound));
-                if(dataCus.Response == null)
+                if (dataCus.Response == null)
                 {
                     throw new EasyException(ValidationMessages.CUSNotFound, dataCus.message);
                 }

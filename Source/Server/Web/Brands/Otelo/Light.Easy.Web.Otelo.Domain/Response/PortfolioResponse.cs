@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    using System.Linq;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Request;
+    using System.Linq;
 
     public class PortfolioResponse : OteloBaseResponse, IApiAfterApply, IApiResponse<BookableProducts>
     {

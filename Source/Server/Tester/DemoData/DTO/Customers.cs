@@ -1,11 +1,6 @@
 ﻿namespace DemoData.DTO
 {
-    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Models.DTO.Booking;
-    using System;
-    using System.Collections.Generic;
-    using System.Runtime.CompilerServices;
-    using System.Text;
     using TestData;
 
     [Mock(Address = "/customers", IsContainer = true)]

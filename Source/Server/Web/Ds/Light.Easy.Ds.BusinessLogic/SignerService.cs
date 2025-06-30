@@ -4,12 +4,6 @@
 
 namespace Light.Easy.Ds.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
@@ -44,10 +38,15 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Threading.Tasks;
     using static Easy.Domain.Common.Constants;
     using Constants = Light.Easy.Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Light.Easy.Ds.Domain.Dtos.IdNow.DownloadSignedPdfResponse;
@@ -322,7 +321,8 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var entity = await this.LoadArchive(model.OrderId);
 
-            return await this.repo.ModifyAsync(model.OrderId, Defaults.NA, (m) => {
+            return await this.repo.ModifyAsync(model.OrderId, Defaults.NA, (m) =>
+            {
                 if (model.Type == EVerifyType.ReceiveUi)
                 {
                     m.ReceiveUi = model.Date;
@@ -350,7 +350,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (isFetch)
             {
-                if (order.Data.Contract == null) {
+                if (order.Data.Contract == null)
+                {
                     order.Data.Contract = new ContractDTO() { };
                 }
 
@@ -468,7 +469,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (config.Backup.HasFlag(EDsBackups.Light) && archiveStrategy.HasFlag(EDsBackups.Light))
             {
-                DsBridgeRequest body = new ()
+                DsBridgeRequest body = new()
                 {
                     FileName = model.GetFilename(),
                     Content = JsonConvert.SerializeObject(model)

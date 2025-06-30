@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System.Net;
-    using System.Threading.Tasks;
-    using System.Xml;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Net;
+    using System.Threading.Tasks;
+    using System.Xml;
 
     [AllowAnonymous]
 

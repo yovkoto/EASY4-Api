@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.EPM.Domain.Messages
 {
-    using System;
     using Light.Easy.ContractSummary.Domain;
+    using System;
 
     public interface ILoadBasketRequest
     {

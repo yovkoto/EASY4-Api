@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Models;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
 
     public class LeadSearchRecordBase : ContainsErrorBase, IApiError
     {

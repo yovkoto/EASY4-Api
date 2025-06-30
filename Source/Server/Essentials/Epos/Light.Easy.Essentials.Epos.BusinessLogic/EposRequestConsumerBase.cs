@@ -1,14 +1,11 @@
 ﻿namespace Light.Easy.Essentials.Epos.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common.Extensions;
 
     public abstract class EposRequestConsumerBase<T> : RequestConsumerBase<T>, IConsumer<T>
         where T : class

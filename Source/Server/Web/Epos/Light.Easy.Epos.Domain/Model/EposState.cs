@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Epos.Domain.Model
 {
-    using System;
     using MassTransit;
     using MongoDB.Bson.Serialization;
     using MongoDB.Bson.Serialization.Serializers;
+    using System;
 
     public class EposState : SagaStateMachineInstance, ISagaVersion
     {

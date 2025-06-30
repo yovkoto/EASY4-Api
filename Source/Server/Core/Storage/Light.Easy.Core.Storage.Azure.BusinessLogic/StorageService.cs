@@ -2,10 +2,6 @@
 
 namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading.Tasks;
     using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
@@ -13,6 +9,10 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
     using Light.Easy.Core.Storage.Azure.Domain;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading.Tasks;
 
     public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<IStorageService> logger)
         : IStorageService, ICommonStorageService
@@ -177,7 +177,7 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 
         private BlobServiceClient CreateBlobServiceClient()
         {
-            StorageSharedKeyCredential credential = new (this.settings.BlobName, this.settings.BlobKey);
+            StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
 
             return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }

@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -13,6 +11,8 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     [Authorize(Policy = Policies.Authenticated)]
     [Route("user/substitution/[action]")]

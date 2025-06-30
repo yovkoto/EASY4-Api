@@ -1,8 +1,7 @@
 ﻿namespace Light.Easy.Domain.Abstractions
 {
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
+    using System.Collections.Generic;
 
     public interface ICollectable<T>
     {

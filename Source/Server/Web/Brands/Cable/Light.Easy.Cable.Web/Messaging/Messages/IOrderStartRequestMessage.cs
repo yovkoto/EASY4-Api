@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
-    using System;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
+    using System;
 
     public interface IOrderStartRequestMessage : ICableBaseMessage
     {

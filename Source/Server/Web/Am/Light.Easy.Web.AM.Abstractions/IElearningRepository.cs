@@ -5,6 +5,6 @@
 
     public interface IELearningRepository : IReadWriteRepository<ELearning>
     {
-        
+
     }
 }

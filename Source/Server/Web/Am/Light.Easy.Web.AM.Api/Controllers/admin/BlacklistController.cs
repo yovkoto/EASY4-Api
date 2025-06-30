@@ -1,32 +1,14 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.Am.Domain.DTO;
-    using Light.Easy.Web.AM.Domain.Filter;
-    using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Models;
+    using System.Threading.Tasks;
 
     [Route("~/admin/[controller]/[action]")]
     [Authorize(Roles = Roles.PortalAdministrator)]

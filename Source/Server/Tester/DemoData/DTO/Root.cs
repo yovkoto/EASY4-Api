@@ -1,8 +1,5 @@
 ﻿namespace DemoData.DTO
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using TestData;
     using TestData.DTO;
 

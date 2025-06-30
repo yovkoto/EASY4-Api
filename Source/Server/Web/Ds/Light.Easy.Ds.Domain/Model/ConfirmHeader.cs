@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Ds.Domain.Model
 {
+    using Light.Easy.Domain.Common.Utils;
     using System;
     using System.Text;
     using System.Xml.Serialization;
-    using Light.Easy.Domain.Common.Utils;
 
     [Serializable]
     public class ConfirmHeader

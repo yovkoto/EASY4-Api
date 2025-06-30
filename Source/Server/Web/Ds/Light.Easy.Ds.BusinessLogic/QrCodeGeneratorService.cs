@@ -6,7 +6,6 @@ namespace Light.Easy.Ds.BusinessLogic
 {
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using QRCoder;
-    using System;
 
     internal class QrCodeGeneratorService : IQrCodeGeneratorService
     {

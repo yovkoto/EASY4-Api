@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Domain.Web
 {
-    using System;
-    using System.Reflection;
     using Azure.Identity;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
@@ -12,6 +10,8 @@
     using Sentry;
     using Serilog;
     using Serilog.Events;
+    using System;
+    using System.Reflection;
 
     public class ProgramBase
     {

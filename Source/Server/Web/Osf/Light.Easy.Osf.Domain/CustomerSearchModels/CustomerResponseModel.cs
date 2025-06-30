@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Osf.Domain.Common;
+    using System.Collections.Generic;
 
     public class CustomerResponseModel : OsfErrorRequestModel
     {

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Gateway.Domain.Support.Messages
 {
+    using Light.Easy.Web.EPM.Domain;
     using System;
     using System.Collections.Generic;
-    using Light.Easy.Web.EPM.Domain;
 
     public class GetBrandsCacheShared
     {

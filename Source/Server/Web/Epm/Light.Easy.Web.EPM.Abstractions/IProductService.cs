@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.EPM.DataAccess.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.EPM.Domain.Filter;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IProductService : IReadWriteService<Product>
     {

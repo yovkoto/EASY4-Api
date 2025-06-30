@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Light.Easy.Osf.Domain.Settings;
     using Newtonsoft.Json;
+    using System.Threading.Tasks;
 
     public interface IHttpHelperService
     {

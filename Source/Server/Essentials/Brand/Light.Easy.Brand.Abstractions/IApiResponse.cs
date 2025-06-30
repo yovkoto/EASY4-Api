@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Brand.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Net;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
+    using System.Collections.Generic;
+    using System.Net;
 
     public delegate void ProcessCustomResponseDelegate(IApiRequest apiRequest);
 

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
     using MongoDB.Driver;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IMongoService
     {

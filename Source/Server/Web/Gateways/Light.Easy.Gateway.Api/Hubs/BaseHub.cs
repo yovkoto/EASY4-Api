@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Gateway.Api.Hubs
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class BaseHub<T> : Hub, IBaseHub<T>
         where T : Hub

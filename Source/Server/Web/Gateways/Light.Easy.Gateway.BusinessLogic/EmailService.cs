@@ -1,13 +1,10 @@
 ﻿namespace Light.Easy.Gateway.BusinessLogic
 {
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Domain.Email;
-    using Microsoft.Extensions.Configuration;
-    using System;
     using System.Collections;
     using System.IO;
     using System.Linq;
@@ -37,7 +34,7 @@
             this.fromAddress = fromAddress;
             this.host = host;
             this.port = port;
-            this.username = username; 
+            this.username = username;
             this.password = password;
         }
 
@@ -132,7 +129,7 @@
 
                 await smtp.SendMailAsync(mailMessage);
             }
-            
+
             return mailMessage;
         }
 

@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
-    using System;
-    using System.IO;
-    using System.Threading.Tasks;
     using Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -17,6 +14,9 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.IO;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]
@@ -116,7 +116,8 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Status(string id, int value)
         {
-            _ = await this.eposContext.Balancer.ChangeAsync(id, (c) => {
+            _ = await this.eposContext.Balancer.ChangeAsync(id, (c) =>
+            {
                 c.Status.AddRemove<EServiceStatus>((EServiceStatus)value);
             });
 

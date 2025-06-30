@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Models.CheckAvailability
 {
-    using System;
-    using System.Collections.Generic;
-
     //public class AvailabilityRequest : BusOperationBase
     //{
     //    public Address Address { get; set; }

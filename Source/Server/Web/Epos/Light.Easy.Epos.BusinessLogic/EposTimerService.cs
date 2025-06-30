@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
+    using Light.Easy.Essentials.Epos.Domain.Web;
+    using Microsoft.Extensions.Hosting;
     using System;
     using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
-    using Light.Easy.Essentials.Epos.Domain.Web;
-    using Microsoft.Extensions.Hosting;
     using Timer = System.Threading.Timer;
 
     public class EposTimerService : IHostedService
@@ -52,7 +52,8 @@
         {
             foreach (var file in files)
             {
-                await this.eposContext.ModifyFileAsync(file.Id, (x) => {
+                await this.eposContext.ModifyFileAsync(file.Id, (x) =>
+                {
                     x.Status = (int)EEposFileStatus.Retry;
                 });
 

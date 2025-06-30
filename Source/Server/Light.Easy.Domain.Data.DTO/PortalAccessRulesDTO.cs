@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using System;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using System;
 
     public class PortalAccessRulesDTO : BaseModelContext<int>, IContainsError
     {

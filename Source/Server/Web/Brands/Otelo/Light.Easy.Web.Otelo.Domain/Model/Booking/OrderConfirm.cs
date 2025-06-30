@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
-    using System;
     using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
+    using System;
 
     /// <summary>
     /// Model to be used to confirm an otelo order

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Log.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Domain.Shared.Models;
@@ -8,11 +7,11 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Web.Log.Abstractions;
-    using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Filter;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]

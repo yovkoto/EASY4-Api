@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Domain.Messaging.Requests
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using MassTransit;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class PortfolioBusReqState : IBusOperation, SagaStateMachineInstance, ISagaVersion
     {

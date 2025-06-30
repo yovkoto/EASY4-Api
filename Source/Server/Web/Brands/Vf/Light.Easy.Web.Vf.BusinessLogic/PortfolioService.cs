@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
-    using System.Security.Principal;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Store.Web;
+    using System.Security.Principal;
 
     public class PortfolioService : IPortfolioService
     {

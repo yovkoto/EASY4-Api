@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer
 {
     using Light.Easy.Domain.Common.Enums;
-    using System.ComponentModel.DataAnnotations;
-    using System;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
+    using System;
+    using System.ComponentModel.DataAnnotations;
 
     [Serializable]
     public class ActivationMnp
