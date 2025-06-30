@@ -64,10 +64,10 @@ public static class ConfigurationBuilder
 
             var config = new MicroserviceConfigurationRow()
             {
-                Project = properties[0],
-                ContainerName = properties[1],
-                Port = int.Parse(properties[2]),
-                Environments = ExtractEnvironmentsFromString(properties[3])
+                ContainerName = properties[0],
+                Port = int.Parse(properties[1]),
+                Environments = ExtractEnvironmentsFromString(properties[2]),
+                ApiProject = properties[3]
             };
 
             result.Add(config);
@@ -89,7 +89,8 @@ public static class ConfigurationBuilder
             var config = new EnvironmentConfigurationInfo()
             {
                 Environment = (Environments)Enum.Parse(typeof(Environments), properties[0], ignoreCase: true),
-                DeploymentYamlDestination = properties[1]
+                DeploymentYamlDestination = properties[1],
+                DockerComposeDestination = properties[2]
             };
 
             result.Add(config);
@@ -208,15 +209,44 @@ public static class ConfigurationBuilder
         }
     }
 
+    private static Dictionary<string, List<string>> ParseDataSourceConfiguration(string rawSection)
+    {
+        var result = new Dictionary<string, List<string>>();
+
+        var preProcessed = PreProcessConfigSection(rawSection);
+
+        foreach (var line in preProcessed)
+        {
+            var values = SplitTrim(line, ['\t']);
+
+            var dataSourceName = values[0];
+            var containers = SplitTrim(values[1], [',']);
+
+            foreach (var container in containers)
+            {
+                if (!result.ContainsKey(container))
+                {
+                    result.Add(container, new List<string>());
+                }
+
+                result[container].Add(dataSourceName);
+            }
+        }
+
+        return result;
+    }
+
     public static ConfigurationInfo BuildConfiguration(
                                                         string msConfigSection,
                                                         string envConfigSection,
-                                                        string perEnvConfigSection
+                                                        string perEnvConfigSection,
+                                                        string dataSourceConfigSection
                                                       )
     {
         var allMsConfigurationRows = ParseMicroserviceConfiguration(msConfigSection);
         var allEnvConfigs = ParseEnvironmentConfiguration(envConfigSection);
         var perEnvironmentConfig = ParsePerEnvironmentContainerConfigurations(perEnvConfigSection);
+        var containersToDataSources = ParseDataSourceConfiguration(dataSourceConfigSection);
 
         var validEnvironments = ValidEnvironments;
 
@@ -230,13 +260,20 @@ public static class ConfigurationBuilder
 
                 if (currentEnvConfig != null)
                 {
+                    var containerName = msConfigRow.ContainerName;
+
                     var msConfigInfo = new MicroserviceConfigurationInfo()
                     {
                         Environment = env,
-                        Project = msConfigRow.Project,
+                        ApiProject = msConfigRow.ApiProject,
                         ContainerName = msConfigRow.ContainerName,
                         Port = msConfigRow.Port
                     };
+
+                    if (containersToDataSources.ContainsKey(containerName))
+                    {
+                        msConfigInfo.DataSources = containersToDataSources[containerName].ToArray();
+                    }
 
                     currentEnvConfig.MicroservicesConfiguration.Add(msConfigInfo);
                 }
