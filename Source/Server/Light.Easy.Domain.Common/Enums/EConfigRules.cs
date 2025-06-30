@@ -49,6 +49,12 @@
         /// <summary>
         /// If set the allowed to can use stage environment for some voids only
         /// </summary>
-        StagingAllowed = 512
+        StagingAllowed = 512,
+
+        /// <summary>
+        /// If set skip mtan validation
+        /// </summary>]
+        SkipMtan = 1024
+
     }
 }
