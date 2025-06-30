@@ -64,10 +64,10 @@ public static class ConfigurationBuilder
 
             var config = new MicroserviceConfigurationRow()
             {
-                Project = properties[0],
-                ContainerName = properties[1],
-                Port = int.Parse(properties[2]),
-                Environments = ExtractEnvironmentsFromString(properties[3])
+                ContainerName = properties[0],
+                Port = int.Parse(properties[1]),
+                Environments = ExtractEnvironmentsFromString(properties[2]),
+                ApiProject = properties[3]
             };
 
             result.Add(config);
@@ -89,7 +89,8 @@ public static class ConfigurationBuilder
             var config = new EnvironmentConfigurationInfo()
             {
                 Environment = (Environments)Enum.Parse(typeof(Environments), properties[0], ignoreCase: true),
-                DeploymentYamlDestination = properties[1]
+                DeploymentYamlDestination = properties[1],
+                DockerComposeDestination = properties[2]
             };
 
             result.Add(config);
@@ -233,7 +234,7 @@ public static class ConfigurationBuilder
                     var msConfigInfo = new MicroserviceConfigurationInfo()
                     {
                         Environment = env,
-                        Project = msConfigRow.Project,
+                        ApiProject = msConfigRow.ApiProject,
                         ContainerName = msConfigRow.ContainerName,
                         Port = msConfigRow.Port
                     };
