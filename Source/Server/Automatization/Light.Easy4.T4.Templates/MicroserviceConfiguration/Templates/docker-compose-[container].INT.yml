@@ -1,5 +1,6 @@
+
   easy4-[[[CONTAINER NAME]]]:
-    container_name: easy4-[[[CONTAINER NAME]]]
+    container_name: "easy4-[[[CONTAINER NAME]]]"
     image: lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
     build:
       context: .
@@ -9,6 +10,7 @@
         - lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
       args:
         - BuildPathSuffix=./Web/[[[API C# ApiProject PATH]]]/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -28,4 +30,3 @@
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}

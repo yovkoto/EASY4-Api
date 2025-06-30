@@ -1,6 +1,18 @@
+# THIS YAML FILE IS AUTOMATICALLY GENERATED. 
+# ANY CHANGES TO IT WILL BE LOST ON NEXT GENERATION RUN.
+# EDITS MUST BE MADE TO THE T4 TEMPLATE FILE:
+#
+# Automatization/MicroserviceConfiguration/MicroserviceConfigurationGenerator.tt.
+#
+# GENERAL CHANGES MUST BE MADE TO TEMPLATE FILES LOCATED AT:
+#
+# Automatization/MicroserviceConfiguration/Templates.
+#
+# SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.
 version: "3.2"
 
 services:
+
   easy4-storage:
     container_name: "easy4-storage"
     image: lightds.azurecr.io/easy4-storage:${TAG}
@@ -12,6 +24,7 @@ services:
         - lightds.azurecr.io/easy4-storage:${TAG}
       args:
         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -45,6 +58,7 @@ services:
         - lightds.azurecr.io/easy4-store:${TAG}
       args:
         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -111,6 +125,7 @@ services:
         - lightds.azurecr.io/easy4-fibre:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Fibre/Light.Easy.Fibre.Web/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -142,6 +157,7 @@ services:
         - lightds.azurecr.io/easy4-support:${TAG}
       args:
         - BuildPathSuffix=./Web/Support/Light.Easy.Web.Support.Api/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -173,6 +189,7 @@ services:
         - lightds.azurecr.io/easy4-cable:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -204,6 +221,7 @@ services:
         - lightds.azurecr.io/easy4-otelo:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -223,12 +241,12 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+      - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
 
   easy4-gateway:
-    container_name: easy4-gateway
+    container_name: "easy4-gateway"
     image: lightds.azurecr.io/easy4-gateway:${TAG}
     build:
       context: .
@@ -238,6 +256,7 @@ services:
         - lightds.azurecr.io/easy4-gateway:${TAG}
       args:
         - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -259,7 +278,7 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-epm:
-    container_name: easy4-epm
+    container_name: "easy4-epm"
     image: lightds.azurecr.io/easy4-epm:${TAG}
     build:
       context: .
@@ -269,6 +288,7 @@ services:
         - lightds.azurecr.io/easy4-epm:${TAG}
       args:
         - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -291,7 +311,7 @@ services:
       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
   easy4-scim:
-    container_name: easy4-scim
+    container_name: "easy4-scim"
     image: lightds.azurecr.io/easy4-scim:${TAG}
     build:
       context: .
@@ -301,6 +321,7 @@ services:
         - lightds.azurecr.io/easy4-scim:${TAG}
       args:
         - BuildPathSuffix=./Web/Scim/Light.Easy.Scim.Web/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -320,10 +341,9 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
   easy4-srg:
-    container_name: easy4-srg
+    container_name: "easy4-srg"
     image: lightds.azurecr.io/easy4-srg:${TAG}
     build:
       context: .
@@ -333,6 +353,7 @@ services:
         - lightds.azurecr.io/easy4-srg:${TAG}
       args:
         - BuildPathSuffix=./Web/Srg/Light.Easy.Srg.Web/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -352,10 +373,9 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
   easy4-epos:
-    container_name: easy4-epos
+    container_name: "easy4-epos"
     image: lightds.azurecr.io/easy4-epos:${TAG}
     build:
       context: .
@@ -365,6 +385,7 @@ services:
         - lightds.azurecr.io/easy4-epos:${TAG}
       args:
         - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -386,7 +407,7 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-log:
-    container_name: easy4-log
+    container_name: "easy4-log"
     image: lightds.azurecr.io/easy4-log:${TAG}
     build:
       context: .
@@ -396,6 +417,7 @@ services:
         - lightds.azurecr.io/easy4-log:${TAG}
       args:
         - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -417,39 +439,8 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
 
-  #easy4-maps:
-  #  tags: lightds.azurecr.io/easy4-maps:${TAG}
-  #  container_name: easy4-maps
-  #  build:
-  #    context: .
-  #    dockerfile: ./Web/Maps/Light.Easy.Maps.Api/Dockerfile
-  #    tags: 
-  #      - lightds.azurecr.io/easy4-maps:latest
-  #      - lightds.azurecr.io/easy4-maps:${TAG}
-  #    args:
-  #      - BuildPathSuffix=./Web/Maps/Light.Easy.Maps.Api/bin/Release/net8.0
-  #  networks:
-  #    backend:
-  #  ports:
-  #    - "5013"
-  #  labels:
-  #    kompose.image-pull-policy: Always
-  #    co.elastic.logs/json.keys_under_root: 'true'
-  #  environment:
-  #    - ASPNETCORE_ENVIRONMENT=Test
-  #    - ASPNETCORE_URLS=http://+:5013
-  #    - Easy__Global__Bus__BrokerType=AzureServiceBus
-  #    - Easy__Global__Bus__MessageData__Type=InMemory
-  #    - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-  #    - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-  #    - Easy__Global__Bus__Connection__Url=${BUS_URL}
-  #    - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-  #    - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-  #    - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-  #    - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
   easy4-am:
-    container_name: easy4-am
+    container_name: "easy4-am"
     image: lightds.azurecr.io/easy4-am:${TAG}
     build:
       context: .
@@ -459,6 +450,7 @@ services:
         - lightds.azurecr.io/easy4-am:${TAG}
       args:
         - BuildPathSuffix=./Web/Am/Light.Easy.Web.AM.Api/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -480,7 +472,7 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-io:
-    container_name: easy4-io
+    container_name: "easy4-io"
     image: lightds.azurecr.io/easy4-io:${TAG}
     build:
       context: .
@@ -490,6 +482,7 @@ services:
         - lightds.azurecr.io/easy4-io:${TAG}
       args:
         - BuildPathSuffix=./Web/Io/Light.Easy.Web.IO.Api/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -511,7 +504,7 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-cron:
-    container_name: easy4-cron
+    container_name: "easy4-cron"
     image: lightds.azurecr.io/easy4-cron:${TAG}
     build:
       context: .
@@ -521,6 +514,7 @@ services:
         - lightds.azurecr.io/easy4-cron:${TAG}
       args:
         - BuildPathSuffix=./Web/Cron/Light.Easy.Web.Cron.Api/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:
@@ -542,16 +536,17 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-ds:
+    container_name: "easy4-ds"
     image: lightds.azurecr.io/easy4-ds:${TAG}
-    container_name: easy4-ds
     build:
       context: .
       dockerfile: ./Web/Ds/Light.Easy.Ds.Api/Dockerfile
       tags: 
-      - lightds.azurecr.io/easy4-ds:latest
-      - lightds.azurecr.io/easy4-ds:${TAG}
+        - lightds.azurecr.io/easy4-ds:latest
+        - lightds.azurecr.io/easy4-ds:${TAG}
       args:
         - BuildPathSuffix=./Web/Ds/Light.Easy.Ds.Api/bin/Release/net8.0
+    restart: "always"
     networks:
       backend:
     ports:

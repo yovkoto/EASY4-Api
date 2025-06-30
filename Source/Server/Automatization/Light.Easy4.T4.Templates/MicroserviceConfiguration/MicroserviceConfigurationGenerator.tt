@@ -38,24 +38,24 @@ T4 loaded.
 #			|		|  or just ALL).	|
 
 
-epm				5001	ALL					Epm/Light.Easy.Web.EPM.Api	
+storage			5010	ALL					Storage/Light.Easy.Storage.Web
 store			5002	ALL					Store/Light.Easy.Web.Store	
+osf				5006	ALL					Osf/Light.Easy.Osf.Api
+fibre			5018	ALL					Brands/Fibre/Light.Easy.Fibre.Web
+support			5019	ALL					Support/Light.Easy.Web.Support.Api
+cable			5008	ALL					Brands/Cable/Light.Easy.Cable.Web
 otelo			5003	ALL					Brands/Otelo/Light.Easy.Web.Otelo
 gateway			5005	ALL					Gateways/Light.Easy.Gateway.Api
-osf				5006	ALL					Osf/Light.Easy.Osf.Api
-log				5007	ALL					Log/Light.Easy.Web.Log
-cable			5008	ALL					Brands/Cable/Light.Easy.Cable.Web
-am				5009	ALL					Am/Light.Easy.Web.AM.Api
-storage			5010	ALL					Storage/Light.Easy.Storage.Web
-epos			5012	ALL					Epos/Light.Easy.Epos.Web
-maps			5013	STG					Maps/Light.Easy.Maps.Api
-cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api
-ds				5016	ALL					Ds/Light.Easy.Ds.Api
-io				5017	ALL					Io/Light.Easy.Web.IO.Api
-fibre			5018	ALL					Light.Easy.Fibre.Web
-support			5019	ALL					Support/Light.Easy.Web.Support.Api
+epm				5001	ALL					Epm/Light.Easy.Web.EPM.Api	
 scim			5020	ALL					Scim/Light.Easy.Scim.Web
 srg				5021	ALL					Srg/Light.Easy.Srg.Web
+epos			5012	ALL					Epos/Light.Easy.Epos.Web
+log				5007	ALL					Log/Light.Easy.Web.Log
+am				5009	ALL					Am/Light.Easy.Web.AM.Api
+maps			5013	STG					Maps/Light.Easy.Maps.Api
+io				5017	ALL					Io/Light.Easy.Web.IO.Api
+cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api
+ds				5016	ALL					Ds/Light.Easy.Ds.Api
 ";
 
 #><# var environmentsDefinition = @"
@@ -85,6 +85,19 @@ Readiness_Probe:Timeout_Seconds		INT				1							*			*		*			*		*		*			*
 ";
 #>
 
+<# var dataSourceConfiguration = @"
+#Again, TAB-delimited
+
+#					|	Used by containers
+# DB Contexts		|	(comma-delimited)
+
+BookingDbContext		store, otelo 
+EpmDbContext			epm
+LogDbContext			log
+
+Blob storage			storage, store, otelo
+";#>
+
 Building configuration.
 
 <#
@@ -92,7 +105,8 @@ Building configuration.
 var config = ConfigurationBuilder.BuildConfiguration(
 														microserviceDefinition, 
 														environmentsDefinition,
-														perEnvironmentContainerDefinition
+														perEnvironmentContainerDefinition,
+														dataSourceConfiguration
 													);
 
 #>

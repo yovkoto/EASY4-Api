@@ -17,12 +17,6 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
 
         var dockerComposeDestination = base.EnvironmentConfiguration.DockerComposeDestination;
 
-        /*
-    public string DockerComposeMicroserviceSectionTemplate => $"docker-compose-[container].{this.Environment}.yml";
-    public string DockerComposeTemplate => $"docker-compose.{this.Environment}.yml";
-    public string DockerComposeDestination { get; set; }
-         */
-
         var perMicroserviceTemplateFileName = Internals.TemplateFile(base.EnvironmentConfiguration.DockerComposeMicroserviceSectionTemplate);
 
         var microserviceConfigSection = new List<string>();
@@ -33,15 +27,38 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
 
             var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);
 
-            var processorResult = processor.Apply();
+            var renderedConfigSection = processor.Apply().ToList();
 
-            microserviceConfigSection.AddRange(processorResult);
+            if (cfg.DataSources != null && cfg.DataSources.Any())
+            {
+                var hasBlobStorage = cfg
+                                        .DataSources
+                                        .Any(x => x == Internals.BlobStorageDataSourceName);
+
+                if (hasBlobStorage)
+                {
+                    renderedConfigSection.Add(Internals.BlobStorageDockerComposeLines);
+                }
+
+                var dbContexts = cfg
+                                    .DataSources
+                                    .Where(x => x != Internals.BlobStorageDataSourceName)
+                                    .ToList();
+
+                foreach (var dbContext in dbContexts)
+                {
+                    var line = $"      - ConnectionStrings__{dbContext}=${{ConnectionStrings__{dbContext}}}";
+                    renderedConfigSection.Add(line);
+                }
+            }
+
+            microserviceConfigSection.AddRange(renderedConfigSection);
         }
 
         var masterTemplateProcessor = new TemplateProcessor(
                                                                 Internals.TemplateFile
-                                                                    (base.EnvironmentConfiguration.DockerComposeTemplate), 
-                                                                microserviceConfigurationInfo: null, 
+                                                                    (base.EnvironmentConfiguration.DockerComposeTemplate),
+                                                                microserviceConfigurationInfo: null,
                                                                 microserviceConfigSection
                                                            );
         masterTemplateProcessor.ApplyAndSaveTo(base.EnvironmentConfiguration.DockerComposeDestination);
