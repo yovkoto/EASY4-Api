@@ -212,7 +212,7 @@ public static class ConfigurationBuilder
                         switch (rowTitle)
                         {
                             case "Configuration_Types":
-                                msConfigInfo.ConfigurationTypes = ExtractConfigurationTypesFromString(valueForContainerStr);
+                                msConfigInfo.ApplicableConfigurationTypes = ExtractConfigurationTypesFromString(valueForContainerStr);
                                 break;
 
                             case "Ingress:Service_Name":

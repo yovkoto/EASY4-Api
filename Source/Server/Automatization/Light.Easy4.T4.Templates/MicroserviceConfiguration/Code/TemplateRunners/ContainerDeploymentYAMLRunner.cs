@@ -26,7 +26,7 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
         //Delete all relevant files; That way, no longer needed yamls will be purged.
         var existingYamls = Directory.GetFiles(base.EnvironmentConfiguration.DeploymentYamlDestination, YamlFileName("*"));
 
-        foreach(var existing in existingYamls)
+        foreach (var existing in existingYamls)
         {
             File.Delete(existing);
         }
@@ -39,23 +39,21 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
             {
                 var cfg = configs[configIndex];
 
-                if (!cfg.ConfigurationTypes.Contains(ConfigurationTypes.ALL))
+                if (cfg.MustApplyConfiguration(ConfigurationTypes.Deployment))
                 {
-                    return;
+                    var generalDeploymentYamlTemplate = Internals.TemplateFile(base.EnvironmentConfiguration.DeploymentYamlTemplate);
+
+                    var customDeploymentTemplateName = generalDeploymentYamlTemplate.Replace("[container]", cfg.ContainerName);
+
+                    var processedDeploymentTemplate =
+                                                        File.Exists(customDeploymentTemplateName)
+                                                        ? customDeploymentTemplateName
+                                                        : generalDeploymentYamlTemplate;
+
+                    var processor = new TemplateProcessor(processedDeploymentTemplate, cfg);
+
+                    processor.ApplyAndSaveTo(Yaml(cfg.ContainerName));
                 }
-
-                var generalDeploymentYamlTemplate = Internals.TemplateFile(base.EnvironmentConfiguration.DeploymentYamlTemplate);
-
-                var customDeploymentTemplateName = generalDeploymentYamlTemplate.Replace("[container]", cfg.ContainerName);
-
-                var processedDeploymentTemplate = 
-                                                    File.Exists(customDeploymentTemplateName)
-                                                    ? customDeploymentTemplateName 
-                                                    : generalDeploymentYamlTemplate;
-
-                var processor = new TemplateProcessor(processedDeploymentTemplate, cfg);
-
-                processor.ApplyAndSaveTo(Yaml(cfg.ContainerName));
             });
 
             tasks[i] = task;

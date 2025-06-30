@@ -23,9 +23,9 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
         {
             var cfg = configs[i];
 
-            if (!cfg.ConfigurationTypes.Contains(ConfigurationTypes.ALL))
+            if (!cfg.MustApplyConfiguration(ConfigurationTypes.Docker))
             {
-                return;
+                continue;
             }
 
             var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);

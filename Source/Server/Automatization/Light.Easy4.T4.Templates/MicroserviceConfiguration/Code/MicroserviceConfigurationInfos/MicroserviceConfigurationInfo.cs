@@ -1,7 +1,11 @@
-﻿<#+
+﻿using System.Linq;
+
+<#+
 public class MicroserviceConfigurationInfo
 {
-    public ConfigurationTypes[] ConfigurationTypes { get; set; }
+    public ConfigurationTypes[] ApplicableConfigurationTypes { get; set; }
+    public bool MustApplyConfiguration(ConfigurationTypes configType) 
+        => ApplicableConfigurationTypes.Any(x => x == ConfigurationTypes.ALL || x == configType);
 
     public Environments Environment { get; set; }
     public string ContainerName { get; set; }

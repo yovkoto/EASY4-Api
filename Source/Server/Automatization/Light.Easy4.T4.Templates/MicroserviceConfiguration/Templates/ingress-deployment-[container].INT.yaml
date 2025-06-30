@@ -1,5 +1,4 @@
-      http:
-        paths:
+
           - path: "[[[INGRESS PATH]]]"
             pathType: [[[INGRESS PATH TYPE]]]
             backend:
