@@ -23,6 +23,12 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
         {
             var cfg = configs[i];
 
+            if (!(cfg.ConfigurationTypes.Contains(ConfigurationTypes.ALL) || cfg.ConfigurationTypes.Contains(ConfigurationTypes.Ingress)))
+            {
+                return;
+            }
+
+
             var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);
 
             var renderedConfigSection = processor.Apply();            

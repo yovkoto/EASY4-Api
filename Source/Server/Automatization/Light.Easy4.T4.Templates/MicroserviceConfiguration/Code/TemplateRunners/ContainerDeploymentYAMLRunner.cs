@@ -39,6 +39,11 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
             {
                 var cfg = configs[configIndex];
 
+                if (!cfg.ConfigurationTypes.Contains(ConfigurationTypes.ALL))
+                {
+                    return;
+                }
+
                 var generalDeploymentYamlTemplate = Internals.TemplateFile(base.EnvironmentConfiguration.DeploymentYamlTemplate);
 
                 var customDeploymentTemplateName = generalDeploymentYamlTemplate.Replace("[container]", cfg.ContainerName);

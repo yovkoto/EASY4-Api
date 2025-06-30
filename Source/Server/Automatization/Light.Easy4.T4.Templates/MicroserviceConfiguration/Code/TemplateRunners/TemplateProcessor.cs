@@ -45,10 +45,14 @@ public class TemplateProcessor
 
         if (msConfigInfo != null)
         {
+            var ingressSettings = msConfigInfo.IngressSettings;
             var readinessSettings = msConfigInfo.ReadinessProbeSettings;
 
             var msSpecificReplacements = new Dictionary<string, string>()
             {
+                { "INGRESS PATH", ingressSettings.Path },
+                { "INGRESS PATH TYPE", ingressSettings.PathType },
+                { "INGRESS SERVICE NAME", ingressSettings.ServiceName },
                 { "PORT", msConfigInfo.Port.ToString() },
                 { "API C# ApiProject PATH", msConfigInfo.ApiProject },
                 { "DATA MOUNT PATH", msConfigInfo.DataMountPath },

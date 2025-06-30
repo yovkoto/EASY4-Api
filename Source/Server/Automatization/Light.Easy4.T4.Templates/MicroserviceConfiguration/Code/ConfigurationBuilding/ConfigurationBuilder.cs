@@ -6,9 +6,14 @@ using System.Text;
 <#+
 public static class ConfigurationBuilder
 {
+    //TODO: Try to combine these two via generics and/or reflection.
     private static Environments[] ValidEnvironments
         =  //T4 engine doesn't pick up the Generic form of GetValues() for some reason.
         ((Environments[])Enum.GetValues(typeof(Environments))).Where(x => x != Environments.ALL).ToArray();
+
+    private static ConfigurationTypes[] ValidConfigurationTypes
+       =  //T4 engine doesn't pick up the Generic form of GetValues() for some reason.
+       ((ConfigurationTypes[])Enum.GetValues(typeof(ConfigurationTypes))).Where(x => x != ConfigurationTypes.ALL).ToArray();
 
     private static Environments[] ToEnvironments(Environments[] original)
         => original.Any(x => x == Environments.ALL)
@@ -31,22 +36,39 @@ public static class ConfigurationBuilder
                 .Select(x => x.Trim())
                 .ToArray();
 
+    private static T[] GetEnumValues<T>(string rawValue)
+    =>
+        rawValue
+                .Trim()
+                .Split([','], StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => (T)Enum.Parse(typeof(T), x.Trim(), ignoreCase: true))
+                .ToArray();
+
     private static string[] SplitToColumnValues(string rawLine)
     {
         return rawLine.Split(['\t'], StringSplitOptions.RemoveEmptyEntries);
     }
 
+    //These two methods might be merged in one via generics + reflection... TODO.
     private static Environments[] ExtractEnvironmentsFromString(string rawValue)
     {
-        var result = rawValue
-                               .Trim()
-                               .Split([','], StringSplitOptions.RemoveEmptyEntries)
-                               .Select(x => (Environments)Enum.Parse(typeof(Environments), x.Trim(), ignoreCase: true))
-                               .ToArray();
+        var result = GetEnumValues<Environments>(rawValue);
 
         if (result.Any(x => x == Environments.ALL))
         {
             return [Environments.ALL];
+        }
+
+        return result;
+    }
+
+    private static ConfigurationTypes[] ExtractConfigurationTypesFromString(string rawValue)
+    {
+        var result = GetEnumValues<ConfigurationTypes>(rawValue);
+
+        if (result.Any(x => x == ConfigurationTypes.ALL))
+        {
+            return [ConfigurationTypes.ALL];
         }
 
         return result;
@@ -189,6 +211,20 @@ public static class ConfigurationBuilder
 
                         switch (rowTitle)
                         {
+                            case "Configuration_Types":
+                                msConfigInfo.ConfigurationTypes = ExtractConfigurationTypesFromString(valueForContainerStr);
+                                break;
+
+                            case "Ingress:Service_Name":
+                                msConfigInfo.IngressSettings.ServiceName = valueForContainerStr;
+                                break;
+                            case "Ingress:Path":
+                                msConfigInfo.IngressSettings.Path = valueForContainerStr;
+                                break;
+                            case "Ingress:Path_Type":
+                                msConfigInfo.IngressSettings.PathType = valueForContainerStr;
+                                break;
+
                             case "Data_Mount_Path":
                                 msConfigInfo.DataMountPath = valueForContainerStr;
                                 break;

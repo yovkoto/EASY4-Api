@@ -1,10 +1,9 @@
-    - host: [[[CONTAINER NAME]]].tradelight.net
       http:
         paths:
-          - path: /(.*)
-            pathType: Prefix
+          - path: "[[[INGRESS PATH]]]"
+            pathType: [[[INGRESS PATH TYPE]]]
             backend:
               service:
-                name: easy4-[[[CONTAINER NAME]]]
+                name: [[[INGRESS SERVICE NAME]]]
                 port:
                   name: web
