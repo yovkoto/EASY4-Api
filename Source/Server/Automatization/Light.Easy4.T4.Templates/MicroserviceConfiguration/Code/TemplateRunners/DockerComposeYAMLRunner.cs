@@ -15,8 +15,6 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
         var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
         var configsCount = configs.Count;
 
-        var dockerComposeDestination = base.EnvironmentConfiguration.DockerComposeDestination;
-
         var perMicroserviceTemplateFileName = Internals.TemplateFile(base.EnvironmentConfiguration.DockerComposeMicroserviceSectionTemplate);
 
         var microserviceConfigSection = new List<string>();

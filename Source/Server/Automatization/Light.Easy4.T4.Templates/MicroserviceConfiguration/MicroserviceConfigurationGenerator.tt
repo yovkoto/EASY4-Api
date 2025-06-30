@@ -9,6 +9,11 @@
 <#@ import namespace="System.Threading.Tasks" #>
 <#@ output extension=".output.txt" #>
 
+
+
+<#@ include file="Code/Environments.cs" once="true" #>
+<#@ include file="Code/Internals.cs" once="true" #>
+
 <#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationRow.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/EnvironmentConfigurationInfo.cs" once="true" #>
 <#@ include file="Code/ConfigurationBuilding/ParsedPerEnvronmentConfiguration.cs" once="true" #>
@@ -22,11 +27,11 @@
 
 <#@ include file="Code/TemplateRunners/TemplateProcessor.cs" once="true" #>
 <#@ include file="Code/TemplateRunners/TemplateRunnerBase.cs" once="true" #>
+
 <#@ include file="Code/TemplateRunners/ContainerDeploymentYAMLRunner.cs" once="true" #>
 <#@ include file="Code/TemplateRunners/DockerComposeYAMLRunner.cs" once="true" #>
+<#@ include file="Code/TemplateRunners/IngressDeploymentYAMLRunner.cs" once="true" #>
 
-<#@ include file="Code/Environments.cs" once="true" #>
-<#@ include file="Code/Internals.cs" once="true" #>
 
 T4 loaded.
 <# var microserviceDefinition = @"
@@ -61,11 +66,11 @@ srg				5021	ALL					Srg/Light.Easy.Srg.Web
 #><# var environmentsDefinition = @"
 #Again, TAB-delimited
 
-#Env	|	Deployment	|							|
-#		|	YAML files  |							|
-#		|	destination |	Docker compose config	|
+#Env	|	Deployment	|							|												|
+#		|	YAML files  |							|												|
+#		|	destination |	Docker compose config	|	Ingress deployment config					|
 		
-INT			k8s-test		docker-compose.test.yml
+INT			k8s-test		docker-compose.test.yml		k8s-test\nginx-lb\ingress-deployment.yaml	
 ";		
 #>
 
@@ -149,6 +154,9 @@ foreach(var envConfig in config.EnvironmentsConfiguration)
 
 	var dcyRunner = new DockerComposeYAMLRunner(envConfig);
 	dcyRunner.Run();
+
+	var idyRunner = new IngressDeploymentYAMLRunner(envConfig);
+	idyRunner.Run();
 }
 #>
 

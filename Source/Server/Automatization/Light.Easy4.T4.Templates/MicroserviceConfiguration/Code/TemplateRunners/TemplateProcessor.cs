@@ -68,7 +68,16 @@ public class TemplateProcessor
         //Section replacements
         if (this.sectionReplacement != null && this.sectionReplacement.Any())
         {
-            replacements.Add("DOCKER COMPOSE SERVICE DEFINITIONS", string.Join("\r\n", this.sectionReplacement));
+            var sectionReplacements = new Dictionary<string, string>()
+            { 
+                { "DOCKER COMPOSE SERVICE DEFINITIONS", string.Join("\r\n", this.sectionReplacement) },
+                { "INGRESS SERVICE DEFINITIONS", string.Join("\r\n", this.sectionReplacement) },
+            };
+
+            foreach (var pair in sectionReplacements)
+            {
+                replacements.Add(pair.Key, pair.Value);
+            }
         }
 
         for (var i = 0; i < linesCount; i++)
