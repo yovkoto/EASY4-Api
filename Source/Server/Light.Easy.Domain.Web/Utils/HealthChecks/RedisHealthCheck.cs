@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Web.Utils.HealthChecks
 {
-    using System;
-    using System.Threading;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Microsoft.Extensions.Diagnostics.HealthChecks;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     public class RedisHealthCheck : IHealthCheck
     {

@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
 {
-    using System;
-    using System.Linq;
-    using System.Runtime.CompilerServices;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Data.DTO;
@@ -14,6 +10,10 @@
     using Light.Easy.Web.Support.Domain.Models;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Linq;
+    using System.Runtime.CompilerServices;
+    using System.Threading.Tasks;
     using CableModel = Light.Easy.Cable.Domain.Model;
     using OteloModel = Light.Easy.Web.Otelo.Domain.Model;
 

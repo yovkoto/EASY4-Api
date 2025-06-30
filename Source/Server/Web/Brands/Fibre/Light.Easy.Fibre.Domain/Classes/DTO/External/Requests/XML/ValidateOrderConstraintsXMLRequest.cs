@@ -40,7 +40,7 @@
         public List<ValidatedPhoneNumber>? ExistingPhoneNumbers { get; set; }
     }
 
-    [Serializable()]    
+    [Serializable()]
     public class ValidatedPhoneNumber
     {
         [XmlElement("number")]

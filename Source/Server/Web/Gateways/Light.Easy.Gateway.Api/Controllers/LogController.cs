@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

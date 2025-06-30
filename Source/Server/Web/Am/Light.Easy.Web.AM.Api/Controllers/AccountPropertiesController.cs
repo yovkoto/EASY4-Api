@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
@@ -11,11 +8,14 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     [Route("account")]
     [Authorize(Policy = Policies.Authenticated)]

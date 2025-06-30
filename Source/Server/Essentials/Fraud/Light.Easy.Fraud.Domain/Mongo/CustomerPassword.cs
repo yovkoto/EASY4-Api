@@ -1,26 +1,25 @@
 ﻿namespace Light.Easy.Fraud.Domain.Mongo
 {
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Vodafone;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Domain.Model;
+    using Light.Easy.Models.DTO.Booking;
+    using MongoDB.Bson;
+    using MongoDB.Bson.Serialization;
+    using MongoDB.Bson.Serialization.Attributes;
     using MongoDB.Driver;
     using System;
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Extensions;
-    using MongoDB.Bson.Serialization.Attributes;
-    using MongoDB.Bson.Serialization;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Common.Vodafone;
-    using MongoDB.Bson;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Abstractions;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Models.DTO.Booking;
-    using static System.Net.Mime.MediaTypeNames;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class CustomerPassword : PasswordMask, IHasCreator, IHasId, IHasVoid, IMongoIndexedCollection<CustomerPassword>
     {
@@ -124,7 +123,7 @@
             };
 
             foreach (var idx in pin.Indices)
-            { 
+            {
                 p.Mask = p.Mask.SetCharAt(idx, CustomerPassword.InputChar);
             }
 
@@ -175,7 +174,7 @@
         }
 
         public async Task<bool> Validate(
-            ICache cache, 
+            ICache cache,
             OperationContextTyped<PasswordMaskValidate> context,
             Action<object> apply)
         {

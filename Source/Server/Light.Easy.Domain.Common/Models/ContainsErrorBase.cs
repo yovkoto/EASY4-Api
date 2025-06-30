@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Models
 {
-    using System;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public abstract class ContainsErrorBase : IContainsError
     {

@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Osf.Domain.getNBAModels;
     using Light.Easy.Web.Log.Domain;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using MongoDB.Driver;

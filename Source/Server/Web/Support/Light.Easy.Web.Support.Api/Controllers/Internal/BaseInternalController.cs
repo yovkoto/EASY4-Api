@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     /// <summary>

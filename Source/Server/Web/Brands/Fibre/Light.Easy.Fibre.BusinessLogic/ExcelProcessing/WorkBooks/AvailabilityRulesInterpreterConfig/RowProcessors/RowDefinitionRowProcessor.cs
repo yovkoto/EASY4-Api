@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.RowProcessors
 {
-    using Light.Easy.Fibre.Domain.Classes.Exceptions;
-    using System;
-    using System.Linq;
-    using Light.Easy.Fibre.Domain.Classes.Processing;
-    using System.Collections.Generic;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common.Enumerations;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.CellProcessors;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
+    using Light.Easy.Fibre.Domain.Classes.Processing;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class RowDefinitionRowProcessor : ExcelRowProcessor<RowDefinition>
     {

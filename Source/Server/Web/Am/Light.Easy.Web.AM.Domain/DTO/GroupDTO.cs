@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Domain.DTO
 {
-    using System;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Web.AM.Domain.Enums;
+    using System;
 
     public class GroupDTO : BaseEntity<int>
     {

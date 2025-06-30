@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.EPM.Abstractions;
-    using Microsoft.EntityFrameworkCore;
 
     public class BusinessRvnRepository : EntityFrameworkReadRepository<BusinessRvn, EpmDbContext>, IBusinessRvnRepository
     {

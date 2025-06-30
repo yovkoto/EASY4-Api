@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
+    using System;
+    using System.Threading.Tasks;
 
     public interface ILegacyService
     {

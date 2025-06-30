@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -18,6 +15,9 @@
     using MassTransit.Initializers;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]

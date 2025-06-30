@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Bridge.Abstractions
 {
+    using Light.Easy.Brand.Abstractions;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Brand.Abstractions;
 
     public interface IBridgeApiService
     {

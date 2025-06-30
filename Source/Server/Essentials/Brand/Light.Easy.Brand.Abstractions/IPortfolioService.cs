@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Brand.Abstractions
 {
-    using System.Security.Principal;
     using Light.Easy.Domain.Data.DTO;
+    using System.Security.Principal;
 
     public interface IPortfolioService
     {

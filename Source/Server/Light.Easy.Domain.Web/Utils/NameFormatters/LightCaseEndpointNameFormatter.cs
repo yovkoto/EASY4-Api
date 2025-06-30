@@ -1,9 +1,9 @@
 ﻿namespace MassTransit.Definition
 {
-    using System;
-    using System.Text;
     using MassTransit.Metadata;
     using MassTransit.Util;
+    using System;
+    using System.Text;
 
     /// <summary>
     /// The default endpoint name formatter, which simply trims the words Consumer, Activity, and Saga

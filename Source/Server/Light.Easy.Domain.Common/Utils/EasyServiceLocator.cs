@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Utils
 {
-    using System;
     using Microsoft.Extensions.DependencyInjection;
+    using System;
 
     public static class EasyServiceLocator
     {

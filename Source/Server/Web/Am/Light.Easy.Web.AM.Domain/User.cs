@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils.Password;
@@ -10,8 +7,9 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Web.AM.Domain;
-    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class User : BaseEntityCreatedChanged<Guid>, ILogHistory, IMongoLogEntity
     {

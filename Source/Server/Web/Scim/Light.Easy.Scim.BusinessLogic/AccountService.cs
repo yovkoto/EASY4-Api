@@ -1,18 +1,18 @@
-﻿using System.Threading.Tasks;
-using System;
+﻿using Light.Easy.Scim.BusinessLogic;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
-using Light.Easy.Web.Scim.DataAccess;
-using System.Linq;
-using Light.Easy.Scim.Domain.Enumerations;
-using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
+using Light.Easy.Scim.Domain.Classes.DTO.Own;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
-using System.Runtime.CompilerServices;
-using Light.Easy.Scim.BusinessLogic;
-using Microsoft.Extensions.Logging;
-using Light.Easy.Scim.Domain.Classes.DTO.Own;
+using Light.Easy.Scim.Domain.Enumerations;
+using Light.Easy.Web.Scim.DataAccess;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 
 public class AccountService : IAccountService
 {

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Request.App
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using System;
+    using System.Collections.Generic;
 
     public class CreateLeadAppRequest : CreateLeadBaseRequest, ICreateLeadApp
     {

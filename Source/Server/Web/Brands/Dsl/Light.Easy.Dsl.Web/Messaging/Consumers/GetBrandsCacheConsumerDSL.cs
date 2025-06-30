@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging.Consumers
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
@@ -9,6 +7,8 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class GetBrandsCacheConsumerDSLDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerDSL>
     {

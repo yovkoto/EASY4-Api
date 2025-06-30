@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Osf.Api.Middlewares
 {
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.IO;
     using System.Text;
     using System.Threading.Tasks;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.Logging;
 
     public class OsfRequestLoggingMiddleware
     {

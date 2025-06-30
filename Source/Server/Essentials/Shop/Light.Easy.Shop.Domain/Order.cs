@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Shop.Domain
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.Base;
     using static Light.Easy.Shop.Domain.Types;
 
     public class Order : BaseEntityCreatedChanged<int>, IHasAddress

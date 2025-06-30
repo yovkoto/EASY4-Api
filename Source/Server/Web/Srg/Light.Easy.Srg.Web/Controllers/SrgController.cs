@@ -1,11 +1,10 @@
 ﻿using Light.Easy.Brand.Abstractions;
+using Light.Easy.Domain.Common.Context;
+using Light.Easy.Srg.Web.Hubs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
-using Light.Easy.Srg.Web.Hubs;
-using Microsoft.AspNetCore.Authorization;
 using IO = System.IO;
-using Light.Easy.Domain.Common.Context;
 
 namespace Light.Easy.Srg.Web.Controllers
 {

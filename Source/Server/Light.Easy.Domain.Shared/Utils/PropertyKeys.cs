@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
-    using System.Collections.Generic;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public static class PropertyKeys
     {

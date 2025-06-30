@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Common.Vodafone
 {
-    using MassTransit;
     using System;
     using System.Collections.Generic;
     using System.Linq;

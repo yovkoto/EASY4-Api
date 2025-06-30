@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -9,6 +8,7 @@
     using Light.Easy.Web.Vf.BusinessLogic;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     public class PortfolioController : EasyBaseController
     {

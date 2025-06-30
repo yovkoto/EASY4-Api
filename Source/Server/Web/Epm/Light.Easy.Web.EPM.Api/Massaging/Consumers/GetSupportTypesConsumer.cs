@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Massaging.Consumers
 {
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using MassTransit;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class GetSupportTypesConsumerrDefinition : BaseConsumerDefinition<GetSupportTypesConsumer>
     {

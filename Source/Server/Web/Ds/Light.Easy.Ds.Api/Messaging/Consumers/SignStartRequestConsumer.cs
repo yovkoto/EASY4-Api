@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
@@ -10,6 +8,8 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Threading.Tasks;
 
     public class SignStartRequestConsumer : IConsumer<SignStartRequestMessage>
     {

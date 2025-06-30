@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Reflection;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Reflection;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class MongoService : IMongoService
@@ -63,7 +63,7 @@
             try
             {
                 var collection = await this.GetCollectionAsync<T>();
-                await collection.ReplaceOneAsync(filter, mongoEntity, new ReplaceOptions { IsUpsert = true,  });
+                await collection.ReplaceOneAsync(filter, mongoEntity, new ReplaceOptions { IsUpsert = true, });
             }
             catch (Exception e)
             {

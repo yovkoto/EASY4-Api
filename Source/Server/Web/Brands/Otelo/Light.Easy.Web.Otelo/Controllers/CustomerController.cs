@@ -1,9 +1,8 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using Domain.Model;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
@@ -18,8 +17,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-    using Light.Easy.Domain.Common.Interfaces;
+    using System.Threading.Tasks;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController

@@ -1,14 +1,5 @@
 ﻿namespace Light.Easy.Domain.Web
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Net.Security;
-    using System.Reflection;
-    using System.Security.Cryptography.X509Certificates;
-    using System.Threading.Tasks;
     using Azure.Identity;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
@@ -58,6 +49,15 @@
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Net.Security;
+    using System.Reflection;
+    using System.Security.Cryptography.X509Certificates;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyStartupBase

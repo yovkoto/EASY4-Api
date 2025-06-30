@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
-    using System;
     using Light.Easy.Domain.Common.Enums;
+    using System;
 
     public class SentEmailNotificationEntity : LogEntityBase
     {

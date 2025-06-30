@@ -4,7 +4,6 @@
 
 namespace Light.Easy.Web.Vf.BusinessLogic
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Brand;
@@ -15,6 +14,7 @@ namespace Light.Easy.Web.Vf.BusinessLogic
     using Light.Easy.Vf.BusinessLogic.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     public class VfService : IVfService
     {

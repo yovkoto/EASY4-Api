@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Utils
 {
-    using System;
     using Microsoft.Extensions.Configuration;
+    using System;
 
     public class ConfigurationHelper
     {

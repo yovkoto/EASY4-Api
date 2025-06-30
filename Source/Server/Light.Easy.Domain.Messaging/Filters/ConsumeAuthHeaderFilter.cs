@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Messaging.Filters
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public class ConsumeAuthHeaderFilter<T> : IFilter<ConsumeContext<T>>
         where T : class

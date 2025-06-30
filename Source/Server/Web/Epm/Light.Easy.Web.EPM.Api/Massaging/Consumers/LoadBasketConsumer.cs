@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Massaging.Consumers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class LoadBasketConsumer : IConsumer<ILoadBasketRequest>
     {

@@ -1,18 +1,18 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Storage;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ElearningService : IElearningService
@@ -60,31 +60,31 @@
             throw new System.NotImplementedException();
         }
 
-        public async Task<ELearning> HandleActivationCode(User user,string username, string activationCode)
+        public async Task<ELearning> HandleActivationCode(User user, string username, string activationCode)
         {
-           var eLearningData = await this.GetByActivationCode(activationCode);
+            var eLearningData = await this.GetByActivationCode(activationCode);
 
-           if (eLearningData == null)
+            if (eLearningData == null)
             {
                 await this.userService.SetPenalties(user);
 
                 throw EasyException.WithSupport(ErrorCodes.Container.Am.ElearningNotFound, user.GetPenalty());
-           }
+            }
 
-           // If Used == 1, throw an exception
-           if (eLearningData.Used == 1)
-           {
+            // If Used == 1, throw an exception
+            if (eLearningData.Used == 1)
+            {
                 throw new EasyException(ErrorCodes.Container.Am.ActivationCodeHasConflicted, "ActivationCode has been used");
-           }
+            }
 
             // If Used == 0, update the record
-           eLearningData.Used = 1;
-           eLearningData.Username = username;
-           eLearningData.Timestamp = DateTime.UtcNow;
+            eLearningData.Used = 1;
+            eLearningData.Username = username;
+            eLearningData.Timestamp = DateTime.UtcNow;
 
-           await this.mainRepository.Update(eLearningData);
+            await this.mainRepository.Update(eLearningData);
 
-           return eLearningData;
+            return eLearningData;
         }
 
         public async Task<ELearning> GetByActivationCode(string activationCode)

@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Store.Messaging
 {
-    using System;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Delivery;
     using Light.Easy.Domain.Messaging.Requests;
     using MassTransit;
+    using System;
 
     public class PortfolioStateMachine : MassTransitStateMachine<PortfolioBusReqState>
     {

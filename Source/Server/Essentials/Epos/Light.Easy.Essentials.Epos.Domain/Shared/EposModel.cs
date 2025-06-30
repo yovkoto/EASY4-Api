@@ -1,14 +1,13 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Shared
 {
-    using System;
-    using System.Diagnostics.CodeAnalysis;
-    using System.IO;
-    using System.Threading.Tasks;
-    using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Models;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using System;
+    using System.Diagnostics.CodeAnalysis;
+    using System.IO;
+    using System.Xml.Serialization;
 
     [XmlInclude(typeof(Dsl.CustomerLoginRequest))]
     [XmlInclude(typeof(Dsl.AvailabilityRequest))]
@@ -35,15 +34,15 @@
     }
 
     public interface IEposResponse
-    { 
-        
+    {
+
     }
 
     /// <summary>
     /// Every epos request will result in one of the following states - error or success. In case of error the ApiError object should be filled with some usefull information, otherwise extract usefull data in Data.
     /// </summary>
     public class EposResult
-    { 
+    {
         /// <summary>
         /// Will carry any error information.
         /// </summary>

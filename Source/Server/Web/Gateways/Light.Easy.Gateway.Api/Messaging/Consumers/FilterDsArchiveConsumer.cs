@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain.Filter;
     using MassTransit;
+    using System.Threading.Tasks;
 
     public class FilterDsArchiveConsumer : IConsumer<DigitalSignArchiveFilterCriteria>
     {

@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Listener
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Requests.Brand;
     using MassTransit;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public static class BrandRequestListenerExtensions
     {

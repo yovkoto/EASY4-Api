@@ -2,9 +2,9 @@
 
 namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels
 {
-    using System.Xml.Serialization;
-    using System;
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors;
+    using System;
+    using System.Xml.Serialization;
 
     [Serializable]
     public class AnswerStatus

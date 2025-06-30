@@ -1,9 +1,6 @@
 ﻿// #if DEBUG
 namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common;
@@ -16,6 +13,9 @@ namespace Light.Easy.Web.EPM.Api.Controllers
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using MongoDB.Driver;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -82,9 +82,9 @@ namespace Light.Easy.Web.EPM.Api.Controllers
                     {
                         { Constants.Security.Authorization, "Bearer XXX" }
                     },
-                    Url = string.Empty
-                });
-            },
+                        Url = string.Empty
+                    });
+                },
                 null,
                 null);
         }
@@ -101,7 +101,7 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         }
     }
 
-    internal class MongoTest 
+    internal class MongoTest
     {
         public Guid Id { get; set; }
     }

@@ -1,19 +1,19 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.ExcelProcessing
 {
     using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Fibre.Domain.Classes.Definitions;
-    using Light.Easy.Fibre.Domain.Classes.Exceptions;
-    using Light.Easy.Fibre.Domain.Enumerations;
-    using System.Runtime.CompilerServices;
-    using System.Text;
-    using System.Linq;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.Common.Enumerations;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRules.Classes;
-    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
     using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig;
-    using Newtonsoft.Json;
+    using Light.Easy.Fibre.BusinessLogic.ExcelProcessing.WorkBooks.AvailabilityRulesInterpreterConfig.Classes;
+    using Light.Easy.Fibre.Domain.Classes.Definitions;
     using Light.Easy.Fibre.Domain.Classes.DTO.Own.Responses.AvailabilitySpecifics.AvailabilityCombinations;
+    using Light.Easy.Fibre.Domain.Classes.Exceptions;
+    using Light.Easy.Fibre.Domain.Enumerations;
+    using Newtonsoft.Json;
+    using System.Linq;
+    using System.Runtime.CompilerServices;
+    using System.Text;
 
     public class AvailabilityRulesInterpreter
     {

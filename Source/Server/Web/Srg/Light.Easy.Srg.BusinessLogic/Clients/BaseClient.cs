@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Srg.BusinessLogic.Clients
 {
+    using Light.Easy.Brand.Abstractions;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
-    using Light.Easy.Brand.Abstractions;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BaseClient

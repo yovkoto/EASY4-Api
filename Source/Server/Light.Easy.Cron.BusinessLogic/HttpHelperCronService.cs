@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
@@ -13,6 +7,12 @@
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class HttpHelperCronService : IHttpHelperCronService

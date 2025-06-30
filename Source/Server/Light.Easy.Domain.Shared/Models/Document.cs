@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using System;
     using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
+    using System;
 
     public class Document
     {

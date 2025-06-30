@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
-    using System;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.Responses;
@@ -8,6 +7,7 @@
     using Light.Easy.Gateway.Api.Messaging.Activity;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
 
     public class AvailabilityState : SagaStateMachineInstance, ISagaVersion
     {

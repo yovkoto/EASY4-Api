@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using System.Linq;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using System.Linq;
 
     public class ActivationInitiateRequest : OrderRequest
     {

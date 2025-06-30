@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Models.DTO.Booking;
@@ -8,6 +7,7 @@
     using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CustomerSearchController : ApiController

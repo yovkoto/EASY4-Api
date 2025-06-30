@@ -1,14 +1,5 @@
 ﻿namespace Light.Easy.Domain.Security
 {
-    using System;
-    using System.IdentityModel.Tokens.Jwt;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Reflection.Metadata.Ecma335;
-    using System.Runtime.CompilerServices;
-    using System.Text;
-    using System.Text.Json;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
@@ -19,7 +10,13 @@
     using Microsoft.Extensions.Logging;
     using MongoDB.Driver;
     using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
+    using System;
+    using System.IdentityModel.Tokens.Jwt;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Text;
+    using System.Text.Json;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class SecurityHelper : ISecurityHelper

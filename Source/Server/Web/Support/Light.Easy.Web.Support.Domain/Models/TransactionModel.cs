@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Models
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Web.Support.Domain.Extensions;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System;
+    using System.Collections.Generic;
 
     public class TransactionModel
     {

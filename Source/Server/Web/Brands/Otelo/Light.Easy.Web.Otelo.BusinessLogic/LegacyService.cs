@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System.Net.Http;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
@@ -10,6 +9,7 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using System.Net.Http;
 
     public class LegacyService : BaseService, ILegacyService
     {

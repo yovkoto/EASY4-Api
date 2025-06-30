@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Osf.Domain.CUS;
     using Light.Easy.Osf.Domain.Customer;
+    using System.Threading.Tasks;
 
     public interface IOsfCustomerService
     {

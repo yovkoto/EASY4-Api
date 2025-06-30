@@ -1,13 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using Automatonymous;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
-    using MassTransit.Saga;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class GetBrandsCacheState : SagaStateMachineInstance, ISagaVersion

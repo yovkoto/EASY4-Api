@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Services.Mapping;
+    using System.Collections.Generic;
 
     public class Address : Easy.Domain.Shared.Models.Address
     {

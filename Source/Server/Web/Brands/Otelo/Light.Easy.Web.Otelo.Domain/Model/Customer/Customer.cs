@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
-    using System;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System;
 
     public class Customer : Person
     {

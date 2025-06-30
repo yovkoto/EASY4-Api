@@ -1,17 +1,15 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading.Tasks;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
-    using Light.Easy.Domain.Common.Enums;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using MongoDB.Driver.Core.Configuration;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading.Tasks;
 
     public class StorageLockedService(IOptionsMonitor<BlobLockedStorageSettings> options, ILogger<IStorageService> logger)
         : StorageService(options, logger), IStorageService, ICommonStorageService, IStorageLockedService
@@ -82,9 +80,9 @@
 
         private Task<BlobClient> CreateBlobClient(string containerName, string blobName)
         {
-            Uri blobUri = new ($"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}");
+            Uri blobUri = new($"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}");
 
-            BlobClient blobClient = new (blobUri);
+            BlobClient blobClient = new(blobUri);
 
             return Task.FromResult(blobClient);
         }
