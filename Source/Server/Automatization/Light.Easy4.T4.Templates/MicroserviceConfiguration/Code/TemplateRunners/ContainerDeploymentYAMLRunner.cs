@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Runtime.CompilerServices;
 
 <#+
 public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
@@ -38,7 +39,16 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
             {
                 var cfg = configs[configIndex];
 
-                var processor = new TemplateProcessor(base.EnvironmentConfiguration.DeploymentYamlTemplate, cfg);
+                var generalDeploymentYamlTemplate = Internals.TemplateFile(base.EnvironmentConfiguration.DeploymentYamlTemplate);
+
+                var customDeploymentTemplateName = generalDeploymentYamlTemplate.Replace("[container name]", cfg.ContainerName);
+
+                var processedDeploymentTemplate = 
+                                                    File.Exists(customDeploymentTemplateName)
+                                                    ? customDeploymentTemplateName 
+                                                    : generalDeploymentYamlTemplate;
+
+                var processor = new TemplateProcessor(processedDeploymentTemplate, cfg);
 
                 processor.ApplyAndSaveTo(Yaml(cfg.ContainerName));
             });

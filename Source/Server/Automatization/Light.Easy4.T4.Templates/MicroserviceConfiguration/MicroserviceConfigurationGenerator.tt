@@ -47,7 +47,7 @@ cable		cable		5008	ALL
 am			am			5009	ALL
 storage		storage		5010	ALL
 epos		epos		5012	ALL
-#maps		maps		5013	???
+maps		maps		5013	ALL
 cron		cron		5015	ALL
 ds			ds			5016	ALL
 IO			io			5017	ALL
@@ -71,16 +71,16 @@ INT		k8s-test
 <# var perEnvironmentContainerDefinition = @"
 #Again, TAB-delimited
 
-#							|Environments		|							|			|		|			|		|		|			|
-# Parameter					|(Comma-separated,	|							|			|		|			|		|		|			|
-#							|or ALL)			|							|			|		|			|		|		|			|
-#							|					|							|			|		|			|		|		|			|
-Container_Values								|	Default					|	cable	|	epm	|	gateway |	log	|	osf	|	otelo	|
+#							|Environments		|							|			|		|			|		|		|			|				|
+# Parameter					|(Comma-separated,	|							|			|		|			|		|		|			|				|
+#							|or ALL)			|							|			|		|			|		|		|			|				|
+#							|					|							|			|		|			|		|		|			|				|
+Container_Values								|	Default					|	cable	|	epm	|	gateway |	log	|	osf	|	otelo	|	epos		|
 
-Data_Mount_Path						ALL				[[[CONTAINER NAME]]]		*			*		gate		*		*		*				
-Memory_Mi							INT				150							180			150		120			200		450		200
-Readiness_Probe:Failure_Threshold	INT				2							*			*		*			*		*		*
-Readiness_Probe:Timeout_Seconds		INT				1							*			*		*			*		*		*
+Data_Mount_Path						ALL				[[[CONTAINER NAME]]]		*			*		gate		*		*		*		epos/$(POD_NAME)
+Memory_Mi							INT				150							180			150		120			200		450		200			*
+Readiness_Probe:Failure_Threshold	INT				2							*			*		*			*		*		*			*
+Readiness_Probe:Timeout_Seconds		INT				1							*			*		*			*		*		*			*
 ";
 #>
 
