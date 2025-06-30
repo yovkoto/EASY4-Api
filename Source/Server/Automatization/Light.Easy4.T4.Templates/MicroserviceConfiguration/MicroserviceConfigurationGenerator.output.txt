@@ -42,47 +42,47 @@ Building configuration.
 Configuration built.
 
 Configuration is:
-Storage/Light.Easy.Storage.Web--->storage--->5010--->ALL
+Epm/Light.Easy.Web.EPM.Api--->epm--->5001--->ALL
 Store/Light.Easy.Web.Store--->store--->5002--->ALL
-Osf/Light.Easy.Osf.Api--->osf--->5006--->ALL
-Brands/Fibre/Light.Easy.Fibre.Web--->fibre--->5018--->ALL
-Support/Light.Easy.Web.Support.Api--->support--->5019--->ALL
-Brands/Cable/Light.Easy.Cable.Web--->cable--->5008--->ALL
 Brands/Otelo/Light.Easy.Web.Otelo--->otelo--->5003--->ALL
 Gateways/Light.Easy.Gateway.Api--->gateway--->5005--->ALL
-Epm/Light.Easy.Web.EPM.Api--->epm--->5001--->ALL
-Scim/Light.Easy.Scim.Web--->scim--->5020--->ALL
-Srg/Light.Easy.Srg.Web--->srg--->5021--->ALL
-Epos/Light.Easy.Epos.Web--->epos--->5012--->ALL
+Osf/Light.Easy.Osf.Api--->osf--->5006--->ALL
 Log/Light.Easy.Web.Log--->log--->5007--->ALL
+Brands/Cable/Light.Easy.Cable.Web--->cable--->5008--->ALL
 Am/Light.Easy.Web.AM.Api--->am--->5009--->ALL
+Storage/Light.Easy.Storage.Web--->storage--->5010--->ALL
+Epos/Light.Easy.Epos.Web--->epos--->5012--->ALL
 Maps/Light.Easy.Maps.Api--->maps--->5013--->STG
-Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
 Cron/Light.Easy.Web.Cron.Api--->cron--->5015--->ALL
 Ds/Light.Easy.Ds.Api--->ds--->5016--->ALL
+Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
+Brands/Fibre/Light.Easy.Fibre.Web--->fibre--->5018--->ALL
+Support/Light.Easy.Web.Support.Api--->support--->5019--->ALL
+Scim/Light.Easy.Scim.Web--->scim--->5020--->ALL
+Srg/Light.Easy.Srg.Web--->srg--->5021--->ALL
 
 =======================================================================================
 WILL APPLY CONFIGURATIONS
 
 FOR INT ENVIRONMENT:
 =======================================================================================
-Storage/Light.Easy.Storage.Web->storage->5010
+Epm/Light.Easy.Web.EPM.Api->epm->5001
 Store/Light.Easy.Web.Store->store->5002
-Osf/Light.Easy.Osf.Api->osf->5006
-Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
-Support/Light.Easy.Web.Support.Api->support->5019
-Brands/Cable/Light.Easy.Cable.Web->cable->5008
 Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
 Gateways/Light.Easy.Gateway.Api->gateway->5005
-Epm/Light.Easy.Web.EPM.Api->epm->5001
-Scim/Light.Easy.Scim.Web->scim->5020
-Srg/Light.Easy.Srg.Web->srg->5021
-Epos/Light.Easy.Epos.Web->epos->5012
+Osf/Light.Easy.Osf.Api->osf->5006
 Log/Light.Easy.Web.Log->log->5007
+Brands/Cable/Light.Easy.Cable.Web->cable->5008
 Am/Light.Easy.Web.AM.Api->am->5009
-Io/Light.Easy.Web.IO.Api->io->5017
+Storage/Light.Easy.Storage.Web->storage->5010
+Epos/Light.Easy.Epos.Web->epos->5012
 Cron/Light.Easy.Web.Cron.Api->cron->5015
 Ds/Light.Easy.Ds.Api->ds->5016
+Io/Light.Easy.Web.IO.Api->io->5017
+Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
+Support/Light.Easy.Web.Support.Api->support->5019
+Scim/Light.Easy.Scim.Web->scim->5020
+Srg/Light.Easy.Srg.Web->srg->5021
 END OF INT ENVIRONMENT
 =======================================================================================
 
