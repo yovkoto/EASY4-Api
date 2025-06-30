@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.Domain;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.AM.Domain;
 
     public class PortalAccessRoleService : IPortalAccessRoleService
     {

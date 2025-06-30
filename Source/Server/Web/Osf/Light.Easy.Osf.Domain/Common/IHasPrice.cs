@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Osf.Domain.Common
 {
+    using Light.Easy.Domain.Common.Extensions;
     using System;
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class PriceArray
     {

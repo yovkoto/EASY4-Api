@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using Light.Easy.Booking.DataAccess;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
@@ -13,6 +9,9 @@
     using Light.Easy.Web.Support.Domain.Extensions;
     using Light.Easy.Web.Support.Domain.Models;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class TrnManagerHelper

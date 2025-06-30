@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using System.Threading.Tasks;
 
     public interface IContractCancellationService
     {

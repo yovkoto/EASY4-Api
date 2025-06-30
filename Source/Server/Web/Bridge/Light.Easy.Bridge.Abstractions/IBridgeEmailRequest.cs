@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Bridge.Abstractions
 {
-    using System.Collections.Generic;
     using Light.Easy.Bridge.Domain.Model;
+    using System.Collections.Generic;
 
     public interface IBridgeEmailRequest
     {

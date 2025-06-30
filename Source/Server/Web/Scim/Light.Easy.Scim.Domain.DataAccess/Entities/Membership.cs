@@ -19,7 +19,7 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
         [ForeignKey(nameof(AccessRight))]
         public int AccessRightId { get; set; }
 
-        [Required] 
+        [Required]
         [MaxLength(255)]
         public string M_U_ID { get; set; } // Foreign key to AccountTable (varchar(255))
 

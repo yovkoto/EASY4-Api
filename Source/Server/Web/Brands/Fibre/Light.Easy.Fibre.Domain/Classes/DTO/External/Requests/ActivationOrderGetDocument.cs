@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Requests
 {
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Net.Http;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Net.Http;
 
     public class ActivationOrderGetDocument : ApiRequest
     {

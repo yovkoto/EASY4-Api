@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public class ContainerFraud
     {
         public bool Blocking { get; set; }

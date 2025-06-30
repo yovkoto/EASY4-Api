@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System;
-    using System.Threading.Tasks;
     using Azure.Identity;
     using Azure.Security.KeyVault.Secrets;
     using Light.Easy.Booking.DataAccess;
@@ -11,6 +9,8 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Hosting;
+    using System;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

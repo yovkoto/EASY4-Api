@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Cable.Web.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

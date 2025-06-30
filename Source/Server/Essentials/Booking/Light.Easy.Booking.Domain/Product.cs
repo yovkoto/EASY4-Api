@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Models;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BookingProductBase : BaseEntity<int>

@@ -1,11 +1,10 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse
 {
     using IbanNet.Registry;
+    using System;
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
     using System.Diagnostics;
-
-    using System;
 
     /// <summary>
 	/// Contains IBAN/BBAN format information about the country.

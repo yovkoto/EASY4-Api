@@ -1,12 +1,11 @@
 namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Mvc;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
 #if DEBUG

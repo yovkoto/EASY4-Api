@@ -1,17 +1,17 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
     using Light.Easy.Domain.DataAccess;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
-    using Microsoft.EntityFrameworkCore;
     using Light.Easy.Web.AM.Domain.Filter;
+    using Microsoft.Data.SqlClient;
+    using Microsoft.EntityFrameworkCore;
+    using System;
     using System.Collections.Generic;
+    using System.Data;
     using System.Linq;
     using System.Threading.Tasks;
-    using Microsoft.Data.SqlClient;
-    using System.Data;
-    using System;
 
     public class GroupMembershipRepository : EntityFrameworkReadWriteRepository<GroupMembership, DbContext>, IGroupMembershipRepository
     {

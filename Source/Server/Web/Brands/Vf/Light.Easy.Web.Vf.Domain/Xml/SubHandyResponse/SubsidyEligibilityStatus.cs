@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse
 {
     using Light.Easy.Domain.Common.Extensions;
-    using System.Xml.Serialization;
     using System;
+    using System.Xml.Serialization;
 
     [Serializable()]
     public class SubsidyEligibilityStatus

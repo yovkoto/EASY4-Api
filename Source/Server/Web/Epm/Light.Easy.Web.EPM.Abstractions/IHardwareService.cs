@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.EPM.DataAccess.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IHardwareService : IReadWriteService<Hardware>
     {

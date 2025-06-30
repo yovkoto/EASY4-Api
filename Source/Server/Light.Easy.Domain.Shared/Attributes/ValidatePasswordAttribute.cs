@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Shared.Attributes
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using System;
     using System.ComponentModel.DataAnnotations;
     using System.Linq;
     using System.Text;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Utils.Password.Policy;
 
     public class ValidatePasswordAttribute : ValidationAttribute
     {

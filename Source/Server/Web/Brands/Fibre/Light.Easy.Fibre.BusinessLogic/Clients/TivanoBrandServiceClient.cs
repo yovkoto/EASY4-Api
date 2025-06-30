@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Clients
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
@@ -24,6 +21,9 @@
     using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 

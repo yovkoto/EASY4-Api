@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Bridge.BusinessLogic
 {
-    using System.Collections.Concurrent;
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
@@ -17,6 +13,10 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BridgeService : IBridgeService

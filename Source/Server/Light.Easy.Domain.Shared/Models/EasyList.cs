@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Common.Models;
     using System.Collections;
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Models;
 
     public interface IEasyList
     {

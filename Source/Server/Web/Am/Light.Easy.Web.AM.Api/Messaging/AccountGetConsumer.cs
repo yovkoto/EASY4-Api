@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Am.Api.Massaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public class AccountGetConsumer : IConsumer<IAccountGetRequest>
     {

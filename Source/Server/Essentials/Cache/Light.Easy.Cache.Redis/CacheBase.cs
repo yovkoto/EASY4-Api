@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Cache.Redis
 {
+    using Light.Easy.Domain.Abstractions;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
 
     public abstract class CacheBase : ICache
     {

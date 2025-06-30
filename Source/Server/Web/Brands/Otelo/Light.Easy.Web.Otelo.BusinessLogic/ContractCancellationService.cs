@@ -1,6 +1,5 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
@@ -13,6 +12,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using System.Threading.Tasks;
 
     public class ContractCancellationService : BaseService, IContractCancellationService
     {

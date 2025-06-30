@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Web.Utils.NameFormatters
 {
-    using System;
     using MassTransit;
     using MassTransit.Metadata;
     using MassTransit.MongoDbIntegration;
+    using System;
 
     public class LightMongoCollectionNameFormatter : ICollectionNameFormatter
     {

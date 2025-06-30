@@ -1,13 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Security.Claims;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
-    using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
@@ -33,6 +26,12 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Security.Claims;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
 

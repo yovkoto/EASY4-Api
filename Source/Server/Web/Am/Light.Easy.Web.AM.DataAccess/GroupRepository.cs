@@ -1,20 +1,20 @@
 ﻿namespace Light.Easy.Web.AM.DataAccess
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class GroupRepository : EntityFrameworkReadWriteRepository<Group, DbContext>, IGroupRepository
     {

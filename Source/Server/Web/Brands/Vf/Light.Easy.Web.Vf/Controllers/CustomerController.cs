@@ -1,7 +1,6 @@
 ﻿#if DEBUG
 namespace Light.Easy.Vf.Web.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -17,6 +16,7 @@ namespace Light.Easy.Vf.Web.Controllers
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

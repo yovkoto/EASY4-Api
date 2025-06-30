@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.Domain.Messaging
 {
-    using System.Collections.Generic;
     using MassTransit;
+    using System.Collections.Generic;
 
     public interface IBlobFileData
     {

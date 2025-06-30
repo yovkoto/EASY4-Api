@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Store.Web
 {
-    using System.Collections.Generic;
-    using System.Net;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
@@ -9,6 +7,8 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Net;
 
     public class StoreWebService : IStoreWebService
     {

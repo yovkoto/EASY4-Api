@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Domain.Web.Utils.OpenIdConnect
 {
+    using Microsoft.IdentityModel.Protocols;
+    using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+    using Microsoft.IdentityModel.Tokens;
     using System;
     using System.Net.Http;
     using System.Net.Http.Json;
     using System.Text.Json.Serialization;
     using System.Threading;
     using System.Threading.Tasks;
-    using Microsoft.IdentityModel.Protocols;
-    using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-    using Microsoft.IdentityModel.Tokens;
 
     public class LightConfigurationManager : BaseConfigurationManager, IConfigurationManager<OpenIdConnectConfiguration>
     {

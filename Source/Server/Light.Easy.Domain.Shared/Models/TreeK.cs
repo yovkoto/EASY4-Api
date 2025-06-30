@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Shared.Models.Base;
     using System.Collections.Generic;
     using System.Linq;
-    using Light.Easy.Domain.Shared.Models.Base;
 
     public class Tree : BaseModel<string>
     {

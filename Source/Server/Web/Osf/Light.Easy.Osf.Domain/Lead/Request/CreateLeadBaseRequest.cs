@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Request
 {
+    using Newtonsoft.Json;
     using System;
     using System.Diagnostics.CodeAnalysis;
-    using Newtonsoft.Json;
 
     public abstract class CreateLeadBaseRequest
     {

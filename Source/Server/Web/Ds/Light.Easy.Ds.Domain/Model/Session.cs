@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Ds.Domain.Model
 {
+    using Light.Easy.Domain.Common.Extensions;
     using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using Light.Easy.Domain.Common.Extensions;
 
     /// <summary>
     /// This represents the Pares XML header file.

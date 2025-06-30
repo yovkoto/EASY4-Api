@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Web.Utils
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class ClientIpRequirement : IAuthorizationRequirement
     {

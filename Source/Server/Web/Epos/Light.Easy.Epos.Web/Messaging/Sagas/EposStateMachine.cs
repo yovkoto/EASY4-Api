@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Sagas
 {
-    using System;
     using Light.Easy.Domain.Common;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.Domain.Model;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
 
     public interface IExpiredEpos
     {

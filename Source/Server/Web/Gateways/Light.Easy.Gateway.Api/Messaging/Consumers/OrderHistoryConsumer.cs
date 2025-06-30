@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Threading.Tasks;
 
     public class OrderHistoryConsumer : IConsumer<IOrderHistoryRequest>
     {

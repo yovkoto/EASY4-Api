@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Shared
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Shared.Error;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EposCacheItem : ICacheable

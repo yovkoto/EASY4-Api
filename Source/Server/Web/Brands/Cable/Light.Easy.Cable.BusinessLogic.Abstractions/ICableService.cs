@@ -1,14 +1,13 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic.Abstractions
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
+    using System;
+    using System.Threading.Tasks;
 
     public interface ICableService : IBrandContainerService
     {

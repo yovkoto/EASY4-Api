@@ -3,8 +3,6 @@
     using Easy.Domain.Common.Enums;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
@@ -12,7 +10,6 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using PdfSharp.Drawing;
     using PdfSharp.Pdf;
     using PdfSharp.Pdf.IO;
     using System;

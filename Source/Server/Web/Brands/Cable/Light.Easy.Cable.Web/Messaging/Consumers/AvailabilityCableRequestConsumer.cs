@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
-    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Domain.Messaging.Responses;
     using MassTransit;
+    using System.Threading.Tasks;
 
     public class AvailabilityCableRequestConsumer : IConsumer<IAvailabilityCableRequest>
     {

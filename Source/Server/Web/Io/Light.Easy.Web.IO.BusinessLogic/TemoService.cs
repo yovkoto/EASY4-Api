@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.IO.BusinessLogic
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.IO.Abstractions;
     using Light.Easy.Web.IO.DataAccess;
     using Light.Easy.Web.IO.Domain.Temo;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class TemoService : ITemoService
     {

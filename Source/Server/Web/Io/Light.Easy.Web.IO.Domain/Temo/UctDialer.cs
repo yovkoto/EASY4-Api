@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.IO.Domain.Temo
 {
-    using System;
-    using System.ComponentModel.DataAnnotations;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Utils;
+    using System;
+    using System.ComponentModel.DataAnnotations;
 
     public class UctDialer : BaseEntityChanged<int>
     {

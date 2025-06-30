@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Messages
 {
-    using System;
     using Light.Easy.Domain.Data.DTO;
+    using System;
 
     public interface IAccountGetResponse
     {

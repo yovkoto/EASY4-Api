@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Messaging.Abstractions
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
+    using System.Collections.Generic;
 
     public interface INotifyUsersRequest
     {

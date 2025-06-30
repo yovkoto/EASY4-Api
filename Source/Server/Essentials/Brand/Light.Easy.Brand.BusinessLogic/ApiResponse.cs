@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
+    using System.Collections.Generic;
+    using System.Linq;
 
     /// <summary>
     /// This class is used to manage the responses from remote apis.

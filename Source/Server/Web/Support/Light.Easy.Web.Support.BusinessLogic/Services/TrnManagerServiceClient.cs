@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Services
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Runtime.CompilerServices;
-    using System.Text;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
@@ -24,6 +19,11 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Runtime.CompilerServices;
+    using System.Text;
+    using System.Threading.Tasks;
 
     public class TrnManagerServiceClient : BaseClient, ITrnManagerServiceClient
     {

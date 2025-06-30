@@ -22,7 +22,8 @@
                 {
                     return decimal.Parse(this.Hardware.ToLower().Replace("h", string.Empty));
                 }
-            } catch { }
+            }
+            catch { }
 
             return 0;
         }

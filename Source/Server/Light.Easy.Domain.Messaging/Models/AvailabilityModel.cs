@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Messaging.Models
 {
-    using System;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using System;
 
     public class AvailabilityModel
     {

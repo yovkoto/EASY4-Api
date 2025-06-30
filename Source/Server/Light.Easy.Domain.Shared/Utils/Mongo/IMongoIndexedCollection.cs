@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using System.Collections.Generic;
     using MongoDB.Driver;
+    using System.Collections.Generic;
 
     public interface IMongoIndexedCollection<T>
     {

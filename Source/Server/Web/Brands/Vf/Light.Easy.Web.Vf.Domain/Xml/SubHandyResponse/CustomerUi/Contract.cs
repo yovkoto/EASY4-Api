@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi
 {
-    using System.Collections.Generic;
-    using System;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Tree;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Tree;
+    using System;
+    using System.Collections.Generic;
 
     [Serializable]
     public class Contract

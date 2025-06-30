@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.EPM.DataAccess.Abstractions;
@@ -11,6 +7,10 @@
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class BrandService : IBrandService
     {
@@ -220,8 +220,8 @@
             => this.dbContext.Option.Where(x => x.BrandId == id)
             .Include(x => x.Family)
             .Include(x => x.ExcludesOptions)
-                // 2024-08-16 sm: disabled due broken export
-                //.ThenInclude(x => x.Option)
+            // 2024-08-16 sm: disabled due broken export
+            //.ThenInclude(x => x.Option)
             .ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)

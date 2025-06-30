@@ -4,13 +4,6 @@
 
 namespace Light.Easy.Dsl.BusinessLogic
 {
-    using System;
-    using System.IO;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
-    using System.Xml;
-    using System.Xml.Serialization;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
@@ -21,13 +14,18 @@ namespace Light.Easy.Dsl.BusinessLogic
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.BusinessLogic;
-    using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Essentials.Epos.Domain.Dsl;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.IO;
+    using System.Linq;
+    using System.Text;
+    using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class DslService : IDslService

@@ -1,15 +1,14 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using MassTransit.MessageData;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public class SendOrderDocumentsConsumer : IConsumer<ISendOrderDocumentsRequest>
     {

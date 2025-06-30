@@ -1,17 +1,17 @@
 ﻿namespace Light.Easy.Shop.DataAccess
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.Domain;
     using Light.Easy.Shop.Domain.Filter;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
 
     public class OrderRepository : EntityFrameworkReadWriteRepository<Order, DbContext>, IOrderRepository
     {

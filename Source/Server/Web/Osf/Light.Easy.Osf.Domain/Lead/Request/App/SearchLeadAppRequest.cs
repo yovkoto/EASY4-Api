@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Request.App
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
+    using System.Collections.Generic;
 
     public class SearchLeadAppRequest
     {

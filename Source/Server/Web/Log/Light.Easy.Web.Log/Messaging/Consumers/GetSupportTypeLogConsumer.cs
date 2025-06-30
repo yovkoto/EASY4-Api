@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Log.Messaging.Consumers
 {
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.Log.Abstractions;
     using MassTransit;
     using MassTransit.Initializers;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class GetSupportTypesLogConsumerDefinition : BaseConsumerDefinition<GetSupportTypesLogConsumer>
     {

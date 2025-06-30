@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Hubs
 {
-    using System.Threading.Tasks;
     using Microsoft.AspNetCore.SignalR;
+    using System.Threading.Tasks;
 
     public static class HubExtensions
     {

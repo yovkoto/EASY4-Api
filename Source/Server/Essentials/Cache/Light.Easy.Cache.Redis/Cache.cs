@@ -1,13 +1,12 @@
 namespace Light.Easy.Cache.Redis
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using StackExchange.Redis.Extensions.Core.Abstractions;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
-    using StackExchange.Redis;
-    using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class Cache : CacheBase
     {

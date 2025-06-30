@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging.Consumers
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
@@ -13,6 +10,9 @@
     using Light.Easy.Web.EPM.Domain;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class GetBrandsCacheConsumerOteloDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerOtelo>
     {

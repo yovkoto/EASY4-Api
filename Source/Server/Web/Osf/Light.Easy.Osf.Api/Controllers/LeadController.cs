@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models;
@@ -9,6 +8,7 @@
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Response;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
     public class LeadController : ApiController

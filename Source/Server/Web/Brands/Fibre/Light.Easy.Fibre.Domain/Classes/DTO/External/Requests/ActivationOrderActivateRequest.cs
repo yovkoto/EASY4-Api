@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Requests
 {
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ActivationOrderActivateRequest : ApiRequest

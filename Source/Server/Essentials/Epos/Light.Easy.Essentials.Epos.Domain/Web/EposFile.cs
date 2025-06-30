@@ -5,19 +5,17 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
-    using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
     using MongoDB.Driver;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using System.Linq;
 
     public class EposFileCache : ICacheable
     {
         public string Id;
 
         public EposFileCache(string id)
-        { 
+        {
             // for the file cache we need the original orderId without counter
             this.Id = EposFileCache.Normalize(id);
         }
@@ -59,7 +57,7 @@
     }
 
     public enum EEposFileStatus
-    { 
+    {
         Undefined = 0,
         Sent = 1,
         Failed = 2,
@@ -127,7 +125,7 @@
         public void AddResponse(EposFile file)
         {
             if (this.Responses == null)
-            { 
+            {
                 this.Responses = new List<EposFile>();
             }
 
@@ -136,7 +134,7 @@
     }
 
     public class EposFileProcessResponse
-    { 
+    {
         public string FileId { get; set; }
     }
 }

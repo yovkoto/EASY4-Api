@@ -1,12 +1,12 @@
 namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class CableCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {

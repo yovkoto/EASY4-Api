@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
@@ -27,6 +24,9 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CableBrandService : ICableService

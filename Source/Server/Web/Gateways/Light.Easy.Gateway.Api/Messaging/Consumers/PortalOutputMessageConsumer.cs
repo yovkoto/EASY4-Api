@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Domain.PortalHub;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
+    using System.Threading.Tasks;
 
     public class PortalOutputMessageConsumer : IConsumer<PortalOutput>
     {

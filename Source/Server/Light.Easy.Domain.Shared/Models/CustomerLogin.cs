@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using System;
-    using System.ComponentModel.DataAnnotations;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Brand;
+    using System;
+    using System.ComponentModel.DataAnnotations;
 
     public class CustomerLogin
     {

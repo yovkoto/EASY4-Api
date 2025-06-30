@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.DTO;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
     [AuthorizeRoles(Roles.PortalAdministrator)]

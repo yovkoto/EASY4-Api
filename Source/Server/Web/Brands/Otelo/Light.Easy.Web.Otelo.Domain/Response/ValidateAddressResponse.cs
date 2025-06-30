@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using System.Collections.Generic;
-    using System.Net;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Api;
     using Light.Easy.Web.Otelo.Domain.Model.Validation;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Net;
 
     public class ValidateAddressResponse : OteloBaseResponse, IApiResponse<Address>,
         IHasCustomResponseProcessing

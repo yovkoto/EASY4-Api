@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Messaging.Models
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
+    using System;
 
     public class BusOperationBase : IOperationOffspring, IBusCorrelation
     {

@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using System;
-    using System.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
@@ -12,6 +10,8 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Billing;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using System;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderRequest : OteloBaseRequest

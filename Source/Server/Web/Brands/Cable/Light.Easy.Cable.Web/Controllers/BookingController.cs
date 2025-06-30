@@ -1,26 +1,23 @@
 ﻿namespace Light.Easy.Cable.Web.Controllers
 {
-    using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
-    using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Domain.Common.Configuration;
-    using Microsoft.AspNetCore.Http;
     using OfficeOpenXml;
     using System.Linq;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]
