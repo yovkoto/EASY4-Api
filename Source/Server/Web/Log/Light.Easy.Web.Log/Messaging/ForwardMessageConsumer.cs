@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
-    using System;
-    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Messages;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class ForwardMessageConsumer : IConsumer<ForwardedBusMessage>
     {

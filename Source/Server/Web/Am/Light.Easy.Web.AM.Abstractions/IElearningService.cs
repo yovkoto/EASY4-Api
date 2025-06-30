@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Web.Am.Domain;
+    using System.Threading.Tasks;
 
     public interface IElearningService : IReadWriteService<ELearning>
     {

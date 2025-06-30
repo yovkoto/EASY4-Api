@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.Domain.DTO
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
     using System;
     using System.ComponentModel.DataAnnotations;
     using System.Text.Json.Serialization;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.DTO.Base;
 
     public class ELearningDTO : BaseModelContext<int>, IContainsError, IAutoValidate
     {

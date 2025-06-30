@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class PortfolioProduct
     {

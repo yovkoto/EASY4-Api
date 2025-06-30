@@ -10,7 +10,7 @@
     {
         Task PushToWindow(string windowId, string method, object message);
 
-        Task PushToAll (string method, object message);
+        Task PushToAll(string method, object message);
 
         Task PushToAllUsers(OperationHub hub, object message);
     }

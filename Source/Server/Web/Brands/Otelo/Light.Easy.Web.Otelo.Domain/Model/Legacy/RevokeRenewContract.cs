@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Legacy
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using System;
 
     public class RevokeRenewContract : IContainsError
     {

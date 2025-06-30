@@ -1,12 +1,8 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
-    using System;
+    using Light.Easy.Osf.Domain.Base;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using System.Runtime.Serialization;
-    using Light.Easy.Osf.Domain.Base;
-    using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Microsoft.AspNetCore.Mvc.ModelBinding;
 
     public class InstalledBaseSearchRequestModel : BaseOsfRequestModel, IValidatableObject
     {

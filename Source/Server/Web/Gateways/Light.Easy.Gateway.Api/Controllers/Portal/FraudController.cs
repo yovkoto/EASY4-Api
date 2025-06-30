@@ -1,18 +1,18 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Fraud.Abstractions;
+    using Light.Easy.Fraud.Domain.Model;
+    using Light.Easy.Fraud.Domain.Mongo;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Microsoft.AspNetCore.Authorization;
-    using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Fraud.Abstractions;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Fraud.Domain.Model;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Fraud.Domain.Mongo;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("portal/[controller]")]

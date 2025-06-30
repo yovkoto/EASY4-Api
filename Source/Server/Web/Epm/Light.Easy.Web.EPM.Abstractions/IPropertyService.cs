@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.EPM.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using System.Threading.Tasks;
 
     public interface IPropertyService : IReadWriteService<PropertyType>
     {

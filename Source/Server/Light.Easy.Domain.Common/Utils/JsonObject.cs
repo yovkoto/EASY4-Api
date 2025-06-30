@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Utils
 {
-    using System;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Newtonsoft.Json;
+    using System;
 
     public class JsonObject
     {

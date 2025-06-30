@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using System;
     using Light.Easy.Domain.Data.Base;
+    using System;
 
     public class BusinessRvnProduct : BaseEntity<Guid>
     {

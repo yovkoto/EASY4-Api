@@ -1,16 +1,16 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using System;
-    using System.Linq;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.DTO;
-    using Microsoft.EntityFrameworkCore;
     using Light.Easy.Web.AM.Domain.Filter;
-    using Light.Easy.Domain.Shared.Error;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class GroupMembershipService : IGroupMembershipService

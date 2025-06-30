@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Messaging.Requests
 {
-    using System;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using MassTransit;
+    using System;
 
     public class RequestConsumer
     {

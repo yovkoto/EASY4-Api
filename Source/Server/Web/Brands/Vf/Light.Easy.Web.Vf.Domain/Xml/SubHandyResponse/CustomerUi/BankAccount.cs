@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi
 {
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.SyncFixedNetGetCustomerData.CustomerInformation;
     using Newtonsoft.Json;
     using System;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.SyncFixedNetGetCustomerData.CustomerInformation;
     [Serializable()]
     public class BankAccount
     {

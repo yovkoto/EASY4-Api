@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Web.EPM.Domain
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Dynamic;
-    using System.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Dynamic;
+    using System.Linq;
 
     public class ProductEPM : BaseEpmFeeFamilyModel, IWithDynamicProperties
     {

@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System;
-    using System.IO;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
@@ -14,6 +11,9 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
+    using System;
+    using System.IO;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]

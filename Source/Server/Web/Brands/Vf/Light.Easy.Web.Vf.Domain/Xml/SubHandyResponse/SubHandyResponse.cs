@@ -1,14 +1,12 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse
 {
+    using Light.Easy.Domain.Common.Vodafone;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi;
+    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml.Serialization;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Common.Vodafone;
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi;
-    using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.Constants;
 
     [Serializable]
     [XmlRoot("Antworten")]

@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Brand.Abstractions
 {
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Models.DTO.Booking;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Models.DTO.Booking;
 
     public interface IEasyHelperService
     {

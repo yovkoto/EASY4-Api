@@ -2,20 +2,17 @@
 {
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Messaging.Tools;
     using Light.Easy.Domain.Shared.Brand;
-    using Light.Easy.Domain.Shared.Models.CheckAvailability;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Essentials.Epos.BusinessLogic;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using MassTransit;
-    using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Messaging.Tools;
-    using Light.Easy.Essentials.Epos.BusinessLogic;
+    using System.Threading.Tasks;
 
     public class AvailabilityRequestConsumer : EposRequestConsumerBase<AvailabilityRequestHook>, IConsumer<AvailabilityRequestHook>
     {

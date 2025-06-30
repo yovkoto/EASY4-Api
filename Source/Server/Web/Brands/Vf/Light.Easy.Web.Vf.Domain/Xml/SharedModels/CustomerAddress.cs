@@ -2,9 +2,9 @@
 {
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using System;
 
     [Serializable]
     public class CustomerAddress

@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     public class VodafoneController : EasyBaseController

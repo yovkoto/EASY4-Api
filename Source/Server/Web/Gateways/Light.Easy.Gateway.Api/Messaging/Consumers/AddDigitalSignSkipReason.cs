@@ -2,7 +2,6 @@
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
-    using Light.Easy.Booking.Domain.Filter;
     using MassTransit;
     using System.Threading.Tasks;
 

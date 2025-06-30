@@ -2,7 +2,6 @@
 {
     using Newtonsoft.Json;
     using System.Text;
-    using System.Text.RegularExpressions;
 
     public static class Translator
     {

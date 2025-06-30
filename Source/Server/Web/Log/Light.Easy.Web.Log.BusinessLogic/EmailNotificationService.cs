@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Web.Log.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Services.Mapping;
@@ -14,6 +10,10 @@
     using MassTransit.Testing;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class EmailNotificationService(IBus bus, ILogger<EmailNotificationService> logger, ISentNotificationEmailRepository sentNotificationEmailRepository) : IEmailNotificationService
     {

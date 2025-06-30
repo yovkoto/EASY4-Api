@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Storage.Web.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
@@ -14,6 +13,7 @@
     using Light.Easy.Domain.Web.Attributes;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class DocumentController(

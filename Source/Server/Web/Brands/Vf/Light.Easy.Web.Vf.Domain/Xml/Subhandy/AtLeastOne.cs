@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.Subhandy
 {
-    using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
-    using System.Xml.Serialization;
     using System;
+    using System.Xml.Serialization;
+    using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
 
     [Serializable, XmlRoot("ZumindestEinerFolgenderFehlerMussBehobenWerden")]
     public class AtLeastOne

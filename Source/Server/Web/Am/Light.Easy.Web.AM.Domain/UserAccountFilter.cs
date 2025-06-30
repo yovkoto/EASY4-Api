@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Domain
 {
-    using System;
     using Light.Easy.Web.Am.Domain;
+    using System;
 
     public class UserAccountFilter // : BaseEntityCreated<int>
     {

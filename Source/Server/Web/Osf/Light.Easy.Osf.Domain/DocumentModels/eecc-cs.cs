@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Osf.Domain.DocumentModels
 {
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Osf.Domain.Common;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml.Serialization;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Data;
-    using Light.Easy.Osf.Domain.Common;
     using static Light.Easy.Domain.Common.Constants;
 
     //------------------------------------------------------------------------------
@@ -94,7 +94,8 @@
             }
         }
 
-        public void AddContainer(IOsfContainer container) {
+        public void AddContainer(IOsfContainer container)
+        {
             if (container is csFixedNet)
                 this.fixedNetField = container as csFixedNet;
             else if (container is csMobilePostPaid)
@@ -118,9 +119,9 @@
                 }
 
                 //if (this.cableField.Length > 0)
-                    Array.Resize(ref this.cableField, this.cableField.Length + 1);
+                Array.Resize(ref this.cableField, this.cableField.Length + 1);
 
-                this.cableField[this.cableField.Length-1] = container as CableContractType;
+                this.cableField[this.cableField.Length - 1] = container as CableContractType;
             }
         }
 
@@ -218,7 +219,7 @@
         {
             csMobilePostPaid t = new csMobilePostPaid()
             {
-                subscriberField = new MobileContractType[1] { 
+                subscriberField = new MobileContractType[1] {
                     new MobileContractType()
                 }
             };
@@ -226,7 +227,8 @@
             return t;
         }
 
-        public IOsfOrder GetOrder() {
+        public IOsfOrder GetOrder()
+        {
             return this.subscriberField[0];
         }
         #endregion
@@ -294,13 +296,13 @@
             if (this.tariffField != null)
                 foreach (var t in this.tariffField)
                 {
-                    if(t.Option != null)
+                    if (t.Option != null)
                         t.Option = t.Option.Where(x => !ids.Contains(x.TechType)).ToArray();
                 }
         }
 
         #region IOsfOrder
-            public void AddProduct(IOsfProduct product)
+        public void AddProduct(IOsfProduct product)
         {
             if (this.tariffField == null)
                 this.tariffField = new MobileContractTypeTariff[0];
@@ -315,7 +317,8 @@
             return this.Tariff;
         }
 
-        public IOsfWithPrice Find(string tariff, string key) {
+        public IOsfWithPrice Find(string tariff, string key)
+        {
             var res = base.FindHardware(key);
 
             if (res != null)
@@ -365,8 +368,10 @@
         }
 
         #region IOsfProduct
-        public void AddOption(IOsfOption option) {
-            ArrayExtension.Append<MobileProductType>(ref this.optionField, new MobileProductType() { 
+        public void AddOption(IOsfOption option)
+        {
+            ArrayExtension.Append<MobileProductType>(ref this.optionField, new MobileProductType()
+            {
                 Name = option.Name,
                 Feature = option.Feature,
                 PriceInfo = option.PriceInfo,
@@ -375,12 +380,13 @@
             });
         }
 
-        public void RemoveOption(string id) 
+        public void RemoveOption(string id)
         {
             this.optionField = this.optionField.Where(x => x.TechType != id).ToArray();
         }
 
-        public IEnumerable<IOsfOption> GetOptions() {
+        public IEnumerable<IOsfOption> GetOptions()
+        {
             return this.Option;
         }
 
@@ -411,7 +417,7 @@
             }
         }
 
-     
+
         public void SetBandwidth(OsfBandWidth bandwidth)
         {
             this.Bandwidth = new MobileProductTypeBandwidth();
@@ -678,7 +684,8 @@
         }
 
         #region IOsfOrder
-        public void AddProduct(IOsfProduct product) {
+        public void AddProduct(IOsfProduct product)
+        {
             if (this.tariffField == null)
                 this.tariffField = new FixedNetContractTypeTariff[0];
 
@@ -709,7 +716,7 @@
 
                 if (t.Key == tariff && tariff == key)
                     return t;
-                
+
                 if (t.Option != null)
                     foreach (var o in t.Option)
                         if (o.TechType == key)
@@ -813,16 +820,19 @@
         }
 
         #region IOsfBandwidth
-        public void SetBandwidth(OsfBandWidth bandwidth) {
+        public void SetBandwidth(OsfBandWidth bandwidth)
+        {
 
-            
+
             this.bandwidthField = new FixedNetProductTypeBandwidth();
 
             this.bandwidthField.ItemsElementName = new ItemsChoiceType[] { ItemsChoiceType.Bandwidth };
             this.bandwidthField.Items = new object[1];
-            this.bandwidthField.Items[0] = new BandwidthType() { 
+            this.bandwidthField.Items[0] = new BandwidthType()
+            {
                 Unit = bandwidth.Unit,
-                Upstream = new BandwidthTypeUpstream() { 
+                Upstream = new BandwidthTypeUpstream()
+                {
                     Min = bandwidth.UpMin,
                     Max = bandwidth.UpMax,
                     Avg = bandwidth.UpAvg,
@@ -834,7 +844,7 @@
                     Avg = bandwidth.DownAvg,
                 }
             };
-           
+
         }
         #endregion
     }
@@ -1508,7 +1518,8 @@
 
         public RuntimeType() { }
 
-        public RuntimeType(int amount, RuntimeTypePeriodType period = RuntimeTypePeriodType.Month) {
+        public RuntimeType(int amount, RuntimeTypePeriodType period = RuntimeTypePeriodType.Month)
+        {
             this.amountField = amount.ToString();
 
             this.periodTypeField = period;
@@ -1520,7 +1531,7 @@
             {
                 this.periodTypeField = (RuntimeTypePeriodType)Enum.Parse(typeof(RuntimeTypePeriodType), unit);
             }
-            catch 
+            catch
             {
                 // in some cases PCAT contains bullshit so default => Month
                 if (!string.IsNullOrEmpty(unit))
@@ -1565,7 +1576,8 @@
         }
 
         [XmlIgnore]
-        public int Runtime { 
+        public int Runtime
+        {
             get { return int.Parse(this.amountField); }
             set { this.amountField = value.ToString(); }
         }
@@ -1687,8 +1699,10 @@
 
         public bool ShouldSerializeOneTimeTotalIncTax() { return OneTimeTotalIncTax.HasValue; }
 
-        public void AddSliding(int start, int? end, decimal value) {
-            ArrayExtension.Append<SlidingPriceType>(ref this.slidingPriceField, new SlidingPriceType() { 
+        public void AddSliding(int start, int? end, decimal value)
+        {
+            ArrayExtension.Append<SlidingPriceType>(ref this.slidingPriceField, new SlidingPriceType()
+            {
                 StartingMonth = start.ToString(),
                 EndMonth = end.HasValue ? end.ToString() : null,
                 MonthlyPriceIncTax = value
@@ -2348,9 +2362,10 @@
         #region IOsfBandwidth
         public void SetBandwidth(OsfBandWidth bandwidth)
         {
-            
 
-            this.Bandwidth = new CableProductTypeBandwidth() { 
+
+            this.Bandwidth = new CableProductTypeBandwidth()
+            {
                 Upstream = new BandwidthTypeUpstream()
                 {
                     Min = bandwidth.UpMin,
@@ -2366,7 +2381,7 @@
             };
         }
 
-    
+
         #endregion
     }
 
@@ -2446,7 +2461,7 @@
             csFixedNet t = new csFixedNet()
             {
                 agreementTypeField = csFixedNetAgreementType.AdditionalAgreement,
-                packageField = new FixedNetContractType[1] { 
+                packageField = new FixedNetContractType[1] {
                     new FixedNetContractType()
                 }
             };

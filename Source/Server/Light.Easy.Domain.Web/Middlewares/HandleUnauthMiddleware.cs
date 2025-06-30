@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Web.Middlewares
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Http;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class HandleUnauthMiddleware

@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Requests
 {
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Security;
     using System.Collections.Generic;
     using System.Net;
     using System.Net.Http;
-    using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Domain.Security;
 
     public class GetAvailabilityRequest : ApiRequest
     {

@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors
 {
-    using System.Xml.Serialization;
     using System;
+    using System.Xml.Serialization;
 
     [Serializable()]
     public class Error

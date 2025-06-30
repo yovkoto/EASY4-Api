@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
-    using System.Threading.Tasks;
-    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     public class BookingController : EasyBaseController
     {

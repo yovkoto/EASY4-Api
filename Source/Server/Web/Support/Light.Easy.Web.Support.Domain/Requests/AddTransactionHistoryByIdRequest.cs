@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Support.Domain.Requests
 {
-    using System;
     using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Models;
+    using System;
 
     public class AddTransactionHistoryByIdRequest : TrnManagerBaseRequest
     {

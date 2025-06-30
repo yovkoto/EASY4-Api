@@ -1,16 +1,16 @@
 ﻿namespace Light.Easy.Tests.Epm
 {
-    using Microsoft.Extensions.Configuration;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Xunit;
     using Xunit.Abstractions;
-    using System.Threading.Tasks;
-    using System.Linq;
-    using Light.Easy.Domain.Data;
-    using Microsoft.EntityFrameworkCore;
-    using System.Collections.Generic;
 
     [Collection("Database collection")]
     public class OptionServiceTest

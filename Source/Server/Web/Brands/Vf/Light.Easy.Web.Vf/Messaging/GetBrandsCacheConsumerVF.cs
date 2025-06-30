@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
@@ -11,6 +8,9 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class GetBrandsCacheConsumerVFDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerVF>
     {

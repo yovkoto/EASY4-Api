@@ -1,20 +1,12 @@
-﻿using static Light.Easy.Osf.Domain.AddressModels.AddressResponseModel;
-
-namespace Light.Easy.Tests.Osf
+﻿namespace Light.Easy.Tests.Osf
 {
     using Easy.Osf.BusinessLogic;
     using Easy.Osf.BusinessLogic.Abstractions;
-    using Easy.Osf.Domain.AddressModels;
-    using Easy.Osf.Domain.Common.Interfaces;
     using Easy.Osf.Domain.Settings;
     using Light.Easy.Domain.Common.Models;
     using Microsoft.Extensions.Options;
     using Moq;
     using System.Collections.Generic;
-    using System.IO;
-    using System.Text.Json;
-    using System.Threading.Tasks;
-    using Xunit;
 
     public class AddressServiceTests
     {
@@ -42,63 +34,63 @@ namespace Light.Easy.Tests.Osf
             service = new AddressService(settingsMock.Object, mockHttpHelperService.Object);
         }
 
-/*        [Fact]
-        public async Task GetAddress_CallsHttpHelperServiceWithCorrectParameters()
-        {
-            var model = new AddressRequestModel();
-            var sharedUrl = "http://sharedurl.com";
-
-            var result = await service.GetAddress(model, sharedUrl);
-
-            Assert.NotNull(result);
-        }*/
-
-/*        [Fact]
-        public async Task GetCity_ReturnsCorrectCities_WhenCityIsSpecified()
-        {
-            var model = new AddressRequestModel { city = "Katharinenberg" };
-            var expectedResponse = new ApiResponse
-            {
-                Data = new AddressResponseModel
+        /*        [Fact]
+                public async Task GetAddress_CallsHttpHelperServiceWithCorrectParameters()
                 {
-                    cities = new List<City>
-                    {
-                        new City { city = "Katharinenberg", zip = "99988" }
-                    }
-                }
-            };
+                    var model = new AddressRequestModel();
+                    var sharedUrl = "http://sharedurl.com";
 
-            var json = JsonSerializer.Serialize(expectedResponse.Data);
-            await File.WriteAllTextAsync("./Data/cities.json", json);
+                    var result = await service.GetAddress(model, sharedUrl);
 
-            var result = await service.GetCity(model);
+                    Assert.NotNull(result);
+                }*/
 
-            Assert.NotNull(result.Data);
-            File.Delete("./Data/cities.json"); 
-        }
-
-        [Fact]
-        public async Task GetCity_ReturnsCorrectCities_WhenZipIsSpecified()
-        {
-            var model = new AddressRequestModel { zip = "99988", city = "Katharinenberg" };
-            var expectedResponse = new ApiResponse
-            {
-                Data = new AddressResponseModel
+        /*        [Fact]
+                public async Task GetCity_ReturnsCorrectCities_WhenCityIsSpecified()
                 {
-                    cities = new List<City>
+                    var model = new AddressRequestModel { city = "Katharinenberg" };
+                    var expectedResponse = new ApiResponse
                     {
-                        new City { city = "Katharinenberg", zip = "99988" }
-                    }
+                        Data = new AddressResponseModel
+                        {
+                            cities = new List<City>
+                            {
+                                new City { city = "Katharinenberg", zip = "99988" }
+                            }
+                        }
+                    };
+
+                    var json = JsonSerializer.Serialize(expectedResponse.Data);
+                    await File.WriteAllTextAsync("./Data/cities.json", json);
+
+                    var result = await service.GetCity(model);
+
+                    Assert.NotNull(result.Data);
+                    File.Delete("./Data/cities.json"); 
                 }
-            };
 
-            var json = JsonSerializer.Serialize(expectedResponse.Data);
-            await File.WriteAllTextAsync("./Data/cities.json", json);
+                [Fact]
+                public async Task GetCity_ReturnsCorrectCities_WhenZipIsSpecified()
+                {
+                    var model = new AddressRequestModel { zip = "99988", city = "Katharinenberg" };
+                    var expectedResponse = new ApiResponse
+                    {
+                        Data = new AddressResponseModel
+                        {
+                            cities = new List<City>
+                            {
+                                new City { city = "Katharinenberg", zip = "99988" }
+                            }
+                        }
+                    };
 
-            var result = await service.GetCity(model);
+                    var json = JsonSerializer.Serialize(expectedResponse.Data);
+                    await File.WriteAllTextAsync("./Data/cities.json", json);
 
-            Assert.NotNull(result.Data);
-            File.Delete("./Data/cities.json");
-        }*/
+                    var result = await service.GetCity(model);
+
+                    Assert.NotNull(result.Data);
+                    File.Delete("./Data/cities.json");
+                }*/
     }
 }

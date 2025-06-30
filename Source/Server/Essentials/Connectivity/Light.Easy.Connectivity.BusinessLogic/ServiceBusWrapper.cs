@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Connectivity.BusinessLogic
 {
+    using Azure.Messaging.ServiceBus;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Azure.Messaging.ServiceBus;
-    using Newtonsoft.Json;
 
     public class ServiceBusWrapper
     {

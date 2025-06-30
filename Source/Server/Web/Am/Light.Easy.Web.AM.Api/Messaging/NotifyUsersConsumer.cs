@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.Api.Messaging
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     public class NotifyUsersConsumer : IConsumer<INotifyUsersRequest>
     {

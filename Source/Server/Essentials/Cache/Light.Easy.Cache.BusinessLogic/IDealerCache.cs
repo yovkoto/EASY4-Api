@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Cache.BusinessLogic
 {
+    using Light.Easy.Cache.Domain;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Cache.Domain;
 
     public interface IDealerCache
     {

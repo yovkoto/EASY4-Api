@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Web.Attributes;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Web.Attributes;
 
     [Easy3]
     public class UpdateContractRequestDTO : IAutoValidate

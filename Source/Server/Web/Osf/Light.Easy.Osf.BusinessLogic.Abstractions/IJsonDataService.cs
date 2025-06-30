@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Osf.Domain.JsonExportModels.Cable;
     using Light.Easy.Osf.Domain.JsonExportModels.Fixed;
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IPCatService
     {

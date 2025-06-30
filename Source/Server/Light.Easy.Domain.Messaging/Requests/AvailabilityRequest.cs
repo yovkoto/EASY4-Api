@@ -1,11 +1,10 @@
 ﻿namespace Light.Easy.Domain.Messaging.Requests
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Models;
-    using MassTransit;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
 
     public class AvailabilityRequest : BusOperationBase
     {

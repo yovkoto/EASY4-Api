@@ -1,15 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Gateway.Api.Hubs;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
+    using System;
 
     [ApiController]
     [Route("internal/[controller]")]

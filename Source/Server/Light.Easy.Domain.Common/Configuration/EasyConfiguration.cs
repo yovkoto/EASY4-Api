@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class EasyConfiguration
     {

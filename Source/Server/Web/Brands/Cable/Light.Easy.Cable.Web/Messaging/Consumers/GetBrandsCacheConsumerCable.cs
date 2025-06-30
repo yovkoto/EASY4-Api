@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
@@ -13,6 +10,9 @@
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Cable.Domain.Model.OrderBase;
 
     public class GetBrandsCacheConsumerCableDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerCable>

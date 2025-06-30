@@ -1,17 +1,17 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Requests.XML
 {
     using Easy.Domain.Data;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml.Serialization;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Models.DTO.Booking;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Data.DTO;
 
     [Serializable]
     [XmlRoot(ElementName = "order")]
@@ -286,7 +286,7 @@
             }
 
             if (process.Current.PortingNumberType == EPortingNumberType.multiple &&
-                (process.Current.BrandId == BrandKeys.Tivano || process.Current.BrandId == BrandKeys.Dsl2 )&&
+                (process.Current.BrandId == BrandKeys.Tivano || process.Current.BrandId == BrandKeys.Dsl2) &&
                 order.ActivationType == EActivationType.portDefault)
             {
                 req.Product.option.Add(new Option() { Value = "Rufnummer2+", Id = "Phone.RufnummernPortierung" });

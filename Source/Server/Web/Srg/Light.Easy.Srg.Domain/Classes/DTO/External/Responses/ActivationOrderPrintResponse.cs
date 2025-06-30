@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Responses
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
 
     public class ActivationOrderPrintResponse : TivanoBrandServiceClientBaseResponse, IApiAfterApply, IApiResponse<ActivationOrderPrintResponseRaw>
     {

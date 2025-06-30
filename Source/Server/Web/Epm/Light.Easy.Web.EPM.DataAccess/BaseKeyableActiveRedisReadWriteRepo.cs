@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Cache.DataAccess;
     using Light.Easy.Core.Cache.DataAccess.Abstractions;
     using Light.Easy.Domain.Data.Base;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public abstract class BaseKeyableActiveRedisReadWriteRepo<TEntity, TKey, TContext> : RedisReadWriteRepository<TEntity, TContext>, IReadWriteRepository<TEntity>
         where TEntity : class, IKeyable<TKey>, IActivatable

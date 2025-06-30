@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Shared
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Vodafone;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Linq;
     using System.Text.RegularExpressions;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Vodafone;
 
     public class ValidateMsisdnAttribute : ValidationAttribute
     {

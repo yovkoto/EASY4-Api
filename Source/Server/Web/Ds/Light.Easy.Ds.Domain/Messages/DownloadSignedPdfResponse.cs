@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Ds.Domain.Messages
 {
-    using System;
     using MassTransit;
+    using System;
 
     public class DownloadSignedPdfResponse
     {

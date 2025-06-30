@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Options;
+    using System;
+    using System.Threading.Tasks;
 
     internal class InstalledBaseService : IInstalledBaseService
     {

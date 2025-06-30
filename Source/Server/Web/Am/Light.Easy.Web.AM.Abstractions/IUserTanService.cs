@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
+    using System.Threading.Tasks;
 
     public interface IUserTanService : IReadWriteService<TanDTO>
     {

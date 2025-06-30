@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Core.Cache.DataAccess
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Cache.DataAccess.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public abstract class RedisReadWriteRepository<TEntity, TContext> : EntityFrameworkReadWriteRepository<TEntity, TContext>, IReadWriteRepository<TEntity>
         where TEntity : class

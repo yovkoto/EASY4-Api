@@ -1,12 +1,12 @@
 ﻿namespace DemoData.OLD
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain;
+    using System;
+    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public static class DemoOrder

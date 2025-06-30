@@ -1,17 +1,17 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.AspNetCore.Mvc;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]

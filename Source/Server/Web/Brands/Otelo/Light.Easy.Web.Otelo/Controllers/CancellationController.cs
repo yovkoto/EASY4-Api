@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
@@ -8,6 +7,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class CancellationController : EasyBaseController

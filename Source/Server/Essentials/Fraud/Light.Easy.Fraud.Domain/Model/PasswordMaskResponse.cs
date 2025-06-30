@@ -12,6 +12,6 @@
 
         public Guid OperationId { get; set; }
 
-        public object Data { get; set; }  
+        public object Data { get; set; }
     }
 }

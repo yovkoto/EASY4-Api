@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using AutoMapper;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.Domain.getNBAModels;
@@ -10,6 +8,8 @@
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Request.External;
     using Light.Easy.Osf.Domain.Lead.Response;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {

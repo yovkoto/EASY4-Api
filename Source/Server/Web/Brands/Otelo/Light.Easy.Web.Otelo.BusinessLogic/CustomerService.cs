@@ -1,22 +1,17 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using Easy.Domain.Common.Models;
-    using System;
-    using System.Collections.Generic;
-    using System.Globalization;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
@@ -27,14 +22,13 @@
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Globalization;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using ILogger = Serilog.ILogger;
-    using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Fraud.Domain.Mongo;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Domain.Common.Interfaces;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {

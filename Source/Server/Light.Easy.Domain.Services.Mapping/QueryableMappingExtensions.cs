@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Services.Mapping
 {
+    using AutoMapper.QueryableExtensions;
     using System;
     using System.Linq;
     using System.Linq.Expressions;
-    using AutoMapper.QueryableExtensions;
 
     public static class QueryableMappingExtensions
     {

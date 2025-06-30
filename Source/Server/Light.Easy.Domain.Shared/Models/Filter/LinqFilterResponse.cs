@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Models.Filter
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Models;
+    using System.Collections.Generic;
 
     public class LinqFilterResponse : ContainsErrorBase
     {

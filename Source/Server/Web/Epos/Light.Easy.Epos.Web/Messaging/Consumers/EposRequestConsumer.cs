@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -9,6 +7,8 @@
     using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public class EposRequestConsumerDefinition : BaseConsumerDefinition<EposRequestConsumer>
     {

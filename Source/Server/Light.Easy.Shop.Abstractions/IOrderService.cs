@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Shop.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Shop.Domain;
     using Light.Easy.Shop.Domain.DTO;
     using Light.Easy.Shop.Domain.Filter;
     using Light.Easy.Shop.Domain.RequestModels;
+    using System.Collections.Generic;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
 
     public interface IOrderService : IReadWriteService<ShopOrderDTO>
     {

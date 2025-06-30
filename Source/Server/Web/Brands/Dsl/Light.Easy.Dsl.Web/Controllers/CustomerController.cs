@@ -1,26 +1,23 @@
 ﻿#if DEBUG
 namespace Light.Easy.Dsl.Web.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.Web.Messaging.Consumers;
-    using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Domain.Common.Extensions;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Light.Easy.Essentials.Epos.Domain.Shared;
-    using Light.Easy.Domain.Web.Mvc;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using System.Xml.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
@@ -11,6 +7,10 @@
     using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
     using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using System.Xml.Linq;
 
     public interface IEposLegacyService
     {

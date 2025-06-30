@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.AddressModels
 {
-    using System.Collections.Generic;
     using Light.Easy.Osf.Domain.Common;
+    using System.Collections.Generic;
 
     public class AddressResponseModel : OsfErrorRequestModel
     {

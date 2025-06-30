@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Osf.Domain.Customer
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Brand;
@@ -11,6 +8,8 @@
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Lead.Response;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CustomerResultModel

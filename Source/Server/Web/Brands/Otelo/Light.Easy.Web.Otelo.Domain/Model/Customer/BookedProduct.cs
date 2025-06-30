@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public class BookedProduct
     {

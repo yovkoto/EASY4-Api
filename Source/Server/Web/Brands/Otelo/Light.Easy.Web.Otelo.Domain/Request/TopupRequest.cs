@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using System.Collections.Generic;
-    using System.Net;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using System.Collections.Generic;
+    using System.Net;
 
     public class TopupRequest : OteloBaseRequest
     {

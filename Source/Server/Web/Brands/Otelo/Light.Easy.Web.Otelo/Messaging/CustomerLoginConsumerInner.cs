@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class CustomerLoginConsumerInner : IConsumer<ICustomerLoginRequest>
     {

@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
@@ -27,6 +21,11 @@
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class NbaController : ApiController

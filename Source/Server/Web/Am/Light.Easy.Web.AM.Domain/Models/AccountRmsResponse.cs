@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Am.Domain.Models
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using System.Collections.Generic;
 
     public class AccountRmsResponse : IContainsError
     {

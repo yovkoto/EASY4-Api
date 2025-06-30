@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess.ModelsConfiguration
 {
     using Light.Easy.Domain.Data;
-    using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

@@ -5,7 +5,6 @@
     using System.Linq;
     using System.Net;
     using System.Net.Sockets;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class ContainerSecurtity
     {

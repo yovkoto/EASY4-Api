@@ -1,19 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Connectivity.Domain.ContractManager;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Log.Domain;
-    using MassTransit;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-
     // todo: (sm 2024-04-02) disabled since not used => remove
 
     //[Route("[controller]")]

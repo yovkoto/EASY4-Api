@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.EPM.DataAccess.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
+    using System.Threading.Tasks;
 
     public interface IOptionService : IReadWriteService<Option>
     {

@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Requests
 {
-    using System.Xml.Serialization;
     using System;
+    using System.Xml.Serialization;
 
     [Serializable]
     [XmlRoot(ElementName = "product-and-location")]

@@ -1,20 +1,17 @@
 ﻿namespace Light.Easy.Ds.BusinessLogic
 {
-    using System;
-    using System.IO;
-    using System.IO.Compression;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Model;
     using MassTransit;
     using Newtonsoft.Json;
-    using SharpCompress.Archives.Zip;
-    using SharpCompress.Common.Zip;
+    using System;
+    using System.IO;
+    using System.IO.Compression;
+    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 

@@ -1,8 +1,5 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
@@ -31,6 +28,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OteloBrandService : BaseService, IBrandContainerService

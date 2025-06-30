@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Osf.Domain.VVL
 {
-    using System;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Data.Base;
 
     public class ImportTipp : BaseEntityCreated<int>

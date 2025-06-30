@@ -1,15 +1,5 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Globalization;
-    using System.IO;
-    using System.Linq;
-    using System.Reflection;
-    using System.Text;
-    using System.Threading.Tasks;
-    using System.Xml;
-    using System.Xml.Serialization;
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -38,6 +28,16 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Globalization;
+    using System.IO;
+    using System.Linq;
+    using System.Reflection;
+    using System.Text;
+    using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ContractSummaryService : IContractSummaryService
@@ -95,7 +95,7 @@
 
             ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryRequestModel>(csEntity.Request).ToContractSummaryModel();
 
-            res.communicationConfiguration.archiv = true; 
+            res.communicationConfiguration.archiv = true;
 
             res.communicationConfiguration.kommunikationDurchfuehren = false;
 
@@ -147,7 +147,7 @@
                 }
             }
 
-            
+
 
             /*
              * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
@@ -2343,7 +2343,7 @@
                                         MonthlyPriceIncTax = -discount
                                     }
                                    },
-                                   SkipFurtherPriceing = true
+                                    SkipFurtherPriceing = true
                                 },
                                 Prices = new PriceArray(rt, -discount)
                             });

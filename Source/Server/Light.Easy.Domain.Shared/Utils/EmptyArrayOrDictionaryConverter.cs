@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
-    using System;
-    using System.Collections.Generic;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using System;
+    using System.Collections.Generic;
 
     public class EmptyArrayOrDictionaryConverter : JsonConverter
     {

@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Web.Am.DataAccess
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
@@ -21,6 +15,12 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
 
     public class AccountRepository : EntityFrameworkReadWriteRepository<Account, DbContext>, IAccountRepository
     {
@@ -170,7 +170,7 @@
             var sort = model.GetSort();
             var query = model.GetQuery();
 
-            SqlParameter[] par = 
+            SqlParameter[] par =
             {
                 new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
@@ -183,7 +183,7 @@
 
             AccountQueryResponse res = new AccountQueryResponse
             {
-                Paging = model.Paging, 
+                Paging = model.Paging,
                 TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountQuery @user, @needle, @sort, @query, @start, @pageSize, @all output", par)
             };
 

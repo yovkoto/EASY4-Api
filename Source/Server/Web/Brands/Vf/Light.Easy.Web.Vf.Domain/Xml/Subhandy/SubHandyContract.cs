@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.Subhandy
 {
+    using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using System;
 
     [Serializable]
     public class SubHandyContract

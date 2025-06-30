@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
-    using System;
     using Light.Easy.Cable.Domain.Model;
+    using System;
 
     public interface IContractSummaryResponse
     {

@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Domain.DTO
 {
-    using System;
     using Light.Easy.Web.AM.Domain.Enums;
+    using System;
 
     public class MessageStatusDTO
     {
