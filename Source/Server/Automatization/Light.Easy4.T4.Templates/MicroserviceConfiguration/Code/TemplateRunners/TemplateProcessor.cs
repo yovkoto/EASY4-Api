@@ -9,7 +9,7 @@ public class TemplateProcessor
 
     public TemplateProcessor(string templateFile, MicroserviceConfigurationInfo microserviceConfigurationInfo)
     {
-        this.templateFile = Path.Combine(Internals.BasePath, templateFile);
+        this.templateFile = templateFile;
         this.microserviceConfigurationInfo = microserviceConfigurationInfo;
     }
 
@@ -35,7 +35,7 @@ public class TemplateProcessor
 
         var replacements = new Dictionary<string, string>()
         {
-            
+
             { "PORT", info.Port.ToString() },
             { "DATA MOUNT PATH", info.DataMountPath },
             { "MEMORY MI", info.MemoryMi.ToString() },
