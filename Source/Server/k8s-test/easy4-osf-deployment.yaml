@@ -7,8 +7,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5006
-    name: web
+    - port: 5006
+      name: web
   selector:
     app: easy4-osf
 ---
@@ -39,13 +39,13 @@ spec:
           image: lightds.azurecr.io/easy4-osf:latest
           imagePullPolicy: Always
           # livenessProbe:
-          #   httpGet:
-          #     path: /health
-          #     port: 5006
-          #   failureThreshold: 3
-          #   periodSeconds: 10
-          #   timeoutSeconds: 1
-          #   initialDelaySeconds: 60
+          #     httpGet:
+          #       path: /health
+          #       port: 5006
+          #     failureThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
           readinessProbe:
             httpGet:
               path: /health
@@ -56,13 +56,13 @@ spec:
             timeoutSeconds: 1
             initialDelaySeconds: 2
           # startupProbe:
-          #   httpGet:
-          #     path: /health
-          #     port: 5006
-          #   failureThreshold: 30
-          #   periodSeconds: 10
-          #   timeoutSeconds: 1
-          #   initialDelaySeconds: 60
+          #     httpGet:
+          #       path: /health
+          #       port: 5006
+          #     failureThreshold: 30
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared
@@ -72,14 +72,14 @@ spec:
               subPath: osf
           name: easy4-osf
           ports:
-          - containerPort: 5006
-            name: web
+            - containerPort: 5006
+              name: web
           resources:
             requests:
               memory: "450Mi"
       restartPolicy: Always
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""

@@ -36,7 +36,7 @@ spec:
             - name: ASPNETCORE_URLS
               value: http://+:5021
 
-          image: lightds.azurecr.io/easy4-srg
+          image: lightds.azurecr.io/easy4-srg:latest
           imagePullPolicy: Always
           # livenessProbe:
           #     httpGet:

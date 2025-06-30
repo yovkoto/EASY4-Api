@@ -59,9 +59,9 @@ spec:
           #     httpGet:
           #       path: /health
           #       port: 5008
-          #     failureThreshold: 3
+          #     failureThreshold: 30
           #     periodSeconds: 10
-          #     timeoutSeconds: 5
+          #     timeoutSeconds: 1
           #     initialDelaySeconds: 60
           volumeMounts:
             - name: static-data
