@@ -1,6 +1,12 @@
-﻿<#+
+﻿using System.Linq;
+
+<#+
 public class MicroserviceConfigurationInfo
 {
+    public ConfigurationTypes[] ApplicableConfigurationTypes { get; set; }
+    public bool MustApplyConfiguration(ConfigurationTypes configType) 
+        => ApplicableConfigurationTypes.Any(x => x == ConfigurationTypes.ALL || x == configType);
+
     public Environments Environment { get; set; }
     public string ContainerName { get; set; }
     public int Port { get; set; }
@@ -10,6 +16,8 @@ public class MicroserviceConfigurationInfo
 
     public string DataMountPath { get; set; }
     public int MemoryMi { get; set; }
+
+    public IngressSettings IngressSettings { get; set; } = new IngressSettings();
     public ReadinessProbeSettings ReadinessProbeSettings { get; set; } = new ReadinessProbeSettings();
 }
 #>
