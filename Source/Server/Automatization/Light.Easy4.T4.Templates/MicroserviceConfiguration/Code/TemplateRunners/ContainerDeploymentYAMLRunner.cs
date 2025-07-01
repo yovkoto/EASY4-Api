@@ -15,6 +15,8 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
     private string Yaml(string containerName)
         => Path.Combine(base.EnvironmentConfiguration.DeploymentYamlDestination, YamlFileName(containerName));
 
+    public override string TemplateSubDirectory { get; } = "Deployment";
+
     public override void Run()
     {
         var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
@@ -41,7 +43,7 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
 
                 if (cfg.MustApplyConfiguration(ConfigurationTypes.Deployment))
                 {
-                    var generalDeploymentYamlTemplate = Internals.TemplateFile(base.EnvironmentConfiguration.DeploymentYamlTemplate);
+                    var generalDeploymentYamlTemplate = base.TemplateFile(base.EnvironmentConfiguration.DeploymentYamlTemplate);
 
                     var customDeploymentTemplateName = generalDeploymentYamlTemplate.Replace("[container]", cfg.ContainerName);
 

@@ -224,6 +224,9 @@ public static class ConfigurationBuilder
                             case "Ingress:Path_Type":
                                 msConfigInfo.IngressSettings.PathType = valueForContainerStr;
                                 break;
+                            case "Ingress:Hosts":
+                                msConfigInfo.IngressSettings.Hosts = SplitTrim(valueForContainerStr, [',']);
+                                break;
 
                             case "Data_Mount_Path":
                                 msConfigInfo.DataMountPath = valueForContainerStr;

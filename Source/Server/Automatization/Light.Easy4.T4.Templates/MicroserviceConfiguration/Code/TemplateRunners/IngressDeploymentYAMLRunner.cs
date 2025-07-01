@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 <#+
 public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 {
+    public override string TemplateSubDirectory { get; } = "Ingress";
 
     public IngressDeploymentYAMLRunner(EnvironmentConfigurationInfo environmentConfig)
         : base(environmentConfig)
@@ -15,7 +16,7 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
         var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
         var configsCount = configs.Count;
 
-        var perMicroserviceTemplateFileName = Internals.TemplateFile(base.EnvironmentConfiguration.IngressDeploymentMicroserviceSectionTemplate);
+        var perMicroserviceTemplateFileName = base.TemplateFile(base.EnvironmentConfiguration.IngressDeploymentMicroserviceSectionTemplate);
 
         var microserviceConfigSection = new List<string>();
 
