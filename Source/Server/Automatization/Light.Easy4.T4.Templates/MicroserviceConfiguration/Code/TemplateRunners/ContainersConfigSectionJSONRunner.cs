@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 <#+
@@ -34,8 +35,15 @@ public class ContainersConfigSectionJSONRunner : TemplateRunnerBase
 
             var renderedConfigSection = processor.Apply();
 
+            renderedConfigSection[renderedConfigSection.Length - 1] += ',';
             microserviceConfigSection.AddRange(renderedConfigSection);
         }
+
+        var lastRowIndex = microserviceConfigSection.Count - 1;
+
+        var lastRow = microserviceConfigSection[lastRowIndex];
+        lastRow = lastRow.Replace(",", "");
+        microserviceConfigSection[lastRowIndex] = lastRow;
 
         var masterTemplateProcessor = new TemplateProcessor(
                                                                 base.TemplateFile
