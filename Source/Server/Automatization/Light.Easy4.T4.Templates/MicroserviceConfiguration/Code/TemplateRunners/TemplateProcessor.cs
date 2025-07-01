@@ -5,14 +5,14 @@ using System.Text;
 <#+
 public class TemplateProcessor
 {
-    private readonly string templateFile;
     private readonly MicroserviceConfigurationInfo microserviceConfigurationInfo;
     private readonly List<string> sectionReplacement;
+    public string[] Result { get; private set; }
 
     public TemplateProcessor(string templateFile, MicroserviceConfigurationInfo microserviceConfigurationInfo)
     {
-        this.templateFile = templateFile;
         this.microserviceConfigurationInfo = microserviceConfigurationInfo;
+        this.Result = File.ReadAllLines(templateFile);
     }
 
     public TemplateProcessor(string templateFile, MicroserviceConfigurationInfo microserviceConfigurationInfo, List<string> sectionReplacement)
@@ -31,10 +31,22 @@ public class TemplateProcessor
         return sb.ToString();
     }
 
+    public string[] ApplyValues(Dictionary<string, string> replacements)
+    {
+        var linesCount = this.Result.Length;
+
+        for (var i = 0; i < linesCount; i++)
+        {
+            var original = this.Result[i];
+
+            this.Result[i] = ApplyValues(original, replacements);
+        }
+
+        return this.Result;
+    }
+
     public string[] Apply()
     {
-        var result = File.ReadAllLines(this.templateFile);
-        var linesCount = result.Length;
 
         var replacements = new Dictionary<string, string>()
         {
@@ -50,7 +62,6 @@ public class TemplateProcessor
 
             var msSpecificReplacements = new Dictionary<string, string>()
             {
-                { "INGRESS PATH", ingressSettings.Path },
                 { "INGRESS PATH TYPE", ingressSettings.PathType },
                 { "INGRESS SERVICE NAME", ingressSettings.ServiceName },
                 { "PORT", msConfigInfo.Port.ToString() },
@@ -73,8 +84,9 @@ public class TemplateProcessor
         if (this.sectionReplacement != null && this.sectionReplacement.Any())
         {
             var sectionReplacements = new Dictionary<string, string>()
-            { 
+            {
                 { "DOCKER COMPOSE SERVICE DEFINITIONS", string.Join("\r\n", this.sectionReplacement) },
+                { "INGRESS HOSTED SERVICES", string.Join("\r\n", this.sectionReplacement) },
                 { "INGRESS SERVICE DEFINITIONS", string.Join("\r\n", this.sectionReplacement) },
             };
 
@@ -84,14 +96,7 @@ public class TemplateProcessor
             }
         }
 
-        for (var i = 0; i < linesCount; i++)
-        {
-            var original = result[i];
-
-            result[i] = ApplyValues(original, replacements);
-        }
-
-        return result;
+        return this.ApplyValues(replacements);
     }
 
     public void ApplyAndSaveTo(string outputFile)

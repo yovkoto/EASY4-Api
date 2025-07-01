@@ -13,38 +13,77 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
     public override void Run()
     {
-        var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
-        var configsCount = configs.Count;
+        var allMicroservicesConfigs = base.EnvironmentConfiguration.MicroservicesConfiguration;
 
         var perMicroserviceTemplateFileName = base.TemplateFile(base.EnvironmentConfiguration.IngressDeploymentMicroserviceSectionTemplate);
 
-        var microserviceConfigSection = new List<string>();
-        var hosts = new Dictionary<string, MicroserviceConfigurationInfo>();
+        var hosts = new Dictionary<string, List<MicroserviceConfigurationInfo>>();
 
-        var uniqueHosts = configs.SelectMany(x => x.IngressSettings.Hosts).Distinct();
+        var uniqueHosts = allMicroservicesConfigs.SelectMany(x => x.IngressSettings.Hosts).Distinct();
 
-        for (var i = 0; i < configsCount; i++)
+        foreach (var config in allMicroservicesConfigs)
         {
-            var cfg = configs[i];
+            var microserviceHosts = config.IngressSettings.Hosts;
 
-            if (!cfg.MustApplyConfiguration(ConfigurationTypes.Ingress))
+            foreach (var host in microserviceHosts)
             {
-                continue;
+                if (!hosts.ContainsKey(host))
+                {
+                    hosts.Add(host, new List<MicroserviceConfigurationInfo>());
+                }
+
+                hosts[host].Add(config);
+            }
+        }
+
+        var hostedServicesSections = new List<string>();
+
+        foreach (var pair in hosts)
+        {
+            var host = pair.Key;
+            var perHostMicroServicesConfigs = pair.Value;
+            var configsCount = perHostMicroServicesConfigs.Count;
+            var hostConfigSection = new List<string>();
+
+            foreach (var cfg in perHostMicroServicesConfigs)
+            {
+                if (!cfg.MustApplyConfiguration(ConfigurationTypes.Ingress))
+                {
+                    continue;
+                }
+
+                foreach (var path in cfg.IngressSettings.Paths)
+                {
+                    var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);
+
+                    processor.ApplyValues(new Dictionary<string, string>() { { "INGRESS PATH", path } });
+                    var renderedMicroserviceConfig = processor.Apply();
+
+                    hostConfigSection.AddRange(renderedMicroserviceConfig);
+                }
+
             }
 
+            var hostSectionProcessor = new TemplateProcessor(
+                                                                base.TemplateFile
+                                                                    (base.EnvironmentConfiguration.IngressDeploymentHostSectionTemplate),
+                                                                microserviceConfigurationInfo: null,
+                                                                hostConfigSection
+                                                            );
 
-            var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);
+            var renderedHostSectionConfig = hostSectionProcessor.Apply();
+            hostSectionProcessor.ApplyValues(new Dictionary<string, string>() { { "INGRESS HOST URL", host } });
 
-            var renderedConfigSection = processor.Apply();
-
-            microserviceConfigSection.AddRange(renderedConfigSection);
+            hostedServicesSections.AddRange(renderedHostSectionConfig);
         }
+
+
 
         var masterTemplateProcessor = new TemplateProcessor(
                                                                 base.TemplateFile
                                                                     (base.EnvironmentConfiguration.IngressDeploymentTemplate),
                                                                 microserviceConfigurationInfo: null,
-                                                                microserviceConfigSection
+                                                                hostedServicesSections
                                                            );
         masterTemplateProcessor.ApplyAndSaveTo(base.EnvironmentConfiguration.IngressDeploymentDestination);
 

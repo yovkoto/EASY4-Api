@@ -58,6 +58,8 @@ Building configuration.
 Configuration built.
 
 Configuration is:
+No project.--->grafana--->80--->ALL
+No project.--->kibana--->5601--->ALL
 Osf/Light.Easy.Osf.Api--->osf--->5006--->ALL
 Gateways/Light.Easy.Gateway.Api--->gateway--->5005--->ALL
 Log/Light.Easy.Web.Log--->log--->5007--->ALL
@@ -69,7 +71,7 @@ Brands/Cable/Light.Easy.Cable.Web--->cable--->5008--->ALL
 Am/Light.Easy.Web.AM.Api--->am--->5009--->ALL
 Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
 Ds/Light.Easy.Ds.Api--->ds--->5016--->ALL
-No project. This is the Kotlin Java service.--->tm-service--->9999--->ALL
+No project. This is the Kotlin Java service.--->tm-service--->8080--->ALL
 Storage/Light.Easy.Storage.Web--->storage--->5010--->ALL
 Maps/Light.Easy.Maps.Api--->maps--->5013--->STG
 Brands/Fibre/Light.Easy.Fibre.Web--->fibre--->5018--->ALL
@@ -83,6 +85,8 @@ WILL APPLY CONFIGURATIONS
 
 FOR INT ENVIRONMENT:
 =======================================================================================
+No project.->grafana->80
+No project.->kibana->5601
 Osf/Light.Easy.Osf.Api->osf->5006
 Gateways/Light.Easy.Gateway.Api->gateway->5005
 Log/Light.Easy.Web.Log->log->5007
@@ -94,7 +98,7 @@ Brands/Cable/Light.Easy.Cable.Web->cable->5008
 Am/Light.Easy.Web.AM.Api->am->5009
 Io/Light.Easy.Web.IO.Api->io->5017
 Ds/Light.Easy.Ds.Api->ds->5016
-No project. This is the Kotlin Java service.->tm-service->9999
+No project. This is the Kotlin Java service.->tm-service->8080
 Storage/Light.Easy.Storage.Web->storage->5010
 Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
 Scim/Light.Easy.Scim.Web->scim->5020

@@ -1700,39 +1700,7 @@ spec:
     #         service:
     #           name: prometheus-grafana
     #           port:
-    #             number: 80
-    - host: easy4-ms.tradelight.net
-      http:
-        paths:
-          - path: "/grafana/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: grafana-logging
-                port:
-                  number: 80
-          - path: "/grafana"
-            pathType: Prefix
-            backend:
-              service:
-                name: grafana-logging
-                port:
-                  number: 80
-
-          - path: "/kibana/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  number: 5601
-          - path: "/kibana"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  number: 5601
+    #             number: 80    
 [[[INGRESS SERVICE DEFINITIONS]]]
 
     - host: cv.tradelight.net

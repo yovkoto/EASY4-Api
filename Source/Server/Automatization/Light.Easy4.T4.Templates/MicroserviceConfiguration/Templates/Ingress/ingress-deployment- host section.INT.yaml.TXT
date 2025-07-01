@@ -1,3 +1,4 @@
-    - host: [[[HOST URL]]]
+    - host: [[[INGRESS HOST URL]]]
       http:
-[[[HOSTED SERVICES]]]
+        paths:
+[[[INGRESS HOSTED SERVICES]]]

@@ -218,8 +218,8 @@ public static class ConfigurationBuilder
                             case "Ingress:Service_Name":
                                 msConfigInfo.IngressSettings.ServiceName = valueForContainerStr;
                                 break;
-                            case "Ingress:Path":
-                                msConfigInfo.IngressSettings.Path = valueForContainerStr;
+                            case "Ingress:Paths":
+                                msConfigInfo.IngressSettings.Paths = SplitTrim(valueForContainerStr, [',']); ;
                                 break;
                             case "Ingress:Path_Type":
                                 msConfigInfo.IngressSettings.PathType = valueForContainerStr;

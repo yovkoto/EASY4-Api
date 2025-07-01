@@ -16,6 +16,7 @@ public class EnvironmentConfigurationInfo
 
     //ingress-deployment.yaml
     public string IngressDeploymentMicroserviceSectionTemplate => $"ingress-deployment-[container].{this.Environment}.yaml.TXT";
+    public string IngressDeploymentHostSectionTemplate => $"ingress-deployment- host section.{this.Environment}.yaml.TXT";
     public string IngressDeploymentTemplate => $"ingress-deployment.{this.Environment}.yaml.TXT";
     public string IngressDeploymentDestination { get; set; }
 
