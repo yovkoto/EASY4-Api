@@ -88,6 +88,7 @@ public class TemplateProcessor
                 { "DOCKER COMPOSE SERVICE DEFINITIONS", string.Join("\r\n", this.sectionReplacement) },
                 { "INGRESS HOSTED SERVICES", string.Join("\r\n", this.sectionReplacement) },
                 { "INGRESS SERVICE DEFINITIONS", string.Join("\r\n", this.sectionReplacement) },
+                { "CONTAINERS SECTION", string.Join("\r\n", this.sectionReplacement) }
             };
 
             foreach (var pair in sectionReplacements)

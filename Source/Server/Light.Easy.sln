@@ -18,9 +18,6 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.DataAccess", "Web\Store\Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj", "{4B971095-1E7F-4F88-89CA-9918AADA2693}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Web", "Web", "{348F8AD9-435C-45EB-9635-B992DACF32D6}"
-	ProjectSection(SolutionItems) = preProject
-		Web\Shared\containers.INT.json = Web\Shared\containers.INT.json
-	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Essentials", "Essentials", "{B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}"
 EndProject
@@ -414,6 +411,11 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Automatization", "Automatization", "{A7931F38-2D11-4177-9910-3E1295A77CDC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy4.T4.Templates", "Automatization\Light.Easy4.T4.Templates\Light.Easy4.T4.Templates.csproj", "{90CB72AD-F705-4628-ADEA-4F4211F7515A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{895DE289-6998-4F17-84A9-860A9C00F120}"
+	ProjectSection(SolutionItems) = preProject
+		Web\Shared\containers.INT.json = Web\Shared\containers.INT.json
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -1185,6 +1187,7 @@ Global
 		{106A2E7D-6475-476C-AF94-B73CC6129350} = {E2E9C409-32DD-469E-A84E-48B2CEFEF1C9}
 		{D205518E-B7C0-4CC4-8ED8-048EA98508E1} = {E2E9C409-32DD-469E-A84E-48B2CEFEF1C9}
 		{90CB72AD-F705-4628-ADEA-4F4211F7515A} = {A7931F38-2D11-4177-9910-3E1295A77CDC}
+		{895DE289-6998-4F17-84A9-860A9C00F120} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

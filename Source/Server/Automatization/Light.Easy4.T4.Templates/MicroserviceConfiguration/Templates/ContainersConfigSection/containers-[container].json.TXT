@@ -1,0 +1,4 @@
+﻿        {
+            "Key": "[[[CONTAINER NAME]]]",
+            "Url": "http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]"
+        }

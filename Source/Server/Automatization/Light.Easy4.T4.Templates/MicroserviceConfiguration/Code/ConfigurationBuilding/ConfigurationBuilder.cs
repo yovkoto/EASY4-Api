@@ -113,7 +113,8 @@ public static class ConfigurationBuilder
                 Environment = (Environments)Enum.Parse(typeof(Environments), properties[0], ignoreCase: true),
                 DeploymentYamlDestination = properties[1],
                 DockerComposeDestination = properties[2],
-                IngressDeploymentDestination = properties[3]
+                IngressDeploymentDestination = properties[3],
+                ContainersDestination = properties[4]
             };
 
             result.Add(config);

@@ -20,6 +20,11 @@ public class EnvironmentConfigurationInfo
     public string IngressDeploymentTemplate => $"ingress-deployment.{this.Environment}.yaml.TXT";
     public string IngressDeploymentDestination { get; set; }
 
+    //containers.json
+    public string ContainersMicroserviceTemplate => $"containers-[container].json.TXT";    
+    public string ContainersTemplate => $"containers.{this.Environment}.json.TXT";
+    public string ContainersDestination { get; set; }
+
     public List<MicroserviceConfigurationInfo> MicroservicesConfiguration { get; set; }
         = new List<MicroserviceConfigurationInfo>();
 }
