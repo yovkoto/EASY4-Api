@@ -59,26 +59,26 @@ Configuration built.
 
 Configuration is:
 No project.--->grafana--->80--->ALL
-No project.--->kibana--->5601--->ALL
-Osf/Light.Easy.Osf.Api--->osf--->5006--->ALL
-Gateways/Light.Easy.Gateway.Api--->gateway--->5005--->ALL
-Log/Light.Easy.Web.Log--->log--->5007--->ALL
-Epos/Light.Easy.Epos.Web--->epos--->5012--->ALL
 Epm/Light.Easy.Web.EPM.Api--->epm--->5001--->ALL
 Store/Light.Easy.Web.Store--->store--->5002--->ALL
 Brands/Otelo/Light.Easy.Web.Otelo--->otelo--->5003--->ALL
+Gateways/Light.Easy.Gateway.Api--->gateway--->5005--->ALL
+Osf/Light.Easy.Osf.Api--->osf--->5006--->ALL
+Log/Light.Easy.Web.Log--->log--->5007--->ALL
 Brands/Cable/Light.Easy.Cable.Web--->cable--->5008--->ALL
 Am/Light.Easy.Web.AM.Api--->am--->5009--->ALL
-Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
-Ds/Light.Easy.Ds.Api--->ds--->5016--->ALL
-No project. This is the Kotlin Java service.--->tm-service--->8080--->ALL
 Storage/Light.Easy.Storage.Web--->storage--->5010--->ALL
+Epos/Light.Easy.Epos.Web--->epos--->5012--->ALL
 Maps/Light.Easy.Maps.Api--->maps--->5013--->STG
+Cron/Light.Easy.Web.Cron.Api--->cron--->5015--->ALL
+Ds/Light.Easy.Ds.Api--->ds--->5016--->ALL
+Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
 Brands/Fibre/Light.Easy.Fibre.Web--->fibre--->5018--->ALL
+Support/Light.Easy.Web.Support.Api--->support--->5019--->ALL
 Scim/Light.Easy.Scim.Web--->scim--->5020--->ALL
 Srg/Light.Easy.Srg.Web--->srg--->5021--->ALL
-Support/Light.Easy.Web.Support.Api--->support--->5019--->ALL
-Cron/Light.Easy.Web.Cron.Api--->cron--->5015--->ALL
+No project.--->kibana--->5601--->ALL
+No project. This is the Kotlin Java service.--->tm-service--->8080--->ALL
 
 =======================================================================================
 WILL APPLY CONFIGURATIONS
@@ -86,25 +86,25 @@ WILL APPLY CONFIGURATIONS
 FOR INT ENVIRONMENT:
 =======================================================================================
 No project.->grafana->80
-No project.->kibana->5601
-Osf/Light.Easy.Osf.Api->osf->5006
-Gateways/Light.Easy.Gateway.Api->gateway->5005
-Log/Light.Easy.Web.Log->log->5007
-Epos/Light.Easy.Epos.Web->epos->5012
 Epm/Light.Easy.Web.EPM.Api->epm->5001
 Store/Light.Easy.Web.Store->store->5002
 Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
+Gateways/Light.Easy.Gateway.Api->gateway->5005
+Osf/Light.Easy.Osf.Api->osf->5006
+Log/Light.Easy.Web.Log->log->5007
 Brands/Cable/Light.Easy.Cable.Web->cable->5008
 Am/Light.Easy.Web.AM.Api->am->5009
-Io/Light.Easy.Web.IO.Api->io->5017
-Ds/Light.Easy.Ds.Api->ds->5016
-No project. This is the Kotlin Java service.->tm-service->8080
 Storage/Light.Easy.Storage.Web->storage->5010
+Epos/Light.Easy.Epos.Web->epos->5012
+Cron/Light.Easy.Web.Cron.Api->cron->5015
+Ds/Light.Easy.Ds.Api->ds->5016
+Io/Light.Easy.Web.IO.Api->io->5017
 Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
+Support/Light.Easy.Web.Support.Api->support->5019
 Scim/Light.Easy.Scim.Web->scim->5020
 Srg/Light.Easy.Srg.Web->srg->5021
-Support/Light.Easy.Web.Support.Api->support->5019
-Cron/Light.Easy.Web.Cron.Api->cron->5015
+No project.->kibana->5601
+No project. This is the Kotlin Java service.->tm-service->8080
 END OF INT ENVIRONMENT
 =======================================================================================
 
