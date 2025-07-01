@@ -38,7 +38,7 @@ namespace Light.Easy.Web.IO.BusinessLogic
                 SubmitSm pdu = new SubmitSm(
                     this.smppClient.SmppEncodingService,
                     destAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, reciever),
-                    srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.smppSettings.SystemId))
+                    srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.smppSettings.Sender))
                 {
                     ServiceType = "CMT",
                     EsmClass = EsmClass.Default,
