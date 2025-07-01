@@ -8,6 +8,8 @@
 
     public class SmppSettings
     {
+        public string Sender { get; set; }
+
         public string SystemId { get; private set; }
 
         public string Password { get; private set; }

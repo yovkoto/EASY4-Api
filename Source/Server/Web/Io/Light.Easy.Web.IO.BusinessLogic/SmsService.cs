@@ -38,11 +38,11 @@ namespace Light.Easy.Web.IO.BusinessLogic
                 SubmitSm pdu = new SubmitSm(
                     this.smppClient.SmppEncodingService,
                     destAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, reciever),
-                    srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.smppSettings.SystemId))
+                    srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.smppSettings.Sender))
                 {
                     ServiceType = "CMT",
-                    EsmClass = EsmClass.DeliveryReceipt,
-                    RegisteredDelivery = RegisteredDelivery.DeliveryReceipt // was RegisteredDelivery.None
+                    EsmClass = EsmClass.Default,
+                    RegisteredDelivery = RegisteredDelivery.None // was RegisteredDelivery.None
                 };
 
                 pdu.SetMessageText(text, DataCoding.SMSCDefault);
