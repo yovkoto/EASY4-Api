@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 public class DockerComposeYAMLRunner : TemplateRunnerBase
 {
 
+    public override string TemplateSubDirectory { get; } = "Docker";
+
     public DockerComposeYAMLRunner(EnvironmentConfigurationInfo environmentConfig)
         : base(environmentConfig)
     { }
@@ -15,15 +17,18 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
         var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
         var configsCount = configs.Count;
 
-        var dockerComposeDestination = base.EnvironmentConfiguration.DockerComposeDestination;
-
-        var perMicroserviceTemplateFileName = Internals.TemplateFile(base.EnvironmentConfiguration.DockerComposeMicroserviceSectionTemplate);
+        var perMicroserviceTemplateFileName = base.TemplateFile(base.EnvironmentConfiguration.DockerComposeMicroserviceSectionTemplate);
 
         var microserviceConfigSection = new List<string>();
 
         for (var i = 0; i < configsCount; i++)
         {
             var cfg = configs[i];
+
+            if (!cfg.MustApplyConfiguration(ConfigurationTypes.Docker))
+            {
+                continue;
+            }
 
             var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);
 
@@ -56,7 +61,7 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
         }
 
         var masterTemplateProcessor = new TemplateProcessor(
-                                                                Internals.TemplateFile
+                                                                base.TemplateFile
                                                                     (base.EnvironmentConfiguration.DockerComposeTemplate),
                                                                 microserviceConfigurationInfo: null,
                                                                 microserviceConfigSection
