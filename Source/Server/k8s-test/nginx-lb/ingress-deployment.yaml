@@ -1732,60 +1732,6 @@ spec:
                   name: web
                   number: 80
 
-          - path: "/kibana/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  name: web
-                  number: 5601
-
-          - path: "/kibana"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  name: web
-                  number: 5601
-
-          - path: "/osf/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-osf
-                port:
-                  name: web
-                  number: 5006
-
-          - path: "/gate/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-gateway
-                port:
-                  name: web
-                  number: 5005
-
-          - path: "/log/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-log
-                port:
-                  name: web
-                  number: 5007
-
-          - path: "/epos/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-epos
-                port:
-                  name: web
-                  number: 5012
-
           - path: "/epm/(.*)"
             pathType: Prefix
             backend:
@@ -1803,6 +1749,33 @@ spec:
                 port:
                   name: web
                   number: 5003
+
+          - path: "/gate/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-gateway
+                port:
+                  name: web
+                  number: 5005
+
+          - path: "/osf/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-osf
+                port:
+                  name: web
+                  number: 5006
+
+          - path: "/log/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-log
+                port:
+                  name: web
+                  number: 5007
 
           - path: "/cable/(.*)"
             pathType: ImplementationSpecific
@@ -1822,14 +1795,14 @@ spec:
                   name: web
                   number: 5009
 
-          - path: "/io/(.*)"
+          - path: "/epos/(.*)"
             pathType: Prefix
             backend:
               service:
-                name: easy4-io
+                name: easy4-epos
                 port:
                   name: web
-                  number: 5017
+                  number: 5012
 
           - path: "/ds/(.*)"
             pathType: Prefix
@@ -1840,14 +1813,14 @@ spec:
                   name: web
                   number: 5016
 
-          - path: "/tm/(.*)"
+          - path: "/io/(.*)"
             pathType: Prefix
             backend:
               service:
-                name: tm-service
+                name: easy4-io
                 port:
                   name: web
-                  number: 8080
+                  number: 5017
 
           - path: "/fibre/(.*)"
             pathType: Prefix
@@ -1857,6 +1830,15 @@ spec:
                 port:
                   name: web
                   number: 5018
+
+          - path: "/support/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-support
+                port:
+                  name: web
+                  number: 5019
 
           - path: "/scim/(.*)"
             pathType: Prefix
@@ -1876,14 +1858,32 @@ spec:
                   name: web
                   number: 5021
 
-          - path: "/support/(.*)"
+          - path: "/kibana/(.*)"
             pathType: Prefix
             backend:
               service:
-                name: easy4-support
+                name: kibana-logging
                 port:
                   name: web
-                  number: 5019
+                  number: 5601
+
+          - path: "/kibana"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  name: web
+                  number: 5601
+
+          - path: "/tm/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: tm-service
+                port:
+                  name: web
+                  number: 8080
 
     - host: osf.tradelight.net
       http:
