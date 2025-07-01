@@ -97,7 +97,7 @@ Configuration_Types					ALL				ALL								*								*		*				*		*												*			*
 Ingress:Service_Name				ALL				easy4-[[[CONTAINER NAME]]]		*								*		*				*		*												*			*				*						tm-service		*						*					
 Ingress:Path						ALL				/[[[CONTAINER NAME]]]/(.*)		*								*		/gate/(.*)		*		*												*			*				/(.*)					/tm/(.*)		*						*					
 Ingress:Path_Type					ALL				Prefix							ImplementationSpecific			*		*				*		*												*			*				*						*				*						*					
-Ingress:Hosts						INT				easy4-ms.tradelight.net			*								*		*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*						*				*		
+Ingress:Hosts						INT				easy4-ms.tradelight.net			*								*		*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*						*				*						*		
 																																																														
 Data_Mount_Path						ALL				[[[CONTAINER NAME]]]			*								*		gate			*		*												*		epos/$(POD_NAME)	*						*				*						*					
 Memory_Mi							INT				150								180								150		120				200		450												200			*				*						*				*						*					

@@ -61,7 +61,7 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
         }
 
         var masterTemplateProcessor = new TemplateProcessor(
-                                                                Internals.TemplateFile
+                                                                base.TemplateFile
                                                                     (base.EnvironmentConfiguration.DockerComposeTemplate),
                                                                 microserviceConfigurationInfo: null,
                                                                 microserviceConfigSection

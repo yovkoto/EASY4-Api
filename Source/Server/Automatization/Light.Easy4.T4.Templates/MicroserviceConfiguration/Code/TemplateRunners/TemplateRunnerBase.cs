@@ -12,7 +12,7 @@ public abstract class TemplateRunnerBase
     }
 
     protected string TemplateFile(string fileName)
-        => Path.Combine(this.TemplateSubDirectory, Internals.TemplateFile(fileName));
+        => Internals.TemplateFile(this.TemplateSubDirectory, fileName);
 
     public abstract void Run();
 }
