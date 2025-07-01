@@ -9,7 +9,10 @@
     using MassTransit;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using System;
+    using System.Net.Http;
+    using System.Text;
 
     public interface IExpiredSign
     {
