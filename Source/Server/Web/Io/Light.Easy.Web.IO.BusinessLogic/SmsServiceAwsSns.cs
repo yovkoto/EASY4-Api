@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Amazon;
+    using Amazon.Runtime;
     using Amazon.SimpleNotificationService;
     using Amazon.SimpleNotificationService.Model;
     using Light.Easy.Web.IO.Domain.Config;
@@ -13,10 +14,12 @@
     {
         private readonly AmazonSimpleNotificationServiceClient snsClient;
         private readonly ILogger logger;
+        private readonly SmppSettings options;
 
-        public SmsServiceAwsSns(IOptionsMonitor<SmppSettings> options, RegionEndpoint regionEndpoint, ILogger<SmsService> logger)
+        public SmsServiceAwsSns(IOptionsMonitor<SmppSettings> options, ILogger<SmsService> logger)
         {
-            this.snsClient = new AmazonSimpleNotificationServiceClient(regionEndpoint);
+            this.options = options.CurrentValue;
+            this.snsClient = new AmazonSimpleNotificationServiceClient(new BasicAWSCredentials(this.options.SystemId, this.options.Password));            
             this.logger = logger;
         }
 
@@ -27,11 +30,16 @@
                 return;
             }
 
+            var msgAttrs = new System.Collections.Generic.Dictionary<string, MessageAttributeValue>();
+            msgAttrs.Add("AWS.SNS.SMS.SMSType", new MessageAttributeValue() { StringValue = "Transactional", DataType = "String" });
+            msgAttrs.Add("AWS.SNS.SMS.SenderID", new MessageAttributeValue() { StringValue = "VfEasy", DataType = "String" });
+
             // Now actually send the message.
             var request = new PublishRequest
             {
                 Message = text,
                 PhoneNumber = reciever,
+                MessageAttributes = msgAttrs
             };
 
             try
