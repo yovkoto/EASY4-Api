@@ -8,6 +8,7 @@
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Web.IO.Domain.Messages;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -54,33 +55,13 @@
         }
 
         [HttpPost("[action]")]
-
-        // [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Sms(Sms model)
+        public async Task<ActionResult> Sms(Sms model)
         {
-            var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
-
-            // 2023-03-15 log for temo
             this.logger.LogInformation("Send sms: " + JsonConvert.SerializeObject(model));
 
-            using (var request = client.Create(new
-            {
-                CorrelationId = Guid.NewGuid(),
-                Model = new List<Sms> { model }
-            }))
-            {
-                var response = await request.GetResponse<IBridgeResponse>();
+            await this.bus.Publish<ISmsRequest>(new { Receiver = model.Target, Text = model.Body });
 
-                if (response.Message.Response.Count() == 1)
-                {
-                    if (response.Message.Response.First().Error)
-                    {
-                        return this.StatusCode(response.Message.Response.First().Status, response.Message.Response.First());
-                    }
-                }
-
-                return this.Ok(response.Message.Response);
-            }
+            return this.Ok();
         }
 
         [HttpPost("[action]")]
