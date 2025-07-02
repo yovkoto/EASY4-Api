@@ -86,6 +86,8 @@ easy3local		-123	ALL					Containers reference for the E3 RAPI.
 #		|	destination |	Docker compose config	|	Ingress deployment config					|	Containers section config		|
 		
 INT			k8s-test		docker-compose.test.yml		k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.INT.json
+STG			k8s-test		docker-compose.test.yml		k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.STG.json
+
 ";		
 #>
 

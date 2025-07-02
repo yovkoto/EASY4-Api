@@ -18,7 +18,7 @@ public class ContainersConfigSectionJSONRunner : TemplateRunnerBase
         var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
         var configsCount = configs.Count;
 
-        var perMicroserviceTemplateFileName = base.TemplateFile(base.EnvironmentConfiguration.ContainersMicroserviceTemplate);
+        var perMicroserviceTemplateFileName = base.TemplateFile(Internals.ContainersMicroserviceTemplate);
 
         var microserviceConfigSection = new List<string>();
 
@@ -47,7 +47,7 @@ public class ContainersConfigSectionJSONRunner : TemplateRunnerBase
 
         var masterTemplateProcessor = new TemplateProcessor(
                                                                 base.TemplateFile
-                                                                    (base.EnvironmentConfiguration.ContainersTemplate),
+                                                                    (Internals.ContainersTemplate),
                                                                 microserviceConfigurationInfo: null,
                                                                 microserviceConfigSection
                                                            );
