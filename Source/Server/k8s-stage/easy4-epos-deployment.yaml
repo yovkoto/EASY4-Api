@@ -52,7 +52,7 @@ spec:
     matchLabels:
       app: easy4-epos # has to match .spec.template.metadata.labels
   serviceName: "easy4-epos"
-  replicas: 1
+  replicas: 2
   template:
     metadata:
       labels:
