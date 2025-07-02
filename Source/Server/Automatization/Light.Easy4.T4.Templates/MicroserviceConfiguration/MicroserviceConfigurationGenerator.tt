@@ -34,6 +34,7 @@
 <#@ include file="Code/TemplateRunners/ContainerDeploymentYAMLRunner.cs" once="true" #>
 <#@ include file="Code/TemplateRunners/DockerComposeYAMLRunner.cs" once="true" #>
 <#@ include file="Code/TemplateRunners/IngressDeploymentYAMLRunner.cs" once="true" #>
+<#@ include file="Code/TemplateRunners/ContainersConfigSectionJSONRunner.cs" once="true" #>
 
 
 T4 loaded.
@@ -68,42 +69,50 @@ scim			5020	ALL					Scim/Light.Easy.Scim.Web
 srg				5021	ALL					Srg/Light.Easy.Srg.Web
 
 kibana			5601	ALL					No project.
+
 tm-service		8080	ALL					No project. This is the Kotlin Java service.
+
+testerMvc		6000	ALL					No project.
+
+easy3			-123	ALL					Containers reference for E3.
+easy3local		-123	ALL					Containers reference for the E3 RAPI.
 ";
 
 #><# var environmentsDefinition = @"
 #Again, TAB-delimited
 
-#Env	|	Deployment	|							|												|
-#		|	YAML files  |							|												|
-#		|	destination |	Docker compose config	|	Ingress deployment config					|
+#Env	|	Deployment	|							|												|									|
+#		|	YAML files  |							|												|									|
+#		|	destination |	Docker compose config	|	Ingress deployment config					|	Containers section config		|
 		
-INT			k8s-test		docker-compose.test.yml		k8s-test\nginx-lb\ingress-deployment.yaml	
+INT			k8s-test		docker-compose.test.yml		k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.INT.json
 ";		
 #>
 
 <# var perEnvironmentContainerDefinition = @"
 #Again, TAB-delimited
 
-#							|Environments		|								|								|		|				|		|												|			|				|						|				|						|						|							|							|
-# Parameter					|(Comma-separated,	|								|								|		|				|		|												|			|				|						|				|						|						|							|							|
-#							|or ALL)			|								|								|		|				|		|												|			|				|						|				|						|						|							|							|
-#							|					|								|								|		|				|		|												|			|				|						|				|						|						|							|							|
-Container_Values								|	Default						|	cable						|	epm	|	gateway		|	log	|						osf						|	otelo	|	epos		|	cron				|	tm-service	|	store				|	storage				|	kibana					|	grafana					|
+#							|Environments		|												|								|		|				|		|												|			|				|									|				|									|									|							|							|							|								|										|
+# Parameter					|(Comma-separated,	|												|								|		|				|		|												|			|				|									|				|									|									|							|							|							|								|										|
+#							|or ALL)			|												|								|		|				|		|												|			|				|									|				|									|									|							|							|							|								|										|
+#							|					|												|								|		|				|		|												|			|				|									|				|									|									|							|							|							|								|										|
+Container_Values								|	Default										|	cable						|	epm	|	gateway		|	log	|						osf						|	otelo	|	epos		|	cron							|	tm-service	|	store							|	storage							|	kibana					|	grafana					|	testerMvc				|	easy3						|	easy3local							|
 
-#Which of the configurations must be generated? E.g., tm-service doesn't have a docker deploy, etc., Ingress-only. Comma-separated.
-Configuration_Types					ALL				ALL								*								*		*				*		*												*			*				Docker,Deployment		Ingress			Docker,Deployment		Docker,Deployment		Ingress						Ingress
 
-Ingress:Service_Name				ALL				easy4-[[[CONTAINER NAME]]]		*								*		*				*		*												*			*				*						tm-service		*						*						kibana-logging				grafana-logging					
-Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)		*								*		/gate/(.*)		*		*												*			*				/(.*)					/tm/(.*)		*						*						/kibana/(.*),/kibana		/grafana/(.*),/grafana
-Ingress:Path_Type					ALL				Prefix							ImplementationSpecific			*		*				*		*												*			*				*						*				*						*						*							*
-Ingress:Hosts						INT				easy4-ms.tradelight.net			*								*		*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*						*				*						*						*							*
-																																																														
-Data_Mount_Path						ALL				[[[CONTAINER NAME]]]			*								*		gate			*		*												*		epos/$(POD_NAME)	*						*				*						*						*							*
-Memory_Mi							INT				150								180								150		120				200		450												200			*				*						*				*						*						*							*
-																																																																								
-Readiness_Probe:Failure_Threshold	INT				2								*								*		*				*		*												*			*				*						*				*						*						*							*
-Readiness_Probe:Timeout_Seconds		INT				1								*								*		*				*		*												*			*				*						*				*						*						*							*
+Configuration_Types					ALL				ALL												*								*		*				*		*												*			*				Docker,Deployment,Containers		Ingress			Docker,Deployment,Containers		Docker,Deployment,Containers		Ingress						Ingress						Containers					Containers						Containers
+																																																																																																																								
+Ingress:Service_Name				ALL				easy4-[[[CONTAINER NAME]]]						*								*		*				*		*												*			*				*									tm-service		*								*										kibana-logging				grafana-logging				*							*								*
+Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)						*								*		/gate/(.*)		*		*												*			*				/(.*)								/tm/(.*)		*								*										/kibana/(.*),/kibana		/grafana/(.*),/grafana		*							*								*
+Ingress:Path_Type					ALL				Prefix											ImplementationSpecific			*		*				*		*												*			*				*									*				*								*										*							*							*							*								*
+Ingress:Hosts						INT				easy4-ms.tradelight.net							*								*		*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*									*				*								*										*							*							*							*								*
+																																																																																																																				
+Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]	*								*		*				*		*												*			*				*									*				*								*										*							*							http://localhost:6000		https://easy4.tradelight.net	https://easy3.tradelight.net/r/e4/
+																																																																																																																				
+Data_Mount_Path						ALL				[[[CONTAINER NAME]]]							*								*		gate			*		*												*		epos/$(POD_NAME)	*									*				*								*										*							*							*							*								*
+Memory_Mi							INT				150												180								150		120				200		450												200			*				*									*				*								*										*							*							*							*								*
+																																																																																																																								
+Readiness_Probe:Failure_Threshold	INT				2												*								*		*				*		*												*			*				*									*				*								*										*							*							*							*								*
+Readiness_Probe:Timeout_Seconds		INT				1												*								*		*				*		*												*			*				*									*				*								*										*							*							*							*								*
 ";
 #>
 
@@ -174,6 +183,9 @@ foreach(var envConfig in config.EnvironmentsConfiguration)
 
 	var idyRunner = new IngressDeploymentYAMLRunner(envConfig);
 	idyRunner.Run();
+
+	var ccsjRunner = new ContainersConfigSectionJSONRunner(envConfig);
+	ccsjRunner.Run();
 }
 #>
 
