@@ -1692,10 +1692,7 @@ spec:
   rules:
 [[[INGRESS SERVICE DEFINITIONS]]]
 
-    - host: cv.tradelight.net
-      http:
-        paths:
-          - path: /(.*)
+          - path: "/cus/(.*)"
             pathType: Prefix
             backend:
               service:
