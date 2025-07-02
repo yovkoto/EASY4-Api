@@ -33,11 +33,11 @@ spec:
             - name: TZ
               value: Europe/Berlin
             - name: ASPNETCORE_ENVIRONMENT
-              value: Test
+              value: Staging
             - name: ASPNETCORE_URLS
               value: http://+:[[[PORT]]]
 
-          image: lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
+          image: lightdsstage.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
           imagePullPolicy: Always
           # livenessProbe:
           #     httpGet:
