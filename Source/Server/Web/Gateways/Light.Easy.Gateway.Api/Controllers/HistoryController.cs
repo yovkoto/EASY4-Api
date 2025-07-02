@@ -120,7 +120,7 @@
                     Type historyHelperType = typeof(HistoryHelper<>).MakeGenericType(targetType);
                     MethodInfo compareRecordsMethod = historyHelperType.GetMethod("CompareRecords", BindingFlags.Public | BindingFlags.Static);
 
-                    object changedEntities = compareRecordsMethod.Invoke(null, new object[] { allEntities });
+                    object changedEntities = compareRecordsMethod.Invoke(null, new object[] { allEntities, true });
                     var res = new List<JObject>();
 
                     var casted = changedEntities as EasyList<EntityModel<AccountProperties>>;
