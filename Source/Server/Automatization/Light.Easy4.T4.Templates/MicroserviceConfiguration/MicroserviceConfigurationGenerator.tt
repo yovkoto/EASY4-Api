@@ -59,7 +59,7 @@ cable			5008	ALL					Brands/Cable/Light.Easy.Cable.Web
 am				5009	ALL					Am/Light.Easy.Web.AM.Api
 storage			5010	ALL					Storage/Light.Easy.Storage.Web
 epos			5012	ALL					Epos/Light.Easy.Epos.Web
-maps			5013	STG					Maps/Light.Easy.Maps.Api
+maps			5013	PROD				Maps/Light.Easy.Maps.Api
 cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api
 ds				5016	ALL					Ds/Light.Easy.Ds.Api
 io				5017	ALL					Io/Light.Easy.Web.IO.Api

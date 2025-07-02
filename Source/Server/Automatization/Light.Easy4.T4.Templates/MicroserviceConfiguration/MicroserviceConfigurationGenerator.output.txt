@@ -76,7 +76,7 @@ Brands/Cable/Light.Easy.Cable.Web--->cable--->5008--->ALL
 Am/Light.Easy.Web.AM.Api--->am--->5009--->ALL
 Storage/Light.Easy.Storage.Web--->storage--->5010--->ALL
 Epos/Light.Easy.Epos.Web--->epos--->5012--->ALL
-Maps/Light.Easy.Maps.Api--->maps--->5013--->STG
+Maps/Light.Easy.Maps.Api--->maps--->5013--->PROD
 Cron/Light.Easy.Web.Cron.Api--->cron--->5015--->ALL
 Ds/Light.Easy.Ds.Api--->ds--->5016--->ALL
 Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
@@ -134,7 +134,6 @@ Brands/Cable/Light.Easy.Cable.Web->cable->5008
 Am/Light.Easy.Web.AM.Api->am->5009
 Storage/Light.Easy.Storage.Web->storage->5010
 Epos/Light.Easy.Epos.Web->epos->5012
-Maps/Light.Easy.Maps.Api->maps->5013
 Cron/Light.Easy.Web.Cron.Api->cron->5015
 Ds/Light.Easy.Ds.Api->ds->5016
 Io/Light.Easy.Web.IO.Api->io->5017
