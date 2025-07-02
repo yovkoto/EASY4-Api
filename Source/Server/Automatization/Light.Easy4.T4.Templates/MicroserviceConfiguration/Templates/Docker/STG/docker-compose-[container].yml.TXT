@@ -1,13 +1,13 @@
 
   easy4-[[[CONTAINER NAME]]]:
     container_name: "easy4-[[[CONTAINER NAME]]]"
-    image: lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
+    image: lightdsstage.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
     build:
       context: .
       dockerfile: ./Web/[[[API C# ApiProject PATH]]]/Dockerfile
       tags: 
-        - lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
-        - lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
+        - lightdsstage.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
+        - lightdsstage.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
       args:
         - BuildPathSuffix=./Web/[[[API C# ApiProject PATH]]]/bin/Release/net8.0
     restart: "always"
