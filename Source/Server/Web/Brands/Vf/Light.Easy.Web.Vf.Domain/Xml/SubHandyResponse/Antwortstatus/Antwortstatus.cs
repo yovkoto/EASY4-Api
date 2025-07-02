@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.Antwortstatus
 {
-    using Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors;
-    using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
-    using System.Xml.Serialization;
-    using System;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
+    using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
+    using Light.Easy.Web.Vf.Domain.Xml.Subhandy.Errors;
     using Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse;
+    using System;
+    using System.Xml.Serialization;
 
     [Serializable]
     public class Antwortstatus

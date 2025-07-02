@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Booking.Domain.Filter
 {
-    using System;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
+    using System;
+    using System.Linq;
 
     public class DigitalSignArchiveFilterCriteria : FilterCriteriaPagination
     {

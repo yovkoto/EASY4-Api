@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Mvc;
@@ -10,6 +7,9 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]

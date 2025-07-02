@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.SyncFixedNetGetCustomerData
 {
-    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels;
+    using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
+    using Newtonsoft.Json;
+    using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using System;
-    using Newtonsoft.Json;
 
     [Serializable]
     public class SyncFixedNetGetCustomerData

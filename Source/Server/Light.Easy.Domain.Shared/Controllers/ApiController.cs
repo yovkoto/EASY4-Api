@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Controllers
 {
+    using Microsoft.AspNetCore.Mvc;
     using System.IO;
     using System.Text;
     using System.Threading.Tasks;
-    using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
     [Route("[controller]")]

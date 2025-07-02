@@ -1,11 +1,10 @@
 ﻿namespace Light.Easy.Domain.Shared.Error
 {
+    using Light.Easy.Domain.Common.Models;
+    using Newtonsoft.Json;
     using System;
     using System.Net;
     using System.Text;
-    using Light.Easy.Domain.Common.Models;
-    using MongoDB.Bson.Serialization.Serializers;
-    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyException : Exception

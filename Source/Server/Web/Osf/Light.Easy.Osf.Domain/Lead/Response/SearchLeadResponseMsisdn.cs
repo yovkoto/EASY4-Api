@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Response
 {
-    using System.Collections.Generic;
     using Light.Easy.Osf.Domain.Lead.Request;
+    using System.Collections.Generic;
 
     public class SearchLeadResponseMsisdn : LeadSearchRecordBase
     {

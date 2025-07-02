@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using System.Net.Http;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Model;
+    using System.Net.Http;
 
     public class SendMtanRequest : OteloBaseRequest
     {

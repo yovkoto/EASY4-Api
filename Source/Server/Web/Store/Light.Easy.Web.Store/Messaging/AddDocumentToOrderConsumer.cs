@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Store.Messaging
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
     using MassTransit;
+    using System.Threading.Tasks;
 
     public class AddDocumentToOrderConsumer : IConsumer<IAddDocumentToOrder>
     {

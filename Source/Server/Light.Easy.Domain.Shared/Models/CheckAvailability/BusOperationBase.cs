@@ -2,8 +2,6 @@
 {
     using Light.Easy.Domain.Common.Interfaces;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class BusOperationBase : IOperationOffspring
     {

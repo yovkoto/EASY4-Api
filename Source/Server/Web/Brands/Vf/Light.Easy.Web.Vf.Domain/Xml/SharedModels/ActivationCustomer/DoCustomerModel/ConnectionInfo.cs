@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer.DoCustomerModel
 {
-    using System.Collections.Generic;
-    using System;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Constants;
+    using System;
+    using System.Collections.Generic;
 
     public class ConnectionInfo
     {

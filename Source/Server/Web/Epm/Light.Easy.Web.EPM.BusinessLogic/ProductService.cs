@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils.Mongo;
@@ -14,6 +10,10 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using MongoDB.Driver;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ProductService : IProductService

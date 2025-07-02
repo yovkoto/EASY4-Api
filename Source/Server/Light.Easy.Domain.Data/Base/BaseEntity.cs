@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
-    using System;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class EntityShemas
     {

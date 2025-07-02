@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.Filter;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IPortalAccessRulesService : IReadWriteService<PortalAccessRules>
     {

@@ -1,11 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Web.AM.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IGroupMembershipService : IReadWriteService<GroupMembershipDTO>
     {

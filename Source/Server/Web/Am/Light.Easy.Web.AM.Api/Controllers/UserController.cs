@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
@@ -16,22 +13,23 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using Microsoft.Extensions.Hosting;
-    using static System.Runtime.InteropServices.JavaScript.JSType;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Domain.Common.Extensions;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -831,7 +829,7 @@
                 User user = await this.userService.GetByUsername(model.Username);
                 if (user == null)
                 {
-                    throw new EasyException(ErrorCodes.Container.Am.UserNotFound,"User not Found for that username");
+                    throw new EasyException(ErrorCodes.Container.Am.UserNotFound, "User not Found for that username");
                 }
 
                 if (!this.userService.CheckPenalties(user))

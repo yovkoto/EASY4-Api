@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api
 {
-    using System;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;

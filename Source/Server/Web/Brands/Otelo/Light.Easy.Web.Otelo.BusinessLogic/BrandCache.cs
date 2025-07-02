@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
@@ -24,6 +18,11 @@
     using Light.Easy.Web.Otelo.Domain.Response;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
+    using System.IO;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Threading.Tasks;
 
     public class BrandCache : ICacheable
     {

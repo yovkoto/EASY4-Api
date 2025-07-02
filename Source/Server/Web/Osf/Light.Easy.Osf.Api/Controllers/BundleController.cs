@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.BundleModels;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("")] // start routing from actions name not from controller name
     public class BundleController : ApiController

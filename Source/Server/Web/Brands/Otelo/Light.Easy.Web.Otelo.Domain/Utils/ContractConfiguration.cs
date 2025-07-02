@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Utils
 {
-    using System.Collections.Generic;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
+    using System.Collections.Generic;
 
     public enum ETariffProcess
     {

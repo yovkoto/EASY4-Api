@@ -3,7 +3,7 @@
     public class VOCDetail
     {
         public string? Code { get; set; }
-        public string? Location {get; set;}
-        public string? Text { get; set;}
+        public string? Location { get; set; }
+        public string? Text { get; set; }
     }
 }

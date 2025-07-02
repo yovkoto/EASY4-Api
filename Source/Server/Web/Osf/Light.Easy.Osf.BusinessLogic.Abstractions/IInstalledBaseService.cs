@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
+    using System.Threading.Tasks;
 
     public interface IInstalledBaseService
     {

@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Web.Log.Domain.Models;
+    using System.Threading.Tasks;
 
     public interface IEmailNotificationService
     {

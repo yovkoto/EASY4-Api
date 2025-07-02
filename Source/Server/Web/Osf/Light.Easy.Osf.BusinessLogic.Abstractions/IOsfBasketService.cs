@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IOsfBasketService
     {

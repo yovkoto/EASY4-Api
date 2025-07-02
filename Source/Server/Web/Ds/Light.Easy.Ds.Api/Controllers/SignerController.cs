@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
-    using System;
-    using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
@@ -20,15 +20,14 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Azure.Amqp.Framing;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
     using System.Linq;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
-    using Light.Easy.Domain.Shared.Attributes;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -272,7 +271,7 @@
                 {
                     var a = await this.signerService.Archive(this.CreateModel(id, backup));
 
-                    return BaseWrapperResponse.Ok(new { OrderId = id, Creator = a.Creator, SessionId = a.ArchiveSessionId});
+                    return BaseWrapperResponse.Ok(new { OrderId = id, Creator = a.Creator, SessionId = a.ArchiveSessionId });
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);

@@ -1,5 +1,17 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
+    using ICSharpCode.SharpZipLib.Zip;
+    //using Ionic.Zip;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
+    using Light.Easy.Essentials.Epos.Domain.Web;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -9,18 +21,6 @@
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
-    //using Ionic.Zip;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain;
-    using Light.Easy.Epos.Domain.Configuration;
-    using Light.Easy.Essentials.Epos.Domain.Web;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
-    using Newtonsoft.Json;
-    using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
-    using Light.Easy.Domain.Common.Extensions;
-    using ICSharpCode.SharpZipLib.Zip;
 
     public class EposClientService : IEposClientService
     {
@@ -550,7 +550,8 @@
                     // pdfs do not have file cahced.
                     if (!isPdf)
                     {
-                        await this.eposContext.ModifyFileAsync(file.Id, (f) => {
+                        await this.eposContext.ModifyFileAsync(file.Id, (f) =>
+                        {
                             f.Status = (int)EEposFileStatus.Done;
 
                             f.AddResponse(new EposFile()

@@ -1,17 +1,14 @@
 ﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using Newtonsoft.Json;
     using System;
     using System.Collections;
     using System.Collections.Generic;
-    using System.IO;
     using System.Linq;
     using System.Linq.Expressions;
     using System.Reflection;
-    using System.Runtime.Serialization;
-    using System.Runtime.Serialization.Formatters.Binary;
     using System.Text;
     using System.Text.RegularExpressions;
-    using Newtonsoft.Json;
 
     public static class StringExtensions
     {

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Domain
 {
+    using Light.Easy.Web.AM.Domain.Enums;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
-    using Light.Easy.Web.AM.Domain.Enums;
 
     public class MessageStatus
     {

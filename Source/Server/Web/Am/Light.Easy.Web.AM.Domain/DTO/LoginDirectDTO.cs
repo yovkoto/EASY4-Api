@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Am.Domain.DTO
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using System;
 
     public class LoginDirectDTO : IContainsError
     {

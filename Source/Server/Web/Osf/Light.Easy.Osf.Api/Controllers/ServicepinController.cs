@@ -1,17 +1,11 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
-    using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
-    using Light.Easy.Fraud.Domain.Mongo;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.ServicePin;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.ModelBinding;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
 

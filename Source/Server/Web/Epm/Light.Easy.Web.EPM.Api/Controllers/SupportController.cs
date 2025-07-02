@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Security;
@@ -10,6 +9,7 @@
     using Light.Easy.Web.EPM.Domain;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [AllowAnonymous]

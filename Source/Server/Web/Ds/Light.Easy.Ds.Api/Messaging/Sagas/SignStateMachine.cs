@@ -1,15 +1,5 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Sagas
 {
-    using System;
-    using System.Net.Http;
-    using System.Text;
-    using System.Threading.Tasks;
-    using Automatonymous;
-    using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Core.Storage.Azure.Domain;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.Api.Messaging.Consumers;
     using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.Domain.Dtos;
@@ -20,7 +10,9 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
+    using System;
+    using System.Net.Http;
+    using System.Text;
 
     public interface IExpiredSign
     {
@@ -184,11 +176,24 @@
 
                       this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
 
-                      await this.CallbackService.Deliver(new DsCallbackModel() {
-                          Pdf = await x.Message.Base64PdfSigned.Value,
-                          OrderId = x.Saga.OrderId,
-                          SecurityCheckFailed = x.Message.SecurityCheckFailed
-                      });
+                      x.Saga.PdfFileName = x.Message.Name;
+
+                      using var client = new HttpClient();
+
+                      this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
+
+                      var modelToSend = new { Pdf = await x.Message.Base64PdfSigned.Value, x.Saga.OrderId };
+
+                      var content = new StringContent(JsonConvert.SerializeObject(modelToSend), Encoding.UTF8, "application/json");
+
+                      HttpResponseMessage response = await client.PostAsync(x.Saga.CallbackPostUrl, content);
+
+                      //await this.CallbackService.Deliver(new DsCallbackModel() {
+                      //    CallbackUrl = x.Saga.CallbackPostUrl,
+                      //    Pdf = await x.Message.Base64PdfSigned.Value,
+                      //    OrderId = x.Saga.OrderId,
+                      //    SecurityCheckFailed = x.Message.SecurityCheckFailed
+                      //});
                   }),
                 this.When(this.SignCallbackEvent)
                     .Publish(x => new DownloadExternalSignedPdfRequest

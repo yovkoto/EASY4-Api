@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Requests
 {
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Net.Http;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Requests;
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Net.Http;
 
     public class ValidateOrderConstraintsApiRequest : ApiRequest
     {

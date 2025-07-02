@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Address;
     using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
+    using System;
+    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public interface IExpiredValidate

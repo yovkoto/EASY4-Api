@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.EPM.Domain
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data;
+    using System.Collections.Generic;
 
     public class RvnModel
     {

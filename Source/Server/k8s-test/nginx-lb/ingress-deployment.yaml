@@ -1,3 +1,14 @@
+# THIS YAML FILE IS AUTOMATICALLY GENERATED. 
+# ANY CHANGES TO IT WILL BE LOST ON NEXT GENERATION RUN.
+# EDITS MUST BE MADE TO THE T4 TEMPLATE FILE:
+#
+# Automatization/MicroserviceConfiguration/MicroserviceConfigurationGenerator.tt.
+#
+# GENERAL CHANGES MUST BE MADE TO TEMPLATE FILES LOCATED AT:
+#
+# Automatization/MicroserviceConfiguration/Templates.
+#
+# SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.
 apiVersion: v1
 data:
   X-Easy-Req-Id: "$req_id"
@@ -1699,7 +1710,7 @@ spec:
     #         service:
     #           name: prometheus-grafana
     #           port:
-    #             number: 80
+    #             number: 80    
     - host: easy4-ms.tradelight.net
       http:
         paths:
@@ -1709,57 +1720,18 @@ spec:
               service:
                 name: grafana-logging
                 port:
+                  name: web
                   number: 80
+
           - path: "/grafana"
             pathType: Prefix
             backend:
               service:
                 name: grafana-logging
                 port:
+                  name: web
                   number: 80
 
-          - path: "/kibana/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  number: 5601
-          - path: "/kibana"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  number: 5601
-          - path: "/osf/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-osf
-                port:
-                  name: web
-          - path: "/gate/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-gateway
-                port:
-                  name: web
-          - path: "/log/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-log
-                port:
-                  name: web
-          - path: "/epos/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-epos
-                port:
-                  name: web
           - path: "/epm/(.*)"
             pathType: Prefix
             backend:
@@ -1767,6 +1739,8 @@ spec:
                 name: easy4-epm
                 port:
                   name: web
+                  number: 5001
+
           - path: "/otelo/(.*)"
             pathType: Prefix
             backend:
@@ -1774,6 +1748,34 @@ spec:
                 name: easy4-otelo
                 port:
                   name: web
+                  number: 5003
+
+          - path: "/gate/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-gateway
+                port:
+                  name: web
+                  number: 5005
+
+          - path: "/osf/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-osf
+                port:
+                  name: web
+                  number: 5006
+
+          - path: "/log/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-log
+                port:
+                  name: web
+                  number: 5007
 
           - path: "/cable/(.*)"
             pathType: ImplementationSpecific
@@ -1782,21 +1784,8 @@ spec:
                 name: easy4-cable
                 port:
                   name: web
+                  number: 5008
 
-          # - path: "/dsl/(.*)"
-          #   pathType: Prefix
-          #   backend:
-          #     service:
-          #       name: easy4-dsl
-          #       port:
-          #         name: web
-          # - path: "/vf/(.*)"
-          #   pathType: Prefix
-          #   backend:
-          #     service:
-          #       name: easy4-vf
-          #       port:
-          #         name: web
           - path: "/am/(.*)"
             pathType: Prefix
             backend:
@@ -1804,13 +1793,17 @@ spec:
                 name: easy4-am
                 port:
                   name: web
-          - path: "/io/(.*)"
+                  number: 5009
+
+          - path: "/epos/(.*)"
             pathType: Prefix
             backend:
               service:
-                name: easy4-io
+                name: easy4-epos
                 port:
                   name: web
+                  number: 5012
+
           - path: "/ds/(.*)"
             pathType: Prefix
             backend:
@@ -1818,13 +1811,17 @@ spec:
                 name: easy4-ds
                 port:
                   name: web
-          - path: "/tm/(.*)"
+                  number: 5016
+
+          - path: "/io/(.*)"
             pathType: Prefix
             backend:
               service:
-                name: tm-service
+                name: easy4-io
                 port:
                   name: web
+                  number: 5017
+
           - path: "/fibre/(.*)"
             pathType: Prefix
             backend:
@@ -1832,22 +1829,7 @@ spec:
                 name: easy4-fibre
                 port:
                   name: web
-
-          - path: "/scim/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-scim
-                port:
-                  name: web
-
-          - path: "/srg/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-srg
-                port:
-                  name: web
+                  number: 5018
 
           - path: "/support/(.*)"
             pathType: Prefix
@@ -1856,39 +1838,65 @@ spec:
                 name: easy4-support
                 port:
                   name: web
+                  number: 5019
 
-    # - host: kibana.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: kibana-logging
-    #           port:
-    #             number: 5601
+          - path: "/scim/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-scim
+                port:
+                  name: web
+                  number: 5020
 
-    # - host: easy4-sso.tradelight.net
-    #   http:
-    #     paths:
-    #       - path: /(.*)
-    #         pathType: Prefix
-    #         backend:
-    #           service:
-    #             name: easy4-sso
-    #             port:
-    #               name: web
+          - path: "/srg/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-srg
+                port:
+                  name: web
+                  number: 5021
+
+          - path: "/kibana/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  name: web
+                  number: 5601
+
+          - path: "/kibana"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  name: web
+                  number: 5601
+
+          - path: "/tm/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: tm-service
+                port:
+                  name: web
+                  number: 8080
 
     - host: osf.tradelight.net
       http:
         paths:
-          - path: /(.*)
+          - path: "/osf/(.*)"
             pathType: Prefix
             backend:
               service:
                 name: easy4-osf
                 port:
                   name: web
+                  number: 5006
+
 
     - host: cv.tradelight.net
       http:

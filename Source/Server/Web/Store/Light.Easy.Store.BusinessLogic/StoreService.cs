@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Store.BusinessLogic
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.DataAccess.Abstractions;
+    using System.Threading.Tasks;
 
     public class StoreService : IStoreService
     {

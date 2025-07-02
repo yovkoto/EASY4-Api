@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Models
 {
-    using System.Collections.Generic;
-    using System.Xml.Serialization;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
     using LigReference;
+    using System.Collections.Generic;
+    using System.Xml.Serialization;
 
     public class ContractSummaryModel
     {

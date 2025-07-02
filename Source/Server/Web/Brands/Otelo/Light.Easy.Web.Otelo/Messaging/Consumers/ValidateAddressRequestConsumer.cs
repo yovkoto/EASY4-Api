@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging.Consumers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
@@ -10,6 +9,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ValidateAddressRequestConsumerDefinition : BaseConsumerDefinition<ValidateAddressRequestConsumer>

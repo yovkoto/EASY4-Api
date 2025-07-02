@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Light.Easy.Domain.Data.Base; // assuming you have a base entity class here
+﻿using Light.Easy.Domain.Data.Base; // assuming you have a base entity class here
+using System.ComponentModel.DataAnnotations;
 
 namespace Light.Easy.Scim.Domain.DataAccess.Entities
 {

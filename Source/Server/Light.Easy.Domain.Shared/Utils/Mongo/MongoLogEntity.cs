@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
+    using System;
 
     public class MongoLogEntity : IContainsError, IHasId
     {

@@ -1,16 +1,14 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
-    using System.Collections.Generic;
     using System.Linq;
-    using System.Threading.Tasks;
     using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Common.Extensions;
 
     public abstract class DslEposModel : EposModel
     {
@@ -39,7 +37,7 @@
 
             // todo: check for epos errors
 
-            
+
             return res;
         }
     }

@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.EPM.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Threading.Tasks;
 
     public class ProductPropertyRepository : EntityFrameworkReadWriteRepository<ProductProperty, DbContext>, IProductPropertyRepository
     {

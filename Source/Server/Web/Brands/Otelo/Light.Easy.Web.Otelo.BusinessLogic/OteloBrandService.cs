@@ -1,8 +1,5 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
@@ -31,6 +28,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OteloBrandService : BaseService, IBrandContainerService
@@ -549,7 +549,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<Domain.Model.Validation.Address> ValidateAddressAsync(OperationContext operation)
         {
-            IApiResponse<Domain.Model.Validation.Address> res = await this.brandApiService.RunAsync<Domain.Request.ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new Domain.Request.ValidateAddressRequest(operation)));
+            IApiResponse<Domain.Model.Validation.Address> res = await this.brandApiService.RunAsync<Domain.Request.ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
 
             return res.Data;
         }

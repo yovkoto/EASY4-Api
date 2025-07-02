@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Services
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class TmDataService : ITmDataService
     {

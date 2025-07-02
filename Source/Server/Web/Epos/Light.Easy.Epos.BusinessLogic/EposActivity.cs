@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using System;
-    using System.Threading.Tasks;
-    using Automatonymous;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -11,6 +8,8 @@
     using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public abstract class EposActivity<TState, T> : IStateMachineActivity<TState, T>
         where TState : class, SagaStateMachineInstance

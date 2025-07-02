@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
@@ -10,6 +8,8 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using OfficeOpenXml;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     [Microsoft.AspNetCore.Components.Route("[controller]")]
     public class VVLController : ApiController

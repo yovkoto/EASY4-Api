@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    using System.Collections.Generic;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public class AuthOptionsResponse : OteloBaseResponse, IApiResponse<GrandTypes>
     {

@@ -11,7 +11,7 @@
     //    public List<AvailabilityBrand> Brands { get; set; }
 
     //    public Guid CorrelationId { get; set; }
-        
+
     //    public Address Address { get; set; }
     //}
 

@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Gateway.Abstractions;
     using Light.Easy.Gateway.Domain.Email;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using static NPOI.HSSF.Util.HSSFColor;
+    using System.Threading.Tasks;
 
     public class EmailController(IEmailService emailService, IBus bus) : EasyBaseController
     {

@@ -1,19 +1,17 @@
 ﻿namespace Light.Easy.Scim.Web.Controllers
 {
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Scim.BusinessLogic;
+    using Light.Easy.Scim.BusinessLogic.Abstractions;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
-    using Light.Easy.Scim.BusinessLogic.Abstractions;
-    using System;
-    using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
-    using Light.Easy.Scim.BusinessLogic;
-    using System.Linq;
     using Swashbuckle.AspNetCore.Annotations;
-    using Microsoft.AspNetCore.Authorization;
-    using Light.Easy.Scim.Domain.Classes.DTO.Own;
-    using Microsoft.AspNetCore.Http.HttpResults;
-    using System.Diagnostics;
-    using Light.Easy.Domain.Common.Extensions;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     [Authorize(AuthenticationSchemes = "Basic")]
     [ApiController]
@@ -101,7 +99,7 @@
             }
             catch (Exception ex)
             {
-                return BadRequest(new { detail = ex.ToDetailedString() }); 
+                return BadRequest(new { detail = ex.ToDetailedString() });
             }
         }
 
@@ -195,7 +193,7 @@
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { detail = ex.ToDetailedString() }); 
+                return StatusCode(500, new { detail = ex.ToDetailedString() });
             }
         }
 

@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
-    using System.Collections.Generic;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public class TariffOption
     {

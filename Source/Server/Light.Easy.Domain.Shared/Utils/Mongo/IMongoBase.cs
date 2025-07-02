@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
+    using System;
 
     public interface IMongoBase : IHasId
     {

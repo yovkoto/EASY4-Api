@@ -1,10 +1,10 @@
-﻿using System;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using Light.Easy.Scim.Domain.Classes.DTO.Own;
+﻿using Light.Easy.Scim.Domain.Classes.DTO.Own;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
 using Light.Easy.Scim.Domain.Enumerations;
+using System;
+using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace Light.Easy.Scim.BusinessLogic
 {

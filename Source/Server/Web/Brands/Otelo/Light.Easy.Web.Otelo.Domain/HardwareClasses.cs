@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models.Base;
+    using System.Collections.Generic;
 
     public class HardwareClasses
     {

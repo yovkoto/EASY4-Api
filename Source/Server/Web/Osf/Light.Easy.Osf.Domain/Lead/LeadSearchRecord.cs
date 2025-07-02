@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead
 {
-    using System;
     using Newtonsoft.Json;
+    using System;
 
     public class LeadSearchRecord : LeadSearchRecordBase
     {

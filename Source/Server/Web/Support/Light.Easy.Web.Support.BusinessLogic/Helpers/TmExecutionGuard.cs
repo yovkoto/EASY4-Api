@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Helpers
 {
+    using Light.Easy.Web.Support.Domain.Config;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
-    using Light.Easy.Web.Support.Domain.Config;
-    using Microsoft.Extensions.Logging;
 
     public static class TmExecutionGuard
     {

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class ProductFamily : BaseEntityName<int>
     {

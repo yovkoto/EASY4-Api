@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Srg.BusinessLogic.Clients
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
@@ -9,14 +7,16 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Srg.BusinessLogic.Abstractions;
     using Light.Easy.Srg.Domain.Classes.DTO.External.Requests;
     using Light.Easy.Srg.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Srg.Domain.Classes.DTO.External.Responses.ValidateOrderConstraints;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public class SampleExternalServiceClient : BaseClient, ISampleExternalServiceClient
     {

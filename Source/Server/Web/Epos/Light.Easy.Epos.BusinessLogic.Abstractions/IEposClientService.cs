@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic.Abstractions
 {
+    using Light.Easy.Epos.Domain;
+    using Light.Easy.Essentials.Epos.Domain.Web;
     using System.Collections.Generic;
     using System.IO;
     using System.Threading.Tasks;
-    using Light.Easy.Epos.Domain;
-    using Light.Easy.Essentials.Epos.Domain.Web;
 
     public interface IEposClientService
     {

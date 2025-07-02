@@ -9,6 +9,6 @@
     {
         public bool Verified { get; set; }
 
-        public int? NumberOfTriesLeft {  get; set; } 
+        public int? NumberOfTriesLeft { get; set; }
     }
 }

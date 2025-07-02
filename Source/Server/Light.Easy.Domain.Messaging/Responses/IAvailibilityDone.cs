@@ -1,14 +1,13 @@
 ﻿namespace Light.Easy.Domain.Messaging.Responses
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-    using System.Linq;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Messaging.Models;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Base;
-    using Light.Easy.Domain.Messaging.Models;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class AvailabilityResponse : Collectable<AvailabilityBrand>
     {

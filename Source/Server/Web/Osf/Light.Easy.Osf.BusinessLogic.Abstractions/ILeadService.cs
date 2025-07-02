@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.Domain.Lead.Request.App;
     using Light.Easy.Osf.Domain.Lead.Response;
+    using System.Threading.Tasks;
 
     public interface ILeadService
     {

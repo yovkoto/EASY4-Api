@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Activity
 {
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Messaging.Requests;
@@ -14,6 +11,9 @@
     using Light.Easy.Gateway.Api.Messaging.Sagas;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public abstract class AvailabilityActivity<TState, T> : IStateMachineActivity<TState, T>

@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
@@ -14,10 +12,11 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [Authorize(Policy = Policies.Authenticated)]
@@ -41,7 +40,7 @@
         [Route("bookable-products")]
         public async Task<IActionResult> GetBookableProducts(string market)
         {
-           //keep it for now but i think this is wrong it needs to be void based and not executed once and then saved and reused
+            //keep it for now but i think this is wrong it needs to be void based and not executed once and then saved and reused
             //return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(
             //() =>
             //{

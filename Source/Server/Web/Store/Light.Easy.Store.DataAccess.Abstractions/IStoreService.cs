@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Store.DataAccess.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
+    using System.Threading.Tasks;
 
     public interface IStoreService
     {

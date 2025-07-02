@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public static class StoreExtensions
     {
