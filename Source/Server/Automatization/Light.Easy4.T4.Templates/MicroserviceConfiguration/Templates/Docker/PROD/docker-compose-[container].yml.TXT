@@ -1,13 +1,13 @@
 
   easy4-[[[CONTAINER NAME]]]:
     container_name: "easy4-[[[CONTAINER NAME]]]"
-    image: lightdsstage.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
+    image: lightdsprod.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
     build:
       context: .
       dockerfile: ./Web/[[[API C# ApiProject PATH]]]/Dockerfile
       tags: 
-        - lightdsstage.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
-        - lightdsstage.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
+        - lightdsprod.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
+        - lightdsprod.azurecr.io/easy4-[[[CONTAINER NAME]]]:${TAG}
       args:
         - BuildPathSuffix=./Web/[[[API C# ApiProject PATH]]]/bin/Release/net8.0
     restart: "always"
@@ -19,7 +19,7 @@
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:[[[PORT]]]
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
