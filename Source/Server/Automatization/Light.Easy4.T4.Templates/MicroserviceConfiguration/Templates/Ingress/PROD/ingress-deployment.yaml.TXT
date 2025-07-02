@@ -29,9 +29,6 @@ data:
   ssl-session-tickets: "true"
   ssl-session-timeout: "11m"
 
-  log-format-escape-json: "true"
-  # log-format-upstream: '$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer"  "$http_user_agent" "$http_x_forwarded_for" "$resource_name" "$resource_type" "$resource_namespace" "$service"'
-
   proxy-body-size: "10m"
 
   ssl-stapling: "true"
@@ -407,12 +404,6 @@ data:
         # $ingress_name
         # $service_name
         # $service_port
-
-        # log_format upstreaminfo
-        #   '$remote_addr - $remote_user [$time_local] "$request" '
-        #   '$status $body_bytes_sent "$http_referer" "$http_user_agent" '
-        #   '$request_length $request_time [$proxy_upstream_name] [$proxy_alternative_upstream_name] $upstream_addr '
-        #   '$upstream_response_length $upstream_response_time $upstream_status $req_id';
 
         log_format upstreaminfo {{ if $cfg.LogFormatEscapeJSON }}escape=json {{ end }}'{{ $cfg.LogFormatUpstream }}';
 
@@ -1499,14 +1490,6 @@ data:
 
     {{ end }}
 ---
-# kind: Service
-# apiVersion: v1
-# metadata:
-#   name: prometheus-grafana
-# spec:
-#   type: ExternalName
-#   externalName: prometheus-grafana.prometheus.svc.cluster.local
----
 kind: Service
 apiVersion: v1
 metadata:
@@ -1527,166 +1510,20 @@ spec:
   ports:
     - port: 80
 ---
-# kind: Service
-# apiVersion: v1
-# metadata:
-#   name: checkmk-monitoring
-# spec:
-#   type: ExternalName
-#   externalName: myrelease-checkmk-cluster-collector.checkmk-monitoring.svc.cluster.local
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   annotations:
     nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4stage-sso.vf-easy.de,https://stage.vf-easy.de,https://easy4stage-ms.tradelight.net,https://bo-stage.vf-easy.de,https://basestage.vf-easy.de"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de,https://log.vf-easy.de,https://gate.vf-easy.de,https://otelo.vf-easy.de"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/cors-max-age: "1727000"
-    nginx.ingress.kubernetes.io/proxy-buffer-size: "256k"
 
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    kubernetes.io/ingress.class: "nginx"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_clear_headers "Server";
-      more_clear_headers "X-Powered-By";
-
-    #nginx.ingress.kubernetes.io/server-snippet: |
-    #
-    #  #if ($scheme = http) {
-    #  #  return 496;
-    #  #}
-    #
-    #  error_page 496 = @http_connection_close;
-    #
-    #  location @http_connection_close {
-    #    add_header Connection close;
-    #    return 403;
-    #  }
-    #
-    #  set $allowed "false";
-    #  set $allowed_ip 0;
-    #
-    #  if ($host = easy4stage-sso.vf-easy.de) {
-    #    set $allowed "true";
-    #  }
-    #
-    #  if ($host = easy4-io.tradelight.net) {
-    #    set $allowed "true";
-    #  }
-    #
-    #  if ($host = easy4stage-ms.tradelight.net) {
-    #    set $allowed "true";
-    #  }
-    #
-    #  if ($host = base.tradelight.net) {
-    #    set $allowed "true";
-    #  }
-    #
-    #  if ($host = bo3.tradelight.net) {
-    #    set $allowed "true";
-    #  }
-    #
-    #  if ($remote_addr = 212.211.191.99) { # digitalsigner Test external callbacks
-    #    set $allowed_ip 1;
-    #  }
-    #
-    #  if ($remote_addr = 212.211.208.107) { # digitalsigner diffrent ip
-    #    set $allowed_ip 1;
-    #  }
-    #
-    #  if ($remote_addr = 127.0.0.1) { # localhost
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 83.169.48.84) { # e3 INT backend + e3 INT ui + e3 INT bo
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 83.169.48.67) { # Int proxy
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 45.60.74.64) { # WAF
-    #    set $allowed_ip 1;
-    #  }
-    #
-    #  if ($remote_addr = 78.128.28.128) { # Dimitark Kyuchukov
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 95.111.113.152) { # Dimitark Kyuchukov Student City
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
-    #    set $allowed_ip 1;
-    #  }
-    #
-    #  if ($remote_addr = 46.10.109.170) { # Vladi Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 77.85.184.195) { # Angel Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 78.90.78.7) { # Kyci Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 37.201.154.124) { # Tilman Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 87.79.209.211) { # Maximilian Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 37.201.154.248) { # Asma Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 89.1.219.75) { # Fredrik Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 95.223.106.91) { # Aymen Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 95.222.116.43) { # Nils Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 84.44.188.52) { # StefanP Home
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 78.94.231.177) { # Office DE
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 139.7.0.185) { # ligers that we need allow for callback contract summary pdf
-    #    set $allowed_ip 1;
-    #  }
-    #  if ($remote_addr = 139.7.147.93) { # Its the PROD (maybe Test also) ligers that we need allow for callback contract summary pdf
-    #    set $allowed_ip 1;
-    #  }
-    #
-    #  if ($allowed_ip = 1) {
-    #    set $allowed "true";
-    #  }
-    #
-    #  if ($allowed != "true") {
-    #    return 403;
-    #  }
-
-    nginx.ingress.kubernetes.io/rewrite-target: /$1
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    kubernetes.io/ingress.class: "nginx"
+      more_clear_headers "X-Powered-By";    
   name: load
 spec:
   rules:
@@ -1725,8 +1562,22 @@ spec:
   # This section is only required if TLS is to be enabled for the Ingress
   tls:
     - hosts:
-        - easy4stage-ms.vf-easy.de
-        # - easy4stage-sso.vf-easy.de
-        - basestage.vf-easy.de
-        - bo-stage.vf-easy.de
+        - grafana.vf-easy.de
+        - kibana.vf-easy.de
+        - bo.vf-easy.de
+        - easy4-sso.vf-easy.de
+        - osf.vf-easy.de
+        - gate.vf-easy.de
+        - epos.vf-easy.de
+        - am.vf-easy.de
+        - epm.vf-easy.de
+        - otelo.vf-easy.de
+        - cable.vf-easy.de
+        - base.vf-easy.de
+        - sign.vf-easy.de
+        - io.vf-easy.de
+        - tm.vf-easy.de
+        - fibre.vf-easy.de
+        - support.vf-easy.de
+        - cv.vf-easy.de
       secretName: easy4-cert

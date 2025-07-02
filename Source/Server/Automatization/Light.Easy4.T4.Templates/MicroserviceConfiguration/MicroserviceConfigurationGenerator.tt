@@ -94,37 +94,37 @@ PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\ingress-deployment.yaml				We
 <# var perEnvironmentContainerDefinition = @"
 #Again, TAB-delimited
 
-#							|Environments		|												|		|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
-# Parameter					|(Comma-separated,	|												|		|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
-#							|or ALL)			|												|		|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
-#							|					|												|		|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
-Container_Values								|	Default										|	am	|	cable						|	cron							|	ds	|	epm	|		epos		|		gateway		|	log	|						osf						|	otelo	|	tm-service	|	storage							|	store							|	kibana				|	grafana						|	testerMvc				|easy3local							|
+#							|Environments		|												|			|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
+# Parameter					|(Comma-separated,	|												|			|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
+#							|or ALL)			|												|			|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
+#							|					|												|			|								|									|		|		|					|					|		|												|			|				|									|									|						|								|							|									|
+Container_Values								|	Default										|		am	|	cable						|	cron							|	ds	|	epm	|		epos		|		gateway		|	log	|						osf						|	otelo	|	tm-service	|	storage							|	store							|	kibana				|	grafana						|	testerMvc				|easy3local							|
 
 
-Configuration_Types					ALL				ALL												*		*								Docker,Deployment,Containers		*		*		*						*				*		*												*			Ingress			Docker,Deployment,Containers		Docker,Deployment,Containers		Ingress						Ingress						Containers					Containers
-																																																																																																																						
-Ingress:Service_Name				ALL				easy4-[[[CONTAINER NAME]]]						*		*								*									*		*		*						*				*		*												*			tm-service		*									*									kibana-logging				grafana-logging				*							*
-Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)						*		*								/(.*)								*		*		*						/gate/(.*)		*		*												*			/tm/(.*)		*									*									/kibana/(.*),/kibana		/grafana/(.*),/grafana		*							*
-Ingress:Path_Type					ALL				Prefix											*		ImplementationSpecific			*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
+Configuration_Types					ALL				ALL													*		*								Docker,Deployment,Containers		*		*		*						*				*		*												*			Ingress			Docker,Deployment,Containers		Docker,Deployment,Containers		Ingress						Ingress						Containers					Containers
+																																																																																																																							
+Ingress:Service_Name				ALL				easy4-[[[CONTAINER NAME]]]							*		*								*									*		*		*						*				*		*												*			tm-service		*									*									kibana-logging				grafana-logging				*							*
+Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)							*		*								/(.*)								*		*		*						/gate/(.*)		*		*												*			/tm/(.*)		*									*									/kibana/(.*),/kibana		/grafana/(.*),/grafana		*							*
+Ingress:Path_Type					ALL				Prefix												*		ImplementationSpecific			*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
 
-Ingress:Hosts						INT				easy4-ms.tradelight.net							*		*								*									*		*		*						*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*									*									*							*							*							*
-Ingress:Hosts						STG				easy4stage-ms.vf-easy.de						*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
-Ingress:Hosts						PROD			easy4stage-ms.vf-easy.de						*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
-																																																																																																																						
-Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]	*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							http://localhost:6000		https://easy3.tradelight.net/r/e4/
-Container:URL						STG				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]	*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							http://localhost:6000		https://stage.vf-easy.de/r/e4/
-Container:URL						PROD			http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]	*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							http://localhost:6000		https://stage.vf-easy.de/r/e4/
-																																																																																																																						
-Replicas							INT				1												*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*									
-Replicas							STG				1												*		*								*									*		*		2						*				*		*												*			*				*									*									*							*							*							*									
-Replicas							PROD			1												3		2								1									2		2		6						3				2		2												2			*				2									1									*							*							*							*									
+Ingress:Hosts						INT				easy4-ms.tradelight.net								*		*								*									*		*		*						*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*									*									*							*							*							*
+Ingress:Hosts						STG				easy4stage-ms.vf-easy.de							*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
+Ingress:Hosts						PROD			Per container:[[[CONTAINER NAME]]]-ms.vf-easy.de	*		*								*									*		*		*						*				*		*												*			*				*									*									kibana.vf-easy.de			grafana.vf-easy.de			*							*
+																																																																																																																							
+Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							http://localhost:6000		https://easy3.tradelight.net/r/e4/
+Container:URL						STG				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							http://localhost:6000		https://stage.vf-easy.de/r/e4/
+Container:URL						PROD			http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							http://localhost:6000		https://stage.vf-easy.de/r/e4/
+																																																																																																																							
+Replicas							INT				1													*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*									
+Replicas							STG				1													*		*								*									*		*		2						*				*		*												*			*				*									*									*							*							*							*									
+Replicas							PROD			1													3		2								1									2		2		6						3				2		2												2			*				2									1									*							*							*							*									
 
-Memory_Mi							INT,STG			150												150		180								*									*		150		*						120				200		450												200			*				*									*									*							*							*							*
-Memory_Mi							PROD			200												*		*								*									*		*		*						*				*		450												*			*				*									*									*							*							*							*
-Data_Mount_Path						ALL				[[[CONTAINER NAME]]]							*		*								*									*		*		epos/$(POD_NAME)		gate			*		*												*			*				*									*									*							*							*							*
-																																																																																																																						
-Readiness_Probe:Failure_Threshold	ALL				2												*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
-Readiness_Probe:Timeout_Seconds		ALL				1												*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
+Memory_Mi							INT,STG			150													150		180								*									*		150		*						120				200		450												200			*				*									*									*							*							*							*
+Memory_Mi							PROD			200													*		*								*									*		*		*						*				*		450												*			*				*									*									*							*							*							*
+Data_Mount_Path						ALL				[[[CONTAINER NAME]]]								*		*								*									*		*		epos/$(POD_NAME)		gate			*		*												*			*				*									*									*							*							*							*
+																																																																																																																							
+Readiness_Probe:Failure_Threshold	ALL				2													*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
+Readiness_Probe:Timeout_Seconds		ALL				1													*		*								*									*		*		*						*				*		*												*			*				*									*									*							*							*							*
 ";
 #>
 
