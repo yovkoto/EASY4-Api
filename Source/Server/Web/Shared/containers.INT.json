@@ -85,10 +85,6 @@
             "Url": "http://localhost:6000"
         },
         {
-            "Key": "easy3",
-            "Url": "https://easy4.tradelight.net"
-        },
-        {
             "Key": "easy3local",
             "Url": "https://easy3.tradelight.net/r/e4/"
         }
