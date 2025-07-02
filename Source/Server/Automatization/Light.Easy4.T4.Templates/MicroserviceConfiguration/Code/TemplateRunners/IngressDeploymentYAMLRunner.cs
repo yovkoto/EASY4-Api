@@ -15,7 +15,7 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
     {
         var allMicroservicesConfigs = base.EnvironmentConfiguration.MicroservicesConfiguration;
 
-        var perMicroserviceTemplateFileName = base.TemplateFile(base.EnvironmentConfiguration.IngressDeploymentMicroserviceSectionTemplate);
+        var perMicroserviceTemplateFileName = base.TemplateFile(Internals.IngressDeploymentMicroserviceSectionTemplate);
 
         var hosts = new Dictionary<string, List<MicroserviceConfigurationInfo>>();
 
@@ -66,7 +66,7 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
             var hostSectionProcessor = new TemplateProcessor(
                                                                 base.TemplateFile
-                                                                    (base.EnvironmentConfiguration.IngressDeploymentHostSectionTemplate),
+                                                                    (Internals.IngressDeploymentHostSectionTemplate),
                                                                 microserviceConfigurationInfo: null,
                                                                 hostConfigSection
                                                             );
@@ -81,7 +81,7 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
         var masterTemplateProcessor = new TemplateProcessor(
                                                                 base.TemplateFile
-                                                                    (base.EnvironmentConfiguration.IngressDeploymentTemplate),
+                                                                    (Internals.IngressDeploymentTemplate),
                                                                 microserviceConfigurationInfo: null,
                                                                 hostedServicesSections
                                                            );

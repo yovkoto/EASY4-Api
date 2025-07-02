@@ -66,7 +66,7 @@ spec:
                 fieldRef:
                   apiVersion: v1
                   fieldPath: metadata.name
-          image: lightds.azurecr.io/easy4-epos:latest
+          image: lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
           # command: ["/bin/sh", "-c"]
           # args:
           #   - echo starting;
@@ -119,48 +119,48 @@ spec:
             # VPN - Configs
             # - name: static-data
             #   mountPath: /etc/ipsec.d/voda.conf
-            #   subPath: epos/vpn-data/voda.conf
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/voda.conf
             #   readOnly: true
 
             # - name: static-data
             #   mountPath: /etc/xl2tpd/xl2tpd.sh
-            #   subPath: epos/vpn-data/xl2tpd.sh
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/xl2tpd.sh
             #   readOnly: true
 
             # - name: static-data
             #   mountPath: /etc/xl2tpd/xl2tpd.conf
-            #   subPath: epos/vpn-data/xl2tpd.conf
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/xl2tpd.conf
             #   readOnly: true
 
             # - name: static-data
             #   mountPath: /etc/ppp/ip-up
-            #   subPath: epos/vpn-data/ip-up
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/ip-up
             #   readOnly: true
 
             # - name: static-data
             #   mountPath: /etc/ppp/ppp-options.voda
-            #   subPathExpr: epos/$(POD_NAME)/ppp-options.voda
+            #   subPathExpr: [[[CONTAINER NAME]]]/$(POD_NAME)/ppp-options.voda
             #   readOnly: true
 
             # Certs
             # - name: static-data
             #   mountPath: /etc/ipsec.d/cacerts/ffmcspeipsec10.pem
-            #   subPath: epos/vpn-data/ffmcspeipsec10.pem
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/ffmcspeipsec10.pem
             #   readOnly: true
 
             # - name: static-data
             #   mountPath: /etc/ipsec.d/cacerts/vodafone.ca.pem
-            #   subPath: epos/vpn-data/vodafone.ca.pem
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/vodafone.ca.pem
             #   readOnly: true
 
             # - name: static-data
             #   mountPath: /etc/ipsec.d/certs/vodafone.user.pem
-            #   subPath: epos/vpn-data/vodafone.user.pem
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/vodafone.user.pem
             #   readOnly: true
 
             # - name: static-data
             #   mountPath: /etc/ipsec.d/private/vodafonekey.pem
-            #   subPath: epos/vpn-data/vodafonekey.pem
+            #   subPath: [[[CONTAINER NAME]]]/vpn-data/vodafonekey.pem
             #   readOnly: true
 
           name: easy4-[[[CONTAINER NAME]]]
