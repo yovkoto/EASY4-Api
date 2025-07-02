@@ -1,13 +1,15 @@
 namespace Light.Easy.Web.IO.Api
 {
-    using Easy.Domain.Shared.Infrastructure;
-    using Easy.Domain.Shared.Interfaces;
-    using Easy.Domain.Shared.Models.Pdfs;
+    using Light.Easy.Domain.Shared.Infrastructure;
+    using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Models.Pdfs;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.IO.Abstractions;
+    using Light.Easy.Web.IO.Abstractions.Services;
     using Light.Easy.Web.IO.BusinessLogic;
     using Light.Easy.Web.IO.DataAccess;
+    using Light.Easy.Web.IO.Domain.Config;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.AspNetCore.Http.Features;
@@ -24,6 +26,22 @@ namespace Light.Easy.Web.IO.Api
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services);
+
+            services.Configure<SmppSettings>(this.configuration.GetSection(nameof(SmppSettings)), (binder) =>
+            {
+                binder.BindNonPublicProperties = true;
+            });
+
+            ESmsServerType smsServerType = this.configuration.GetSection(nameof(SmppSettings)).GetValue<ESmsServerType>("ServerType");
+
+            if (smsServerType == ESmsServerType.VfSmsc)
+            {
+                services.AddSingleton<ISmsService, SmsService>();
+            }
+            else if (smsServerType == ESmsServerType.AwsSNS)
+            {
+                services.AddSingleton<ISmsService, SmsServiceAwsSns>();
+            }
 
             services
                 .AddSqlServerDb<IoDbContext, IoDbContext>()
