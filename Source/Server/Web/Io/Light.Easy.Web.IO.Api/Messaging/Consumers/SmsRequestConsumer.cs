@@ -10,12 +10,12 @@
 
     public class SmsRequestConsumer : IConsumer<ISmsRequest>
     {
-        private readonly ISmsService smsService;
+        private readonly ISmsFacade smsFacade;
         private readonly ILogger logger;
 
-        public SmsRequestConsumer(ISmsService smsService, ILogger<SmsRequestConsumer> logger)
+        public SmsRequestConsumer(ISmsFacade smsFacade, ILogger<SmsRequestConsumer> logger)
         {
-            this.smsService = smsService;
+            this.smsFacade = smsFacade;
             this.logger = logger;
         }
 
@@ -24,10 +24,10 @@
             try
             {
                 this.logger.LogDebug("TrySendSms: {Reciever}, {SmsText}", context.Message.Receiver, context.Message.Text);
-                await this.smsService.Send(context.Message.Receiver, context.Message.Text);
+                await this.smsFacade.Service.Send(context.Message.Receiver, context.Message.Text);
                 this.logger.LogDebug("SmsSend: {Reciever}, {SmsText}", context.Message.Receiver, context.Message.Text);
             }
-            catch(SmppException ex)
+            catch (SmppException ex)
             {
                 this.logger.LogError("SmsSendError: {Exception}, {Reciever}, {ErrorCode}", ex.ToString(), context.Message.Receiver, ex.ErrorCode.ToString());
                 throw;

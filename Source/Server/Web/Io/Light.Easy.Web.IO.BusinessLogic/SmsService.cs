@@ -13,21 +13,21 @@ namespace Light.Easy.Web.IO.BusinessLogic
     using JamaaTech.Smpp.Net.Lib.Protocol;
     using Light.Easy.Web.IO.Domain.Config;
     using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
 
     internal class SmsService : Abstractions.Services.ISmsService, IDisposable
     {
         private readonly ILogger logger;
-        private readonly IDisposable settingsOnChangeListener;
-        private SmppSettings smppSettings;
-        private Smpp.SmppClient smppClient;
+        private readonly SmppSettings options;
+        private readonly Smpp.SmppClient smppClient;
 
-        public SmsService(IOptionsMonitor<SmppSettings> options, ILogger<SmsService> logger)
+        public SmsService(SmppSettings options, ILogger<SmsService> logger)
         {
+            this.options = options;
             this.logger = logger;
 
             this.logger.LogDebug("SmsService ctor");
-            this.CreateSmppClient(options.CurrentValue);
+
+            this.smppClient = this.CreateSmppClient(options);
         }
 
         public Task Send(string reciever, string text)
@@ -38,7 +38,7 @@ namespace Light.Easy.Web.IO.BusinessLogic
                 SubmitSm pdu = new SubmitSm(
                     this.smppClient.SmppEncodingService,
                     destAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, reciever),
-                    srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.smppSettings.Sender))
+                    srcAddress: new SmppAddress(TypeOfNumber.Unknown, NumberingPlanIndicator.Unknown, this.options.Sender))
                 {
                     ServiceType = "CMT",
                     EsmClass = EsmClass.Default,
@@ -53,18 +53,18 @@ namespace Light.Easy.Web.IO.BusinessLogic
 
         public void Dispose()
         {
-            this.settingsOnChangeListener.Dispose();
-            this.smppClient.Dispose();
+            if (this.smppClient != null)
+            {
+                this.smppClient.Dispose();
+            }
         }
 
-        private void CreateSmppClient(SmppSettings settings)
+        private Smpp.SmppClient CreateSmppClient(SmppSettings settings)
         {
             if (this.smppClient != null)
             {
                 this.smppClient.Dispose();
             }
-
-            this.smppSettings = settings;
 
             var client = new Smpp.SmppClient
             {
@@ -72,10 +72,10 @@ namespace Light.Easy.Web.IO.BusinessLogic
             };
 
             client.ConnectionStateChanged += new EventHandler<ConnectionStateChangedEventArgs>(this.Client_ConnectionStateChanged);
-            client.StateChanged += new EventHandler<StateChangedEventArgs>(Client_StateChanged);
-            client.MessageSent += new EventHandler<Smpp.MessageEventArgs>(Client_MessageSent);
-            client.MessageDelivered += new EventHandler<Smpp.MessageEventArgs>(Client_MessageDelivered);
-            client.MessageReceived += new EventHandler<Smpp.MessageEventArgs>(Client_MessageReceived);
+            client.StateChanged += new EventHandler<StateChangedEventArgs>(this.Client_StateChanged);
+            client.MessageSent += new EventHandler<Smpp.MessageEventArgs>(this.Client_MessageSent);
+            client.MessageDelivered += new EventHandler<Smpp.MessageEventArgs>(this.Client_MessageDelivered);
+            client.MessageReceived += new EventHandler<Smpp.MessageEventArgs>(this.Client_MessageReceived);
 
             Smpp.SmppConnectionProperties properties = client.Properties;
             properties.SystemID = settings.SystemId;
@@ -108,7 +108,7 @@ namespace Light.Easy.Web.IO.BusinessLogic
                 Thread.Sleep(100);
             }
 
-            this.smppClient = client;
+            return client;
         }
 
         private void Client_ConnectionStateChanged(object sender, ConnectionStateChangedEventArgs e)
@@ -128,7 +128,7 @@ namespace Light.Easy.Web.IO.BusinessLogic
                     // Do something here
                     {
                         this.logger.LogDebug("SMPP client {Name} - CLOSED", client.Name);
-                        e.ReconnectInteval = this.smppSettings.ReconnectInteval; // Try to reconnect after Interval in seconds
+                        e.ReconnectInteval = this.options.ReconnectInteval; // Try to reconnect after Interval in seconds
                         break;
                     }
 

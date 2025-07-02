@@ -2,7 +2,6 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Amazon;
     using Amazon.Runtime;
     using Amazon.SimpleNotificationService;
     using Amazon.SimpleNotificationService.Model;
@@ -10,16 +9,16 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
-    internal class SmsServiceAwsSns : Abstractions.Services.ISmsService
+    internal class SmsServiceAwsSns : Abstractions.Services.ISmsService, IDisposable
     {
-        private readonly AmazonSimpleNotificationServiceClient snsClient;
+        private readonly IOptionsMonitor<SmppSettings> options;
         private readonly ILogger logger;
-        private readonly SmppSettings options;
 
-        public SmsServiceAwsSns(IOptionsMonitor<SmppSettings> options, ILogger<SmsService> logger)
+        private readonly AmazonSimpleNotificationServiceClient snsClient;
+
+        public SmsServiceAwsSns(SmppSettings options, ILogger<SmsServiceAwsSns> logger)
         {
-            this.options = options.CurrentValue;
-            this.snsClient = new AmazonSimpleNotificationServiceClient(new BasicAWSCredentials(this.options.SystemId, this.options.Password));            
+            this.snsClient = new AmazonSimpleNotificationServiceClient(new BasicAWSCredentials(this.options.CurrentValue.SystemId, this.options.CurrentValue.Password));
             this.logger = logger;
         }
 
@@ -30,9 +29,11 @@
                 return;
             }
 
-            var msgAttrs = new System.Collections.Generic.Dictionary<string, MessageAttributeValue>();
-            msgAttrs.Add("AWS.SNS.SMS.SMSType", new MessageAttributeValue() { StringValue = "Transactional", DataType = "String" });
-            msgAttrs.Add("AWS.SNS.SMS.SenderID", new MessageAttributeValue() { StringValue = "VfEasy", DataType = "String" });
+            var msgAttrs = new System.Collections.Generic.Dictionary<string, MessageAttributeValue>
+            {
+                { "AWS.SNS.SMS.SMSType", new MessageAttributeValue() { StringValue = "Transactional", DataType = "String" } },
+                { "AWS.SNS.SMS.SenderID", new MessageAttributeValue() { StringValue = "VfEasy", DataType = "String" } }
+            };
 
             // Now actually send the message.
             var request = new PublishRequest
@@ -49,6 +50,14 @@
             catch (Exception ex)
             {
                 this.logger.LogError("Error sending message: {Exception}", ex.ToString());
+            }
+        }
+
+        public void Dispose()
+        {
+            if (this.snsClient != null)
+            {
+                this.snsClient.Dispose();
             }
         }
     }

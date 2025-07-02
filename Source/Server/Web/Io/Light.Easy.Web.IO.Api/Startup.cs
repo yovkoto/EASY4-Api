@@ -27,28 +27,17 @@ namespace Light.Easy.Web.IO.Api
         {
             this.ConfigureServicesBase(services);
 
-            services.Configure<SmppSettings>(this.configuration.GetSection(nameof(SmppSettings)), (binder) =>
-            {
-                binder.BindNonPublicProperties = true;
-            });
-
-            ESmsServerType smsServerType = this.configuration.GetSection(nameof(SmppSettings)).GetValue<ESmsServerType>("ServerType");
-
-            if (smsServerType == ESmsServerType.VfSmsc)
-            {
-                services.AddSingleton<ISmsService, SmsService>();
-            }
-            else if (smsServerType == ESmsServerType.AwsSNS)
-            {
-                services.AddSingleton<ISmsService, SmsServiceAwsSns>();
-            }
-
             services
                 .AddSqlServerDb<IoDbContext, IoDbContext>()
                 .AddScoped<ITemoService, TemoService>()
                 .AddScoped<IPDFService, PDFService>()
                 .AddScoped<IExchangeService, ExchangeService>()
+                .AddSingleton<ISmsFacade, SmsFacade>()
                 .Configure<ValidatePdfCriteria>(this.configuration.GetSection(nameof(ValidatePdfCriteria)))
+                .Configure<SmppSettings>(this.configuration.GetSection(nameof(SmppSettings)), (binder) =>
+                {
+                    binder.BindNonPublicProperties = true;
+                })
                 .Configure<FormOptions>(options =>
                 {
                     options.MultipartBodyLengthLimit = 104857600; // 100 MB limit for uploaded files
