@@ -108,7 +108,7 @@ Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)						*								*		/gate/(.*)
 Ingress:Path_Type					ALL				Prefix											ImplementationSpecific			*		*				*		*												*			*				*									*				*								*										*							*							*							*								*
 
 Ingress:Hosts						INT				easy4-ms.tradelight.net							*								*		*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*									*				*								*										*							*							*							*								*
-Ingress:Hosts						STG				easy4stage-ms.vf-easy.de						*								*		*				*		easy4-ms.tradelight.net,osf.tradelight.net		*			*				*									*				*								*										*							*							*							*								*
+Ingress:Hosts						STG				easy4stage-ms.vf-easy.de						*								*		*				*		easy4stage-ms.vf-easy.de,osf.tradelight.net		*			*				*									*				*								*										*							*							*							*								*
 																																																																																																																				
 Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]	*								*		*				*		*												*			*				*									*				*								*										*							*							http://localhost:6000		https://easy4.tradelight.net	https://easy3.tradelight.net/r/e4/
 Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]	*								*		*				*		*												*			*				*									*				*								*										*							*							http://localhost:6000		https://easy4.tradelight.net	https://easy3.tradelight.net/r/e4/

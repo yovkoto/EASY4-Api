@@ -30,7 +30,7 @@ data:
   ssl-session-timeout: "11m"
 
   log-format-escape-json: "true"
-  log-format-upstream: '$remote_addr - $remote_user [$time_local] "$request" $status $grpc_status $body_bytes_sent "$http_referer"  "$http_user_agent" "$http_x_forwarded_for" "$resource_name" "$resource_type" "$resource_namespace" "$service"'
+  # log-format-upstream: '$remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer"  "$http_user_agent" "$http_x_forwarded_for" "$resource_name" "$resource_type" "$resource_namespace" "$service"'
 
   proxy-body-size: "10m"
 
@@ -46,7 +46,6 @@ data:
   ssl-protocols: "TLSv1.2 TLSv1.3"
   ssl-ciphers: "ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-SHA384:!ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES128-SHA256:!ECDHE-RSA-AES128-SHA256"
   ssl-prefer-server-ciphers: "true"
-
   custom-ingress-template: |
     {{ $all := . }}
     {{ $servers := .Servers }}
@@ -1541,7 +1540,7 @@ kind: Ingress
 metadata:
   annotations:
     nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4-ms.tradelight.net,https://bo3.tradelight.net,https://bo33.tradelight.net:3000,https://base.tradelight.net,http://localhost:5001,http://localhost:5002,http://localhost:5003,http://localhost:5004,http://localhost:5005,http://localhost:5006,http://localhost:5007,http://localhost:5008,http://localhost:5009,http://localhost:5010,http://localhost:5011,http://localhost:5012,http://localhost:5013,http://localhost:5014,http://localhost:5015,http://localhost:5016,http://localhost:5017,http://localhost:5018,https://localhost:5001,https://localhost:5002,https://localhost:5003,https://localhost:5004,https://localhost:5005,https://localhost:5006,https://localhost:5007,https://localhost:5008,https://localhost:5009,https://localhost:5010,https://localhost:5011,https://localhost:5012,https://localhost:5013,https://localhost:5014,https://localhost:5015,https://localhost:5016,https://localhost:5017,https://localhost:5018"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4stage-sso.vf-easy.de,https://stage.vf-easy.de,https://easy4stage-ms.tradelight.net,https://bo-stage.vf-easy.de,https://basestage.vf-easy.de"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/cors-max-age: "1727000"
     nginx.ingress.kubernetes.io/proxy-buffer-size: "256k"
@@ -1568,7 +1567,7 @@ metadata:
     #  set $allowed "false";
     #  set $allowed_ip 0;
     #
-    #  if ($host = easy4-sso.tradelight.net) {
+    #  if ($host = easy4stage-sso.vf-easy.de) {
     #    set $allowed "true";
     #  }
     #
@@ -1576,7 +1575,7 @@ metadata:
     #    set $allowed "true";
     #  }
     #
-    #  if ($host = easy4-ms.tradelight.net) {
+    #  if ($host = easy4stage-ms.tradelight.net) {
     #    set $allowed "true";
     #  }
     #
@@ -1691,16 +1690,6 @@ metadata:
   name: load
 spec:
   rules:
-    # - host: grafana.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: prometheus-grafana
-    #           port:
-    #             number: 80    
 [[[INGRESS SERVICE DEFINITIONS]]]
 
     - host: cv.tradelight.net
@@ -1714,117 +1703,7 @@ spec:
                 port:
                   name: web
 
-    # - host: easy4-gate.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-gateway
-    #           port:
-    #             name: web
-
-    # - host: easy4-epos.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-epos
-    #           port:
-    #             name: web
-
-    # - host: easy4-epm.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-epm
-    #           port:
-    #             name: web
-
-    # - host: easy4-otelo.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-otelo
-    #           port:
-    #             name: web
-
-    # - host: easy4-cable.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-cable
-    #           port:
-    #             name: web
-
-    # - host: easy4-dsl.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-dsl
-    #           port:
-    #             name: web
-
-    # - host: easy4-vf.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-vf
-    #           port:
-    #             name: web
-
-    # - host: easy4-am.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-am
-    #           port:
-    #             name: web
-
-    # - host: easy4-io.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-io
-    #           port:
-    #             name: web
-
-    # - host: easy4-sign.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-ds
-    #           port:
-    #             name: web
-
-    - host: bo3.tradelight.net
+    - host: bo-stage.vf-easy.de
       http:
         paths:
           - path: /(.*)
@@ -1835,7 +1714,7 @@ spec:
                 port:
                   name: web
 
-    - host: base.tradelight.net
+    - host: basestage.vf-easy.de
       http:
         paths:
           - path: /(.*)
@@ -1846,50 +1725,11 @@ spec:
                 port:
                   name: web
 
-    # - host: easy4-ui.tradelight.net
-    #   http:
-    #     paths:
-    #       - path: /(.*)
-    #         pathType: Prefix
-    #         backend:
-    #           service:
-    #             name: easy4-ui
-    #             port:
-    #               name: web
-
-    # - host: checkmk-monitoring.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: checkmk-monitoring
-    #           port:
-    #             number: 8080
-
   # This section is only required if TLS is to be enabled for the Ingress
   tls:
     - hosts:
-        # - grafana.tradelight.net
-        - easy4-ms.tradelight.net
-        # - kibana.tradelight.net
-        # - easy4-sso.tradelight.net
-        - osf.tradelight.net
-        # - easy4-gate.tradelight.net
-        # - easy4-epos.tradelight.net
-        # - easy4-epm.tradelight.net
-        # - easy4-otelo.tradelight.net
-        # - easy4-cable.tradelight.net
-        - base.tradelight.net
-        # - easy4-ui.tradelight.net
-        # - easy4-am.tradelight.net
-        # - easy4-io.tradelight.net
-        # - easy4-sign.tradelight.net
-        - bo3.tradelight.net
-        # - easy4-tivano.tradelight.net
-        # - checkmk-monitoring.tradelight.net
-        # - easy4-dsl.tradelight.net
-        # - easy4-vf.tradelight.net
-        - cv.tradelight.net
+        - easy4stage-ms.vf-easy.de
+        # - easy4stage-sso.vf-easy.de
+        - basestage.vf-easy.de
+        - bo-stage.vf-easy.de
       secretName: easy4-cert
