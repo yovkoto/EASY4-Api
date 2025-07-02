@@ -34,8 +34,21 @@ public static class Internals
         "      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}\r\n      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}";
 
     public const string BasePath = @"Automatization/Light.Easy4.T4.Templates/MicroserviceConfiguration";
+
+    public const string DeploymentYamlTemplate = "easy4-[container]-deployment.yaml.TXT";
+
+    public const string DockerComposeMicroserviceSectionTemplate = "docker-compose-[container].yml.TXT";
+    public const string DockerComposeTemplate = "docker-compose.yml.TXT";
+
+    public const string IngressDeploymentMicroserviceSectionTemplate = "ingress-deployment-[container].yaml.TXT";
+    public const string IngressDeploymentHostSectionTemplate = "ingress-deployment- host section.yaml.TXT";
+    public const string IngressDeploymentTemplate = "ingress-deployment.yaml.TXT";
+
+    public const string ContainersMicroserviceTemplate = "containers-[container].json.TXT";
+    public const string ContainersTemplate = "Containers.json.TXT";
+
     public static readonly string TemplatesPath = Path.Combine(BasePath, "Templates");
-    public static string TemplateFile(string templatesSubDir, string templateFileName) 
-        => Path.Combine(TemplatesPath, templatesSubDir, templateFileName);
+    public static string TemplateFile(Environments environment, string templatesSubDir, string templateFileName) 
+        => Path.Combine(TemplatesPath, templatesSubDir, environment.ToString(), templateFileName);
 }
 #>
