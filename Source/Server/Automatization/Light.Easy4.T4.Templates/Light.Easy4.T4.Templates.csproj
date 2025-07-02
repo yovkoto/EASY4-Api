@@ -27,6 +27,7 @@
     <Compile Remove="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\ReadinessProbeSettings.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateProcessor.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\ContainersConfigSectionJSONRunner.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\DockerComposeYAMLRunner.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\IngressDeploymentYAMLRunner.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\TemplateProcessor.cs" />
@@ -48,6 +49,7 @@
     <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\IngressSettings.cs" />
     <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\MicroserviceConfigurationInfo.cs" />
     <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\ReadinessProbeSettings.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainersConfigSectionJSONRunner.cs" />
     <None Include="MicroserviceConfiguration\Code\TemplateRunners\IngressDeploymentYAMLRunner.cs" />
     <None Include="MicroserviceConfiguration\Code\TemplateRunners\DockerComposeYAMLRunner.cs" />
     <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />

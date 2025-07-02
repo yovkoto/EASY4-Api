@@ -113,7 +113,8 @@ public static class ConfigurationBuilder
                 Environment = (Environments)Enum.Parse(typeof(Environments), properties[0], ignoreCase: true),
                 DeploymentYamlDestination = properties[1],
                 DockerComposeDestination = properties[2],
-                IngressDeploymentDestination = properties[3]
+                IngressDeploymentDestination = properties[3],
+                ContainersDestination = properties[4]
             };
 
             result.Add(config);
@@ -213,6 +214,10 @@ public static class ConfigurationBuilder
                         {
                             case "Configuration_Types":
                                 msConfigInfo.ApplicableConfigurationTypes = ExtractConfigurationTypesFromString(valueForContainerStr);
+                                break;
+
+                            case "Container:URL":
+                                msConfigInfo.ContainerURL = valueForContainerStr;
                                 break;
 
                             case "Ingress:Service_Name":
