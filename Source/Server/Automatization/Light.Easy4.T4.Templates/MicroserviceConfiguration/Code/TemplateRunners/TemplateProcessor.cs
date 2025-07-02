@@ -69,8 +69,9 @@ public class TemplateProcessor
                 { "INGRESS SERVICE NAME", ingressSettings.ServiceName },
                 { "PORT", msConfigInfo.Port.ToString() },
                 { "API C# ApiProject PATH", msConfigInfo.ApiProject },
-                { "DATA MOUNT PATH", msConfigInfo.DataMountPath },
+                { "REPLICAS", msConfigInfo.Replicas.ToString() },                
                 { "MEMORY MI", msConfigInfo.MemoryMi.ToString() },
+                { "DATA MOUNT PATH", msConfigInfo.DataMountPath },
                 { "READINESS FAILURE THRESHOLD", readinessSettings.FailureThreshold.ToString() },
                 { "READINESS TIMEOUT SECONDS" , readinessSettings.TimeoutSeconds.ToString() },
 

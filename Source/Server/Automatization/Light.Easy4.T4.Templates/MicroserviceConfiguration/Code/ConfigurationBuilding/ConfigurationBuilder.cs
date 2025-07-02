@@ -233,12 +233,17 @@ public static class ConfigurationBuilder
                                 msConfigInfo.IngressSettings.Hosts = SplitTrim(valueForContainerStr, [',']);
                                 break;
 
-                            case "Data_Mount_Path":
-                                msConfigInfo.DataMountPath = valueForContainerStr;
+                            case "Replicas":
+                                msConfigInfo.Replicas = int.Parse(valueForContainerStr);
                                 break;
                             case "Memory_Mi":
                                 msConfigInfo.MemoryMi = int.Parse(valueForContainerStr);
                                 break;
+                            case "Data_Mount_Path":
+                                msConfigInfo.DataMountPath = valueForContainerStr;
+                                break;
+
+
                             case "Readiness_Probe:Failure_Threshold":
                                 msConfigInfo.ReadinessProbeSettings.FailureThreshold = int.Parse(valueForContainerStr);
                                 break;

@@ -14,8 +14,9 @@ public class MicroserviceConfigurationInfo
 
     public string[] DataSources { get; set; }
 
-    public string DataMountPath { get; set; }
+    public int Replicas { get; set; }
     public int MemoryMi { get; set; }
+    public string DataMountPath { get; set; }
 
     public string ContainerURL { get; set; }
     public IngressSettings IngressSettings { get; set; } = new IngressSettings();
