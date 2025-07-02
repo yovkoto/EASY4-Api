@@ -549,7 +549,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<Domain.Model.Validation.Address> ValidateAddressAsync(OperationContext operation)
         {
-            IApiResponse<Domain.Model.Validation.Address> res = await this.brandApiService.RunAsync<Domain.Request.ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new Domain.Request.ValidateAddressRequest(operation)));
+            IApiResponse<Domain.Model.Validation.Address> res = await this.brandApiService.RunAsync<Domain.Request.ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
 
             return res.Data;
         }

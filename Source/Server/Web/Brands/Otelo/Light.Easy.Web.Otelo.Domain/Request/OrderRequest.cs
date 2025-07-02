@@ -285,7 +285,8 @@
                 target.HardwareInfo = new Model.Store.Hardware()
                 {
                     HardwareClassName = tree.Children[0].Children[0].Id,
-                    Imei = order.Config.First().Imei
+                    // 2025-06-30 sm: as bespoken with SP & FK => disabled
+                    //Imei = order.Config.First().Imei
                 };
             }
 
