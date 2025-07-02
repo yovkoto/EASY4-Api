@@ -21,6 +21,7 @@
     using System.Linq;
     using System.Text.Json;
     using System.Text;
+    using Light.Easy.Web.IO.Domain.Messages;
 
     public class UserTanService : IUserTanService
     {
@@ -115,7 +116,7 @@
 
                 this.logger.LogInformation($"Tanto: {msisdn} - {msg}");
 
-                await this.bus.SendMessage(new Sms { Mobile = msisdn, Body = msg });
+                await this.bus.Publish<ISmsRequest>(new { Receiver = msisdn, Text = msg });
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(userTan);
