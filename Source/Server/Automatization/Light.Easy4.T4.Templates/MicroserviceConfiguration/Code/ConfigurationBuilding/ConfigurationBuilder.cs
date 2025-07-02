@@ -216,6 +216,10 @@ public static class ConfigurationBuilder
                                 msConfigInfo.ApplicableConfigurationTypes = ExtractConfigurationTypesFromString(valueForContainerStr);
                                 break;
 
+                            case "Container:URL":
+                                msConfigInfo.ContainerURL = valueForContainerStr;
+                                break;
+
                             case "Ingress:Service_Name":
                                 msConfigInfo.IngressSettings.ServiceName = valueForContainerStr;
                                 break;

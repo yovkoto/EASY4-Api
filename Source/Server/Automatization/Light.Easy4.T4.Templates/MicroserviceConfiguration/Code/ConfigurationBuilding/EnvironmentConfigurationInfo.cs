@@ -22,7 +22,7 @@ public class EnvironmentConfigurationInfo
 
     //containers.json
     public string ContainersMicroserviceTemplate => $"containers-[container].json.TXT";    
-    public string ContainersTemplate => $"containers.{this.Environment}.json.TXT";
+    public string ContainersTemplate => $"Containers.{this.Environment}.json.TXT";
     public string ContainersDestination { get; set; }
 
     public List<MicroserviceConfigurationInfo> MicroservicesConfiguration { get; set; }
