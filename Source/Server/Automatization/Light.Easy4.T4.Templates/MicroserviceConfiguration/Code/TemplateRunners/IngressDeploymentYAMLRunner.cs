@@ -1,15 +1,28 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 <#+
 public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 {
+    private Dictionary<string, List<MicroserviceConfigurationInfo>> hosts 
+        = new Dictionary<string, List<MicroserviceConfigurationInfo>>();
+
     public override string TemplateSubDirectory { get; } = "Ingress";
 
     public IngressDeploymentYAMLRunner(EnvironmentConfigurationInfo environmentConfig)
         : base(environmentConfig)
     { }
+
+    private void EnsureHost(string host)
+    {
+        if (!hosts.ContainsKey(host))
+        {
+            hosts.Add(host, new List<MicroserviceConfigurationInfo>());
+        }
+    }
 
     public override void Run()
     {
@@ -17,22 +30,37 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
         var perMicroserviceTemplateFileName = base.TemplateFile(Internals.IngressDeploymentMicroserviceSectionTemplate);
 
-        var hosts = new Dictionary<string, List<MicroserviceConfigurationInfo>>();
-
         var uniqueHosts = allMicroservicesConfigs.SelectMany(x => x.IngressSettings.Hosts).Distinct();
 
         foreach (var config in allMicroservicesConfigs)
         {
+            if (!config.MustApplyConfiguration(ConfigurationTypes.Ingress))
+            {
+                continue;
+            }
+
             var microserviceHosts = config.IngressSettings.Hosts;
 
-            foreach (var host in microserviceHosts)
+            const string containerHasOwnHostMarker = "Per container:";
+            var containerOwnHostConfig = microserviceHosts.SingleOrDefault(x => x.StartsWith(containerHasOwnHostMarker));
+            if (containerOwnHostConfig != null)
             {
-                if (!hosts.ContainsKey(host))
-                {
-                    hosts.Add(host, new List<MicroserviceConfigurationInfo>());
-                }
+                var ownHost = containerOwnHostConfig.Split([':'], StringSplitOptions.RemoveEmptyEntries)[1];
 
-                hosts[host].Add(config);
+                //This is a prime candidate for refactoring -> once the TemplateProcessor is being refactored, it
+                //should be handled by the resulting code.
+                ownHost = ownHost.Replace("[[[CONTAINER NAME]]]", config.ContainerName);
+
+                EnsureHost(ownHost);
+                hosts[ownHost].Add(config);
+            }
+            else
+            {
+                foreach (var host in microserviceHosts)
+                {
+                    EnsureHost(host);
+                    hosts[host].Add(config);
+                }
             }
         }
 
@@ -47,11 +75,6 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
             foreach (var cfg in perHostMicroServicesConfigs)
             {
-                if (!cfg.MustApplyConfiguration(ConfigurationTypes.Ingress))
-                {
-                    continue;
-                }
-
                 foreach (var path in cfg.IngressSettings.Paths)
                 {
                     var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);

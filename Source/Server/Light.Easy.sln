@@ -415,6 +415,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{895DE289-6998-4F17-84A9-860A9C00F120}"
 	ProjectSection(SolutionItems) = preProject
 		Web\Shared\Containers.INT.json = Web\Shared\Containers.INT.json
+		Web\Shared\Containers.PROD.json = Web\Shared\Containers.PROD.json
 		Web\Shared\Containers.STG.json = Web\Shared\Containers.STG.json
 	EndProjectSection
 EndProject

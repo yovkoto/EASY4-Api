@@ -43,9 +43,11 @@ using System.IO;
 using System.Runtime.CompilerServices;
 
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Threading;
 
 
 using System.Collections.Generic;
@@ -65,7 +67,6 @@ Building configuration.
 Configuration built.
 
 Configuration is:
-No project.--->grafana--->80--->ALL
 Epm/Light.Easy.Web.EPM.Api--->epm--->5001--->ALL
 Store/Light.Easy.Web.Store--->store--->5002--->ALL
 Brands/Otelo/Light.Easy.Web.Otelo--->otelo--->5003--->ALL
@@ -76,7 +77,6 @@ Brands/Cable/Light.Easy.Cable.Web--->cable--->5008--->ALL
 Am/Light.Easy.Web.AM.Api--->am--->5009--->ALL
 Storage/Light.Easy.Storage.Web--->storage--->5010--->ALL
 Epos/Light.Easy.Epos.Web--->epos--->5012--->ALL
-Maps/Light.Easy.Maps.Api--->maps--->5013--->PROD
 Cron/Light.Easy.Web.Cron.Api--->cron--->5015--->ALL
 Ds/Light.Easy.Ds.Api--->ds--->5016--->ALL
 Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
@@ -84,17 +84,21 @@ Brands/Fibre/Light.Easy.Fibre.Web--->fibre--->5018--->ALL
 Support/Light.Easy.Web.Support.Api--->support--->5019--->ALL
 Scim/Light.Easy.Scim.Web--->scim--->5020--->ALL
 Srg/Light.Easy.Srg.Web--->srg--->5021--->ALL
-No project.--->kibana--->5601--->ALL
-No project. This is the Kotlin Java service.--->tm-service--->8080--->ALL
 No project.--->testerMvc--->6000--->ALL
-Containers reference for the E3 RAPI.--->easy3local--->-123--->ALL
+No project. This is the Kotlin Java service.--->tm-service--->8080--->ALL
+Containers reference for the E3 RAPI.--->easy3local--->--->ALL
+No project.--->grafana--->80--->ALL
+No project.--->kibana--->5601--->ALL
+SSO.--->sso--->--->PROD
+Customer service.--->cv--->--->ALL
+Back office.--->bo--->--->ALL
+Temo--->base--->--->ALL
 
 =======================================================================================
 WILL APPLY CONFIGURATIONS
 
 FOR INT ENVIRONMENT:
 =======================================================================================
-No project.->grafana->80
 Epm/Light.Easy.Web.EPM.Api->epm->5001
 Store/Light.Easy.Web.Store->store->5002
 Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
@@ -112,16 +116,19 @@ Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
 Support/Light.Easy.Web.Support.Api->support->5019
 Scim/Light.Easy.Scim.Web->scim->5020
 Srg/Light.Easy.Srg.Web->srg->5021
-No project.->kibana->5601
-No project. This is the Kotlin Java service.->tm-service->8080
 No project.->testerMvc->6000
-Containers reference for the E3 RAPI.->easy3local->-123
+No project. This is the Kotlin Java service.->tm-service->8080
+Containers reference for the E3 RAPI.->easy3local->
+No project.->grafana->80
+No project.->kibana->5601
+Customer service.->cv->
+Back office.->bo->
+Temo->base->
 END OF INT ENVIRONMENT
 =======================================================================================
 
 FOR STG ENVIRONMENT:
 =======================================================================================
-No project.->grafana->80
 Epm/Light.Easy.Web.EPM.Api->epm->5001
 Store/Light.Easy.Web.Store->store->5002
 Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
@@ -139,11 +146,46 @@ Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
 Support/Light.Easy.Web.Support.Api->support->5019
 Scim/Light.Easy.Scim.Web->scim->5020
 Srg/Light.Easy.Srg.Web->srg->5021
-No project.->kibana->5601
-No project. This is the Kotlin Java service.->tm-service->8080
 No project.->testerMvc->6000
-Containers reference for the E3 RAPI.->easy3local->-123
+No project. This is the Kotlin Java service.->tm-service->8080
+Containers reference for the E3 RAPI.->easy3local->
+No project.->grafana->80
+No project.->kibana->5601
+Customer service.->cv->
+Back office.->bo->
+Temo->base->
 END OF STG ENVIRONMENT
+=======================================================================================
+
+FOR PROD ENVIRONMENT:
+=======================================================================================
+Epm/Light.Easy.Web.EPM.Api->epm->5001
+Store/Light.Easy.Web.Store->store->5002
+Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
+Gateways/Light.Easy.Gateway.Api->gateway->5005
+Osf/Light.Easy.Osf.Api->osf->5006
+Log/Light.Easy.Web.Log->log->5007
+Brands/Cable/Light.Easy.Cable.Web->cable->5008
+Am/Light.Easy.Web.AM.Api->am->5009
+Storage/Light.Easy.Storage.Web->storage->5010
+Epos/Light.Easy.Epos.Web->epos->5012
+Cron/Light.Easy.Web.Cron.Api->cron->5015
+Ds/Light.Easy.Ds.Api->ds->5016
+Io/Light.Easy.Web.IO.Api->io->5017
+Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
+Support/Light.Easy.Web.Support.Api->support->5019
+Scim/Light.Easy.Scim.Web->scim->5020
+Srg/Light.Easy.Srg.Web->srg->5021
+No project.->testerMvc->6000
+No project. This is the Kotlin Java service.->tm-service->8080
+Containers reference for the E3 RAPI.->easy3local->
+No project.->grafana->80
+No project.->kibana->5601
+SSO.->sso->
+Customer service.->cv->
+Back office.->bo->
+Temo->base->
+END OF PROD ENVIRONMENT
 =======================================================================================
 
 

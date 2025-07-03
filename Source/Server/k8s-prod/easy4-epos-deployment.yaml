@@ -1,3 +1,15 @@
+# THIS YAML FILE IS AUTOMATICALLY GENERATED. 
+# ANY CHANGES TO IT WILL BE LOST ON NEXT GENERATION RUN.
+# EDITS MUST BE MADE TO THE T4 TEMPLATE FILE:
+#
+# Automatization/MicroserviceConfiguration/MicroserviceConfigurationGenerator.tt.
+#
+# GENERAL CHANGES MUST BE MADE TO TEMPLATE FILES LOCATED AT:
+#
+# Automatization/MicroserviceConfiguration/Templates.
+#
+# SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.
+
 # In order to allow ipsec via the default azure load balancer
 # We need to create additonal nodepool (virtual machine scaleset "vmss")
 # With the option: "public ip address per instance"
@@ -13,9 +25,9 @@ spec:
   type: ClusterIP
   clusterIP: None # <= Don't forget!!
   ports:
-  - name: web
-    port: 5012
-    targetPort: web
+    - name: web
+      port: 5012
+      targetPort: web
   # - name: vpn-isakmp
   #   port: 500
   #   targetPort: vpn-isakmp
@@ -48,44 +60,44 @@ spec:
     spec:
       terminationGracePeriodSeconds: 7
       containers:
-      - env:
-        - name: EposSettings__ClientIp
-          valueFrom:
-            fieldRef:
-              fieldPath: status.podIP
-        - name: TZ
-          value: Europe/Berlin
-        - name: ASPNETCORE_ENVIRONMENT
-          value: Production
-        - name: ASPNETCORE_URLS
-          value: http://+:5012
-        - name: POD_NAME
-          valueFrom:
-            fieldRef:
-              apiVersion: v1
-              fieldPath: metadata.name
-        image: lightdsprod.azurecr.io/easy4-epos:latest
-        # command: ["/bin/sh", "-c"]
-        # args:
-        #   - echo starting;
-        #     cd /etc/ipsec.d;
-        #     openssl pkcs12 -export -out vodafone.user.p12 -inkey private/vodafonekey.pem -in certs/vodafone.user.pem -certfile cacerts/vodafone.ca.pem -passout pass:1234;
-        #     pk12util -i vodafone.user.p12 -d /var/lib/ipsec/nss -W 1234;
-        #     rm vodafone.user.p12;
-        #     certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem;
-        #     ipsec pluto --config /etc/ipsec.conf;
-        #     sh /etc/xl2tpd/xl2tpd.sh &
-        #     export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
-        #     cd /build2;
-        #     sleep 3;
-        #     dotnet "Light.Easy.Epos.Web.dll";
-        imagePullPolicy: Always
-        # securityContext:
-        #   privileged: true
-        #   capabilities:
-        #     add:
-        #       - NET_ADMIN
-        readinessProbe:
+        - env:
+            - name: EposSettings__ClientIp
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5012
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+          image: lightdsprod.azurecr.io/easy4-epos:latest
+          # command: ["/bin/sh", "-c"]
+          # args:
+          #   - echo starting;
+          #     cd /etc/ipsec.d;
+          #     openssl pkcs12 -export -out vodafone.user.p12 -inkey private/vodafonekey.pem -in certs/vodafone.user.pem -certfile cacerts/vodafone.ca.pem -passout pass:1234;
+          #     pk12util -i vodafone.user.p12 -d /var/lib/ipsec/nss -W 1234;
+          #     rm vodafone.user.p12;
+          #     certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem;
+          #     ipsec pluto --config /etc/ipsec.conf;
+          #     sh /etc/xl2tpd/xl2tpd.sh &
+          #     export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
+          #     cd /build2;
+          #     sleep 3;
+          #     dotnet "Light.Easy.Epos.Web.dll";
+          imagePullPolicy: Always
+          # securityContext:
+          #   privileged: true
+          #   capabilities:
+          #     add:
+          #       - NET_ADMIN
+          readinessProbe:
             httpGet:
               path: /health
               port: 5012
@@ -94,7 +106,7 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
             initialDelaySeconds: 15
-        volumeMounts:
+          volumeMounts:
             # Dot NET
             - name: static-data
               mountPath: /build2/shared
@@ -120,7 +132,7 @@ spec:
             #   mountPath: /etc/xl2tpd/xl2tpd.conf
             #   subPath: epos/vpn-data/xl2tpd.conf
             #   readOnly: true
-           
+
             # - name: static-data
             #   mountPath: /etc/ppp/ip-up
             #   subPath: epos/vpn-data/ip-up
@@ -151,34 +163,34 @@ spec:
             #   mountPath: /etc/ipsec.d/private/vodafonekey.pem
             #   subPath: epos/vpn-data/vodafonekey.pem
             #   readOnly: true
-              
-        name: easy4-epos
-        ports:
-        - containerPort: 5012
-          name: web
-          protocol: TCP
-        # - containerPort: 500
-        #   name: vpn-isakmp
-        #   protocol: UDP
-        # - containerPort: 4500
-        #   name: vpn-ike
-        #   protocol: UDP
-        # - containerPort: 1701
-        #   name: vpn-xl2
-        #   protocol: UDP
-        resources:
-          requests:
-            memory: "150Mi"
+
+          name: easy4-epos
+          ports:
+            - containerPort: 5012
+              name: web
+              protocol: TCP
+          # - containerPort: 500
+          #   name: vpn-isakmp
+          #   protocol: UDP
+          # - containerPort: 4500
+          #   name: vpn-ike
+          #   protocol: UDP
+          # - containerPort: 1701
+          #   name: vpn-xl2
+          #   protocol: UDP
+          resources:
+            requests:
+              memory: "150Mi"
       restartPolicy: Always
-      tolerations:              # <--- Add tolerations here, directly under spec.template.spec
-      - key: "node"
-        operator: "Equal"
-        value: "epos"
-        effect: "NoExecute"
+      tolerations: # <--- Add tolerations here, directly under spec.template.spec
+        - key: "node"
+          operator: "Equal"
+          value: "epos"
+          effect: "NoExecute"
       nodeSelector:
         node: "epos"
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""

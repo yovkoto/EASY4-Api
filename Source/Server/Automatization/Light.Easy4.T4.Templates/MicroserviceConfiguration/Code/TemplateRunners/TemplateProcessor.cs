@@ -62,19 +62,25 @@ public class TemplateProcessor
             var ingressSettings = msConfigInfo.IngressSettings;
             var readinessSettings = msConfigInfo.ReadinessProbeSettings;
 
+            var port = msConfigInfo.Port;
+            var hasPort = port.HasValue;
+
             var msSpecificReplacements = new Dictionary<string, string>()
             {
+                { "INGRESS PORT NUMBER", hasPort ? "\r\n                  number: [[[PORT]]]" : string.Empty },
                 { "CONTAINER URL", msConfigInfo.ContainerURL },
                 { "INGRESS PATH TYPE", ingressSettings.PathType },
                 { "INGRESS SERVICE NAME", ingressSettings.ServiceName },
-                { "PORT", msConfigInfo.Port.ToString() },
                 { "API C# ApiProject PATH", msConfigInfo.ApiProject },
-                { "DATA MOUNT PATH", msConfigInfo.DataMountPath },
+                { "REPLICAS", msConfigInfo.Replicas.ToString() },                
                 { "MEMORY MI", msConfigInfo.MemoryMi.ToString() },
+                { "DATA MOUNT PATH", msConfigInfo.DataMountPath },
                 { "READINESS FAILURE THRESHOLD", readinessSettings.FailureThreshold.ToString() },
                 { "READINESS TIMEOUT SECONDS" , readinessSettings.TimeoutSeconds.ToString() },
 
-                { "CONTAINER NAME", msConfigInfo.ContainerName } //This comes last so a replacement of a placeholder with another with a value is possible.
+                 //These come last so a replacement of a placeholder with another with a value is possible.
+                { "CONTAINER NAME", msConfigInfo.ContainerName },
+                { "PORT", hasPort ? port.ToString() : string.Empty }
             };
 
             foreach (var pair in msSpecificReplacements)
