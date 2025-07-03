@@ -42,7 +42,7 @@ spec:
     matchLabels:
       app: easy4-[[[CONTAINER NAME]]] # has to match .spec.template.metadata.labels
   serviceName: "easy4-[[[CONTAINER NAME]]]"
-  replicas: 2
+  replicas: [[[REPLICAS]]]
   template:
     metadata:
       labels:

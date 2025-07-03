@@ -276,6 +276,7 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__AmDbContext=${ConnectionStrings__AmDbContext}
 
   easy4-storage:
     container_name: "easy4-storage"
