@@ -33,7 +33,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5001
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -66,7 +66,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5002
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -101,7 +101,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5003
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -136,7 +136,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5005
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -168,7 +168,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5006
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -200,7 +200,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5007
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -233,7 +233,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5008
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -265,7 +265,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5009
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -276,6 +276,7 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__AmDbContext=${ConnectionStrings__AmDbContext}
 
   easy4-storage:
     container_name: "easy4-storage"
@@ -297,7 +298,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5010
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -331,7 +332,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5012
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -363,7 +364,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5015
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -395,7 +396,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5016
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -427,7 +428,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5017
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -459,7 +460,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5018
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -491,7 +492,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5019
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -523,7 +524,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5020
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
@@ -555,7 +556,7 @@ services:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:5021
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
