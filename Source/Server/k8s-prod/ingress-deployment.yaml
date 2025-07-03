@@ -1533,52 +1533,6 @@ metadata:
   name: load
 spec:
   rules:
-    - host: grafana.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: prometheus-grafana
-                port:
-                  name: web
-                  number: 80
-
-    - host: kibana.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  name: web
-                  number: 5601
-
-    - host: bo.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: bo-service
-                port:
-                  name: web
-
-    - host: easy4-sso.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-sso
-                port:
-                  name: web
-
     - host: epm.vf-easy.de
       http:
         paths:
@@ -1675,17 +1629,6 @@ spec:
                   name: web
                   number: 5012
 
-    - host: base.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: temo-web
-                port:
-                  name: web
-
     - host: sign.vf-easy.de
       http:
         paths:
@@ -1770,6 +1713,41 @@ spec:
                   name: web
                   number: 8080
 
+    - host: grafana.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: prometheus-grafana
+                port:
+                  name: web
+                  number: 80
+
+    - host: kibana.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  name: web
+                  number: 5601
+
+    - host: easy4-sso.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-sso
+                port:
+                  name: web
+
     - host: cv.vf-easy.de
       http:
         paths:
@@ -1778,6 +1756,28 @@ spec:
             backend:
               service:
                 name: cus-service
+                port:
+                  name: web
+
+    - host: bo.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: bo-service
+                port:
+                  name: web
+
+    - host: base.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: temo-web
                 port:
                   name: web
 

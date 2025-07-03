@@ -67,8 +67,6 @@ Building configuration.
 Configuration built.
 
 Configuration is:
-SSO.--->sso--->--->PROD
-No project.--->grafana--->80--->ALL
 Epm/Light.Easy.Web.EPM.Api--->epm--->5001--->ALL
 Store/Light.Easy.Web.Store--->store--->5002--->ALL
 Brands/Otelo/Light.Easy.Web.Otelo--->otelo--->5003--->ALL
@@ -86,10 +84,12 @@ Brands/Fibre/Light.Easy.Fibre.Web--->fibre--->5018--->ALL
 Support/Light.Easy.Web.Support.Api--->support--->5019--->ALL
 Scim/Light.Easy.Scim.Web--->scim--->5020--->ALL
 Srg/Light.Easy.Srg.Web--->srg--->5021--->ALL
-No project.--->kibana--->5601--->ALL
 No project. This is the Kotlin Java service.--->tm-service--->8080--->ALL
 No project.--->testerMvc--->6000--->ALL
 Containers reference for the E3 RAPI.--->easy3local--->--->ALL
+No project.--->grafana--->80--->ALL
+No project.--->kibana--->5601--->ALL
+SSO.--->sso--->--->PROD
 Customer service.--->cv--->--->ALL
 Back office.--->bo--->--->ALL
 Temo--->base--->--->ALL
@@ -99,7 +99,6 @@ WILL APPLY CONFIGURATIONS
 
 FOR INT ENVIRONMENT:
 =======================================================================================
-No project.->grafana->80
 Epm/Light.Easy.Web.EPM.Api->epm->5001
 Store/Light.Easy.Web.Store->store->5002
 Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
@@ -117,10 +116,11 @@ Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
 Support/Light.Easy.Web.Support.Api->support->5019
 Scim/Light.Easy.Scim.Web->scim->5020
 Srg/Light.Easy.Srg.Web->srg->5021
-No project.->kibana->5601
 No project. This is the Kotlin Java service.->tm-service->8080
 No project.->testerMvc->6000
 Containers reference for the E3 RAPI.->easy3local->
+No project.->grafana->80
+No project.->kibana->5601
 Customer service.->cv->
 Back office.->bo->
 Temo->base->
@@ -129,7 +129,6 @@ END OF INT ENVIRONMENT
 
 FOR STG ENVIRONMENT:
 =======================================================================================
-No project.->grafana->80
 Epm/Light.Easy.Web.EPM.Api->epm->5001
 Store/Light.Easy.Web.Store->store->5002
 Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
@@ -147,10 +146,11 @@ Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
 Support/Light.Easy.Web.Support.Api->support->5019
 Scim/Light.Easy.Scim.Web->scim->5020
 Srg/Light.Easy.Srg.Web->srg->5021
-No project.->kibana->5601
 No project. This is the Kotlin Java service.->tm-service->8080
 No project.->testerMvc->6000
 Containers reference for the E3 RAPI.->easy3local->
+No project.->grafana->80
+No project.->kibana->5601
 Customer service.->cv->
 Back office.->bo->
 Temo->base->
@@ -159,8 +159,6 @@ END OF STG ENVIRONMENT
 
 FOR PROD ENVIRONMENT:
 =======================================================================================
-SSO.->sso->
-No project.->grafana->80
 Epm/Light.Easy.Web.EPM.Api->epm->5001
 Store/Light.Easy.Web.Store->store->5002
 Brands/Otelo/Light.Easy.Web.Otelo->otelo->5003
@@ -178,10 +176,12 @@ Brands/Fibre/Light.Easy.Fibre.Web->fibre->5018
 Support/Light.Easy.Web.Support.Api->support->5019
 Scim/Light.Easy.Scim.Web->scim->5020
 Srg/Light.Easy.Srg.Web->srg->5021
-No project.->kibana->5601
 No project. This is the Kotlin Java service.->tm-service->8080
 No project.->testerMvc->6000
 Containers reference for the E3 RAPI.->easy3local->
+No project.->grafana->80
+No project.->kibana->5601
+SSO.->sso->
 Customer service.->cv->
 Back office.->bo->
 Temo->base->

@@ -1704,24 +1704,6 @@ spec:
     - host: easy4-ms.tradelight.net
       http:
         paths:
-          - path: "/grafana/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: grafana-logging
-                port:
-                  name: web
-                  number: 80
-
-          - path: "/grafana"
-            pathType: Prefix
-            backend:
-              service:
-                name: grafana-logging
-                port:
-                  name: web
-                  number: 80
-
           - path: "/epm/(.*)"
             pathType: Prefix
             backend:
@@ -1848,6 +1830,33 @@ spec:
                   name: web
                   number: 5021
 
+          - path: "/tm/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: tm-service
+                port:
+                  name: web
+                  number: 8080
+
+          - path: "/grafana/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana-logging
+                port:
+                  name: web
+                  number: 80
+
+          - path: "/grafana"
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana-logging
+                port:
+                  name: web
+                  number: 80
+
           - path: "/kibana/(.*)"
             pathType: Prefix
             backend:
@@ -1865,15 +1874,6 @@ spec:
                 port:
                   name: web
                   number: 5601
-
-          - path: "/tm/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: tm-service
-                port:
-                  name: web
-                  number: 8080
 
     - host: osf.tradelight.net
       http:

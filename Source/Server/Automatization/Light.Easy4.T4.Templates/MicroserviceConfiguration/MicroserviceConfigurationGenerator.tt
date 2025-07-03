@@ -46,12 +46,6 @@ T4 loaded.
 #			|		| INT,STG,PROD		|
 #			|		|  or just ALL).	|
 
-
-sso				NONE	PROD				SSO.
-
-
-grafana			80		ALL					No project.
-
 epm				5001	ALL					Epm/Light.Easy.Web.EPM.Api	
 store			5002	ALL					Store/Light.Easy.Web.Store	
 otelo			5003	ALL					Brands/Otelo/Light.Easy.Web.Otelo
@@ -71,14 +65,16 @@ support			5019	ALL					Support/Light.Easy.Web.Support.Api
 scim			5020	ALL					Scim/Light.Easy.Scim.Web
 srg				5021	ALL					Srg/Light.Easy.Srg.Web
 
-kibana			5601	ALL					No project.
-
 tm-service		8080	ALL					No project. This is the Kotlin Java service.
 
 testerMvc		6000	ALL					No project.
 
 easy3local		NONE	ALL					Containers reference for the E3 RAPI.
 
+grafana			80		ALL					No project.
+kibana			5601	ALL					No project.
+
+sso				NONE	PROD				SSO.
 cv				NONE	ALL					Customer service.
 bo				NONE	ALL					Back office.
 base			NONE	ALL					Temo
