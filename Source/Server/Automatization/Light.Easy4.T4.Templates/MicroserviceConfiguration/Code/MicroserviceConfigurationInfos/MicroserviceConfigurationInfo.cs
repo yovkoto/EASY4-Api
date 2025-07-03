@@ -7,7 +7,7 @@ public class MicroserviceConfigurationInfo
     public bool MustApplyConfiguration(ConfigurationTypes configType) 
         => ApplicableConfigurationTypes.Any(x => x == ConfigurationTypes.ALL || x == configType);
 
-    public Environments Environment { get; set; }
+    public EasyEnvironments Environment { get; set; }
     public string ContainerName { get; set; }
     public int? Port { get; set; }
     public string ApiProject { get; set; }

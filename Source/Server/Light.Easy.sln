@@ -414,9 +414,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy4.T4.Templates", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{895DE289-6998-4F17-84A9-860A9C00F120}"
 	ProjectSection(SolutionItems) = preProject
-		Web\Shared\Containers.INT.json = Web\Shared\Containers.INT.json
-		Web\Shared\Containers.PROD.json = Web\Shared\Containers.PROD.json
-		Web\Shared\Containers.STG.json = Web\Shared\Containers.STG.json
+		Web\Shared\Containers.Test.json = Web\Shared\Containers.Test.json
+		Web\Shared\Containers.Development.json = Web\Shared\Containers.Development.json
+		Web\Shared\Containers.Production.json = Web\Shared\Containers.Production.json
+		Web\Shared\Containers.Staging.json = Web\Shared\Containers.Staging.json
 	EndProjectSection
 EndProject
 Global

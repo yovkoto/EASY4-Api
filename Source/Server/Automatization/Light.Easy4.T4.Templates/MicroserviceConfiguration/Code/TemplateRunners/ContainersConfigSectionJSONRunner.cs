@@ -15,7 +15,14 @@ public class ContainersConfigSectionJSONRunner : TemplateRunnerBase
 
     public override void Run()
     {
-        var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
+        var envConfig = base.EnvironmentConfiguration;
+
+        if (!envConfig.HandleContainers)
+        {
+            return;
+        }
+
+        var configs = envConfig.MicroservicesConfiguration;
         var configsCount = configs.Count;
 
         var perMicroserviceTemplateFileName = base.TemplateFile(Internals.ContainersMicroserviceTemplate);
@@ -51,7 +58,7 @@ public class ContainersConfigSectionJSONRunner : TemplateRunnerBase
                                                                 microserviceConfigurationInfo: null,
                                                                 microserviceConfigSection
                                                            );
-        masterTemplateProcessor.ApplyAndSaveTo(base.EnvironmentConfiguration.ContainersDestination);
+        masterTemplateProcessor.ApplyAndSaveTo(envConfig.ContainersDestination);
 
     }
 }

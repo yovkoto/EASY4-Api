@@ -29,6 +29,8 @@ public static class Internals
 
  SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.*/";
 
+    public const string SkipEnvironmentTemplateNameValue = "NONE";
+
     public const string BlobStorageDataSourceName = "Blob storage";
     public const string BlobStorageDockerComposeLines = 
         "      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}\r\n      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}";
@@ -48,7 +50,7 @@ public static class Internals
     public const string ContainersTemplate = "Containers.json.TXT";
 
     public static readonly string TemplatesPath = Path.Combine(BasePath, "Templates");
-    public static string TemplateFile(Environments environment, string templatesSubDir, string templateFileName) 
+    public static string TemplateFile(EasyEnvironments environment, string templatesSubDir, string templateFileName) 
         => Path.Combine(TemplatesPath, templatesSubDir, environment.ToString(), templateFileName);
 }
 #>
