@@ -1579,42 +1579,6 @@ spec:
                 port:
                   name: web
 
-    - host: osf.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-osf
-                port:
-                  name: web
-                  number: 5006
-
-    - host: gate.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-gateway
-                port:
-                  name: web
-                  number: 5005
-
-    - host: epos.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-epos
-                port:
-                  name: web
-                  number: 5012
-
     - host: epm.vf-easy.de
       http:
         paths:
@@ -1626,18 +1590,6 @@ spec:
                 port:
                   name: web
                   number: 5001
-
-    - host: am.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-am
-                port:
-                  name: web
-                  number: 5009
 
     - host: otelo.vf-easy.de
       http:
@@ -1651,6 +1603,42 @@ spec:
                   name: web
                   number: 5003
 
+    - host: gate.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-gateway
+                port:
+                  name: web
+                  number: 5005
+
+    - host: osf.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-osf
+                port:
+                  name: web
+                  number: 5006
+
+    - host: log.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-log
+                port:
+                  name: web
+                  number: 5007
+
     - host: cable.vf-easy.de
       http:
         paths:
@@ -1662,6 +1650,30 @@ spec:
                 port:
                   name: web
                   number: 5008
+
+    - host: am.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-am
+                port:
+                  name: web
+                  number: 5009
+
+    - host: epos.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-epos
+                port:
+                  name: web
+                  number: 5012
 
     - host: base.vf-easy.de
       http:
@@ -1697,18 +1709,6 @@ spec:
                 port:
                   name: web
                   number: 5017
-
-    - host: log.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-log
-                port:
-                  name: web
-                  number: 5007
 
     - host: fibre.vf-easy.de
       http:
