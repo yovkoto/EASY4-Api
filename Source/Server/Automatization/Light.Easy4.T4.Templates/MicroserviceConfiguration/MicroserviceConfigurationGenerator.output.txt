@@ -76,7 +76,6 @@ Log/Light.Easy.Web.Log--->log--->5007--->ALL
 Storage/Light.Easy.Storage.Web--->storage--->5010--->ALL
 Osf/Light.Easy.Osf.Api--->osf--->5006--->ALL
 No project.--->testerMvc--->6000--->ALL
-Remove.--->easy3--->9999--->ALL
 Am/Light.Easy.Web.AM.Api--->am--->5009--->ALL
 Cron/Light.Easy.Web.Cron.Api--->cron--->5015--->ALL
 Io/Light.Easy.Web.IO.Api--->io--->5017--->ALL
@@ -109,7 +108,6 @@ Log/Light.Easy.Web.Log->log->5007
 Storage/Light.Easy.Storage.Web->storage->5010
 Osf/Light.Easy.Osf.Api->osf->5006
 No project.->testerMvc->6000
-Remove.->easy3->9999
 Am/Light.Easy.Web.AM.Api->am->5009
 Cron/Light.Easy.Web.Cron.Api->cron->5015
 Io/Light.Easy.Web.IO.Api->io->5017
@@ -140,7 +138,6 @@ Log/Light.Easy.Web.Log->log->5007
 Storage/Light.Easy.Storage.Web->storage->5010
 Osf/Light.Easy.Osf.Api->osf->5006
 No project.->testerMvc->6000
-Remove.->easy3->9999
 Am/Light.Easy.Web.AM.Api->am->5009
 Cron/Light.Easy.Web.Cron.Api->cron->5015
 Io/Light.Easy.Web.IO.Api->io->5017
@@ -171,7 +168,6 @@ Log/Light.Easy.Web.Log->log->5007
 Storage/Light.Easy.Storage.Web->storage->5010
 Osf/Light.Easy.Osf.Api->osf->5006
 No project.->testerMvc->6000
-Remove.->easy3->9999
 Am/Light.Easy.Web.AM.Api->am->5009
 Cron/Light.Easy.Web.Cron.Api->cron->5015
 Io/Light.Easy.Web.IO.Api->io->5017

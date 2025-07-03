@@ -56,7 +56,6 @@ log				5007	ALL					Log/Light.Easy.Web.Log
 storage			5010	ALL					Storage/Light.Easy.Storage.Web
 osf				5006	ALL					Osf/Light.Easy.Osf.Api
 testerMvc		6000	ALL					No project.
-easy3			9999	ALL					Remove.
 am				5009	ALL					Am/Light.Easy.Web.AM.Api
 
 cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api

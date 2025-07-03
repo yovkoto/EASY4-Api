@@ -49,10 +49,6 @@
             "Url": "http://localhost:6000"
         },
         {
-            "Key": "easy3",
-            "Url": "http://easy4-easy3:9999"
-        },
-        {
             "Key": "am",
             "Url": "http://easy4-am:5009"
         },
