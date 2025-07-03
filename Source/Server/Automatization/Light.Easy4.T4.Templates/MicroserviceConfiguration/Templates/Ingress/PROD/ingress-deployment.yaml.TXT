@@ -404,7 +404,6 @@ data:
         # $ingress_name
         # $service_name
         # $service_port
-
         log_format upstreaminfo {{ if $cfg.LogFormatEscapeJSON }}escape=json {{ end }}'{{ $cfg.LogFormatUpstream }}';
 
         {{/* map urls that should not appear in access.log */}}
