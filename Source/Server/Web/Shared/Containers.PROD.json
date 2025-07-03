@@ -13,56 +13,56 @@
 
 "Containers": [
         {
-            "Key": "gateway",
-            "Url": "http://easy4-gateway:5005"
+            "Key": "epm",
+            "Url": "http://easy4-epm:5001"
         },
         {
             "Key": "store",
             "Url": "http://easy4-store:5002"
         },
         {
-            "Key": "epm",
-            "Url": "http://easy4-epm:5001"
-        },
-        {
             "Key": "otelo",
             "Url": "http://easy4-otelo:5003"
         },
         {
-            "Key": "cable",
-            "Url": "http://easy4-cable:5008"
-        },
-        {
-            "Key": "log",
-            "Url": "http://easy4-log:5007"
-        },
-        {
-            "Key": "storage",
-            "Url": "http://easy4-storage:5010"
+            "Key": "gateway",
+            "Url": "http://easy4-gateway:5005"
         },
         {
             "Key": "osf",
             "Url": "http://easy4-osf:5006"
         },
         {
-            "Key": "testerMvc",
-            "Url": "http://localhost:6000"
+            "Key": "log",
+            "Url": "http://easy4-log:5007"
+        },
+        {
+            "Key": "cable",
+            "Url": "http://easy4-cable:5008"
         },
         {
             "Key": "am",
             "Url": "http://easy4-am:5009"
         },
         {
+            "Key": "storage",
+            "Url": "http://easy4-storage:5010"
+        },
+        {
+            "Key": "epos",
+            "Url": "http://easy4-epos:5012"
+        },
+        {
             "Key": "cron",
             "Url": "http://easy4-cron:5015"
         },
         {
-            "Key": "io",
-            "Url": "http://easy4-io:5017"
-        },
-        {
             "Key": "ds",
             "Url": "http://easy4-ds:5016"
+        },
+        {
+            "Key": "io",
+            "Url": "http://easy4-io:5017"
         },
         {
             "Key": "fibre",
@@ -81,8 +81,8 @@
             "Url": "http://easy4-srg:5021"
         },
         {
-            "Key": "epos",
-            "Url": "http://easy4-epos:5012"
+            "Key": "testerMvc",
+            "Url": "http://localhost:6000"
         },
         {
             "Key": "easy3local",
