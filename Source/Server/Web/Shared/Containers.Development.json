@@ -10,75 +10,75 @@
 
  SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.*/
 
-
-"Containers": [
+{
+    "Containers": [
         {
             "Key": "epm",
-            "Url": "http://easy4-epm:5001"
+            "Url": "http://localhost:5001"
         },
         {
             "Key": "store",
-            "Url": "http://easy4-store:5002"
+            "Url": "http://localhost:5002"
         },
         {
             "Key": "otelo",
-            "Url": "http://easy4-otelo:5003"
+            "Url": "http://localhost:5003"
         },
         {
             "Key": "gateway",
-            "Url": "http://easy4-gateway:5005"
+            "Url": "http://localhost:5005"
         },
         {
             "Key": "osf",
-            "Url": "http://easy4-osf:5006"
+            "Url": "http://localhost:5006"
         },
         {
             "Key": "log",
-            "Url": "http://easy4-log:5007"
+            "Url": "http://localhost:5007"
         },
         {
             "Key": "cable",
-            "Url": "http://easy4-cable:5008"
+            "Url": "http://localhost:5008"
         },
         {
             "Key": "am",
-            "Url": "http://easy4-am:5009"
+            "Url": "http://localhost:5009"
         },
         {
             "Key": "storage",
-            "Url": "http://easy4-storage:5010"
+            "Url": "http://localhost:5010"
         },
         {
             "Key": "epos",
-            "Url": "http://easy4-epos:5012"
+            "Url": "http://localhost:5012"
         },
         {
             "Key": "cron",
-            "Url": "http://easy4-cron:5015"
+            "Url": "http://localhost:5015"
         },
         {
             "Key": "ds",
-            "Url": "http://easy4-ds:5016"
+            "Url": "http://localhost:5016"
         },
         {
             "Key": "io",
-            "Url": "http://easy4-io:5017"
+            "Url": "http://localhost:5017"
         },
         {
             "Key": "fibre",
-            "Url": "http://easy4-fibre:5018"
+            "Url": "http://localhost:5018"
         },
         {
             "Key": "support",
-            "Url": "http://easy4-support:5019"
+            "Url": "http://localhost:5019"
         },
         {
             "Key": "scim",
-            "Url": "http://easy4-scim:5020"
+            "Url": "http://localhost:5020"
         },
         {
             "Key": "srg",
-            "Url": "http://easy4-srg:5021"
+            "Url": "http://localhost:5021"
         },
         {
             "Key": "testerMvc",
@@ -86,6 +86,7 @@
         },
         {
             "Key": "easy3local",
-            "Url": "https://api.vf-easy.de/r/e4"
+            "Url": "https://api-local.tradelight.net/"
         }
-      ]
+    ]
+}

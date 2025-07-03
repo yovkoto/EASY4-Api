@@ -17,7 +17,7 @@
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationDefinitionBuilder.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\Enumerations\ConfigurationTypes.cs" />
-    <Compile Remove="MicroserviceConfiguration\Code\Enumerations\Environments.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\Enumerations\EasyEnvironments.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\EnvironmentConfigurationInfo.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\Environments.cs" />
     <Compile Remove="MicroserviceConfiguration\Code\Internals.cs" />
@@ -44,7 +44,7 @@
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ParsedPerEnvronmentConfiguration.cs" />
     <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentConfigurationRow.cs" />
     <None Include="MicroserviceConfiguration\Code\Enumerations\ConfigurationTypes.cs" />
-    <None Include="MicroserviceConfiguration\Code\Enumerations\Environments.cs" />
+    <None Include="MicroserviceConfiguration\Code\Enumerations\EasyEnvironments.cs" />
     <None Include="MicroserviceConfiguration\Code\Internals.cs" />
     <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\IngressSettings.cs" />
     <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\MicroserviceConfigurationInfo.cs" />

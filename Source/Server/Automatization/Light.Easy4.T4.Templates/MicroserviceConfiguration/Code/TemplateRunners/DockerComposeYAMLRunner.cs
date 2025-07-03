@@ -14,7 +14,14 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
 
     public override void Run()
     {
-        var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
+        var envConfig = base.EnvironmentConfiguration;
+
+        if (!envConfig.HandleDockerCompose)
+        {
+            return;
+        }
+
+        var configs = envConfig.MicroservicesConfiguration;
         var configsCount = configs.Count;
 
         var perMicroserviceTemplateFileName = base.TemplateFile(Internals.DockerComposeMicroserviceSectionTemplate);
@@ -66,7 +73,7 @@ public class DockerComposeYAMLRunner : TemplateRunnerBase
                                                                 microserviceConfigurationInfo: null,
                                                                 microserviceConfigSection
                                                            );
-        masterTemplateProcessor.ApplyAndSaveTo(base.EnvironmentConfiguration.DockerComposeDestination);
+        masterTemplateProcessor.ApplyAndSaveTo(envConfig.DockerComposeDestination);
 
     }
 }
