@@ -55,11 +55,11 @@ log				5007	ALL					Log/Light.Easy.Web.Log
 cable			5008	ALL					Brands/Cable/Light.Easy.Cable.Web
 am				5009	ALL					Am/Light.Easy.Web.AM.Api
 storage			5010	ALL					Storage/Light.Easy.Storage.Web
+
 epos			5012	ALL					Epos/Light.Easy.Epos.Web
 cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api
 ds				5016	ALL					Ds/Light.Easy.Ds.Api
 io				5017	ALL					Io/Light.Easy.Web.IO.Api
-
 fibre			5018	ALL					Brands/Fibre/Light.Easy.Fibre.Web
 support			5019	ALL					Support/Light.Easy.Web.Support.Api
 scim			5020	ALL					Scim/Light.Easy.Scim.Web
