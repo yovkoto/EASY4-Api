@@ -46,28 +46,30 @@ T4 loaded.
 #			|		| INT,STG,PROD		|
 #			|		|  or just ALL).	|
 
-epm				5001	ALL					Epm/Light.Easy.Web.EPM.Api	
-store			5002	ALL					Store/Light.Easy.Web.Store	
-otelo			5003	ALL					Brands/Otelo/Light.Easy.Web.Otelo
 gateway			5005	ALL					Gateways/Light.Easy.Gateway.Api
-osf				5006	ALL					Osf/Light.Easy.Osf.Api
-log				5007	ALL					Log/Light.Easy.Web.Log
+store			5002	ALL					Store/Light.Easy.Web.Store	
+epm				5001	ALL					Epm/Light.Easy.Web.EPM.Api	
+otelo			5003	ALL					Brands/Otelo/Light.Easy.Web.Otelo
+vf				5004	ALL					Brands/Light.Easy.Web.Vf
 cable			5008	ALL					Brands/Cable/Light.Easy.Cable.Web
-am				5009	ALL					Am/Light.Easy.Web.AM.Api
+log				5007	ALL					Log/Light.Easy.Web.Log
 storage			5010	ALL					Storage/Light.Easy.Storage.Web
-
-epos			5012	ALL					Epos/Light.Easy.Epos.Web
+osf				5006	ALL					Osf/Light.Easy.Osf.Api
+testerMvc		6000	ALL					No project.
+easy3			9999	ALL					Remove.
+am				5009	ALL					Am/Light.Easy.Web.AM.Api
+tivano			5014	ALL					Remove.
 cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api
-ds				5016	ALL					Ds/Light.Easy.Ds.Api
 io				5017	ALL					Io/Light.Easy.Web.IO.Api
+ds				5016	ALL					Ds/Light.Easy.Ds.Api
 fibre			5018	ALL					Brands/Fibre/Light.Easy.Fibre.Web
 support			5019	ALL					Support/Light.Easy.Web.Support.Api
 scim			5020	ALL					Scim/Light.Easy.Scim.Web
 srg				5021	ALL					Srg/Light.Easy.Srg.Web
+epos			5012	ALL					Epos/Light.Easy.Epos.Web
 
 tm-service		8080	ALL					No project. This is the Kotlin Java service.
 
-testerMvc		6000	ALL					No project.
 
 easy3local		NONE	ALL					Containers reference for the E3 RAPI.
 
@@ -89,7 +91,7 @@ base			NONE	ALL					Temo
 		
 INT			k8s-test		docker-compose.test.yml			k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.INT.json
 STG			k8s-stage		docker-compose.stage.yml		k8s-stage\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.STG.json
-PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\ingress-deployment.yaml				Web\Shared\Containers.STG.json
+PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\ingress-deployment.yaml				Web\Shared\Containers.PROD.json
 
 ";		
 #>
@@ -122,7 +124,7 @@ Ingress:Hosts						PROD			Per container:[[[CONTAINER NAME]]].vf-easy.de		*		*			
 																												 						 																							 																																						 																																											
 Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://easy3.tradelight.net/r/e4/
 Container:URL						STG				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://stage.vf-easy.de/r/e4/
-Container:URL						PROD			http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://stage.vf-easy.de/r/e4/
+Container:URL						PROD			http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://api.vf-easy.de/r/e4
 																												 						 																							 																																								 																																																		
 Replicas							INT				1													*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*									
 Replicas							STG				1													*		*						*						*								*									*					*					*		2						*					*		*												*			*						*									*									*					*						*								*							*									
