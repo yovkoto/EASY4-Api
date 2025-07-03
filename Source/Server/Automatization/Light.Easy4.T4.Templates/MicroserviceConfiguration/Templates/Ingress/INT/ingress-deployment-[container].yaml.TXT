@@ -4,6 +4,5 @@
               service:
                 name: [[[INGRESS SERVICE NAME]]]
                 port:
-                  name: web
-                  number: [[[PORT]]]
+                  name: web[[[INGRESS PORT NUMBER]]]
 

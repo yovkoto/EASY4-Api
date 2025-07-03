@@ -1691,37 +1691,6 @@ metadata:
 spec:
   rules:
 [[[INGRESS SERVICE DEFINITIONS]]]
-
-          - path: "/cus/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: cus-service
-                port:
-                  name: web
-
-    - host: bo-stage.vf-easy.de
-      http:
-        paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: bo-service
-                port:
-                  name: web
-
-    - host: basestage.vf-easy.de
-      http:
-        paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: temo-web
-                port:
-                  name: web
-
   # This section is only required if TLS is to be enabled for the Ingress
   tls:
     - hosts:

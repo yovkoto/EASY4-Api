@@ -1701,16 +1701,6 @@ metadata:
   name: load
 spec:
   rules:
-    # - host: grafana.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: prometheus-grafana
-    #           port:
-    #             number: 80    
     - host: easy4-ms.tradelight.net
       http:
         paths:
@@ -1897,11 +1887,10 @@ spec:
                   name: web
                   number: 5006
 
-
     - host: cv.tradelight.net
       http:
         paths:
-          - path: /(.*)
+          - path: "/(.*)"
             pathType: Prefix
             backend:
               service:
@@ -1909,120 +1898,10 @@ spec:
                 port:
                   name: web
 
-    # - host: easy4-gate.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-gateway
-    #           port:
-    #             name: web
-
-    # - host: easy4-epos.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-epos
-    #           port:
-    #             name: web
-
-    # - host: easy4-epm.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-epm
-    #           port:
-    #             name: web
-
-    # - host: easy4-otelo.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-otelo
-    #           port:
-    #             name: web
-
-    # - host: easy4-cable.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-cable
-    #           port:
-    #             name: web
-
-    # - host: easy4-dsl.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-dsl
-    #           port:
-    #             name: web
-
-    # - host: easy4-vf.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-vf
-    #           port:
-    #             name: web
-
-    # - host: easy4-am.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-am
-    #           port:
-    #             name: web
-
-    # - host: easy4-io.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-io
-    #           port:
-    #             name: web
-
-    # - host: easy4-sign.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: easy4-ds
-    #           port:
-    #             name: web
-
     - host: bo3.tradelight.net
       http:
         paths:
-          - path: /(.*)
+          - path: "/(.*)"
             pathType: Prefix
             backend:
               service:
@@ -2033,35 +1912,13 @@ spec:
     - host: base.tradelight.net
       http:
         paths:
-          - path: /(.*)
+          - path: "/(.*)"
             pathType: Prefix
             backend:
               service:
                 name: temo-web
                 port:
                   name: web
-
-    # - host: easy4-ui.tradelight.net
-    #   http:
-    #     paths:
-    #       - path: /(.*)
-    #         pathType: Prefix
-    #         backend:
-    #           service:
-    #             name: easy4-ui
-    #             port:
-    #               name: web
-
-    # - host: checkmk-monitoring.tradelight.net
-    #   http:
-    #     paths:
-    #     - path: /(.*)
-    #       pathType: Prefix
-    #       backend:
-    #         service:
-    #           name: checkmk-monitoring
-    #           port:
-    #             number: 8080
 
   # This section is only required if TLS is to be enabled for the Ingress
   tls:

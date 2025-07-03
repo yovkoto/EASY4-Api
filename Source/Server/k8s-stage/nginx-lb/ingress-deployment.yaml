@@ -1874,7 +1874,6 @@ spec:
                   name: web
                   number: 8080
 
-
           - path: "/cus/(.*)"
             pathType: Prefix
             backend:
@@ -1886,7 +1885,7 @@ spec:
     - host: bo-stage.vf-easy.de
       http:
         paths:
-          - path: /(.*)
+          - path: "/(.*)"
             pathType: Prefix
             backend:
               service:
@@ -1897,7 +1896,7 @@ spec:
     - host: basestage.vf-easy.de
       http:
         paths:
-          - path: /(.*)
+          - path: "/(.*)"
             pathType: Prefix
             backend:
               service:
