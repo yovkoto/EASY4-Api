@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Domain.Web
 {
+    using System;
+    using System.IO;
+    using System.Reflection;
     using Azure.Identity;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
@@ -10,8 +13,6 @@
     using Sentry;
     using Serilog;
     using Serilog.Events;
-    using System;
-    using System.Reflection;
 
     public class ProgramBase
     {
@@ -50,25 +51,52 @@
             var host = Host.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration((hostingContext, config) =>
                 {
-                    string sharedPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json");
+
+                    var envName = hostingContext.HostingEnvironment.EnvironmentName;
 
                     if (hostingContext.HostingEnvironment.IsDevelopment())
                     {
+                        var sharedPath
+                            = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json");
+
+                        //A very ugly solution to get the Containers.json -> since a project
+                        //can be located any levels deep in the directory structure,
+                        //just go up until the "Server/Web" directory is reached. 
+                        //From there -> += Web/Shared.
+                        var currentDir = Directory.GetCurrentDirectory();
+                        var parentDir = Directory.GetParent(currentDir);
+                        const string parentDirectory = "..";
+                        var containersJsonPath = parentDirectory;
+
+                        while (parentDir.Name != "Web" && parentDir.Parent.Name != "Server")
+                        {
+                            containersJsonPath = Path.Combine(containersJsonPath, parentDirectory);
+                            parentDir = parentDir.Parent;
+                        }
+
+                        var di = new DirectoryInfo(containersJsonPath);
+
+                        containersJsonPath = Path.Combine(di.FullName, "Shared", $"Containers.{envName}.json");
+
                         config
 
                             // .SetBasePath(env.ContentRootPath) // dont set the base path if we want to have *.json in parent directories
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                            .AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", optional: true, reloadOnChange: true)
+                            .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true)
                             .AddJsonFile(sharedPath, optional: true, reloadOnChange: true)
+                            .AddJsonFile(containersJsonPath, optional: false, reloadOnChange: true)
                             .AddUserSecrets(Assembly.GetEntryAssembly(), true, true);
                     }
                     else
                     {
+                        const string azureSharedPath = "./shared";
+
                         config
                             .SetBasePath(hostingContext.HostingEnvironment.ContentRootPath)
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                            .AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", optional: true, reloadOnChange: true)
-                            .AddJsonFile("./shared/appsettings.Shared.json", optional: true, reloadOnChange: true)
+                            .AddJsonFile($"appsettings.{envName}.json", optional: true, reloadOnChange: true)
+                            .AddJsonFile($"{azureSharedPath}/appsettings.Shared.json", optional: true, reloadOnChange: true)
+                            .AddJsonFile($"{azureSharedPath}/Containers.{envName}.json", optional: true, reloadOnChange: true)
                             .AddJsonFile(ConfigMapFileProvider.FromRelativePath("Data"), "appsettings.Overrides.json", optional: true, reloadOnChange: true)
                             .AddEnvironmentVariables();
                     }
