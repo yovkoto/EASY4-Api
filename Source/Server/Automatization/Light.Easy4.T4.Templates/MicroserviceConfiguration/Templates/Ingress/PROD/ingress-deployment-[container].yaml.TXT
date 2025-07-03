@@ -1,0 +1,8 @@
+          - path: "[[[INGRESS PATH]]]"
+            pathType: [[[INGRESS PATH TYPE]]]
+            backend:
+              service:
+                name: [[[INGRESS SERVICE NAME]]]
+                port:
+                  name: web[[[INGRESS PORT NUMBER]]]
+

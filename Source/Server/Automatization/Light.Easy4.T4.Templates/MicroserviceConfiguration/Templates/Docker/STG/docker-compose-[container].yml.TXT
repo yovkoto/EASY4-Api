@@ -19,7 +19,7 @@
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_ENVIRONMENT=Staging
       - ASPNETCORE_URLS=http://+:[[[PORT]]]
       - Easy__Global__Bus__BrokerType=AzureServiceBus
       - Easy__Global__Bus__MessageData__Type=InMemory
