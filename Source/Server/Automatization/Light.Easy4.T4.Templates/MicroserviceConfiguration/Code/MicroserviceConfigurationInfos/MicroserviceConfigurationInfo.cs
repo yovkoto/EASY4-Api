@@ -9,7 +9,7 @@ public class MicroserviceConfigurationInfo
 
     public Environments Environment { get; set; }
     public string ContainerName { get; set; }
-    public int Port { get; set; }
+    public int? Port { get; set; }
     public string ApiProject { get; set; }
 
     public string[] DataSources { get; set; }

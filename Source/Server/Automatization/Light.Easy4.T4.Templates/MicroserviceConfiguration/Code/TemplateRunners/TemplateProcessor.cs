@@ -62,12 +62,16 @@ public class TemplateProcessor
             var ingressSettings = msConfigInfo.IngressSettings;
             var readinessSettings = msConfigInfo.ReadinessProbeSettings;
 
+            var port = msConfigInfo.Port;
+            var hasPort = port.HasValue;
+
             var msSpecificReplacements = new Dictionary<string, string>()
             {
+                { "INGRESS PORT NUMBER", hasPort ? "\r\n                  number: [[[PORT]]]" : string.Empty },
+                { "PORT", hasPort ? port.ToString() : string.Empty },
                 { "CONTAINER URL", msConfigInfo.ContainerURL },
                 { "INGRESS PATH TYPE", ingressSettings.PathType },
                 { "INGRESS SERVICE NAME", ingressSettings.ServiceName },
-                { "PORT", msConfigInfo.Port.ToString() },
                 { "API C# ApiProject PATH", msConfigInfo.ApiProject },
                 { "REPLICAS", msConfigInfo.Replicas.ToString() },                
                 { "MEMORY MI", msConfigInfo.MemoryMi.ToString() },

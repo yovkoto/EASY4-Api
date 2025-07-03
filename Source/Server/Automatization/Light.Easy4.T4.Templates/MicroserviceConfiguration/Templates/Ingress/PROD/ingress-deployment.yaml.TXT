@@ -1493,22 +1493,18 @@ data:
 kind: Service
 apiVersion: v1
 metadata:
-  name: kibana-logging
+  name: prometheus-grafana
 spec:
   type: ExternalName
-  externalName: kibana-logging.easy4-log.svc.cluster.local
-  ports:
-    - port: 5601
+  externalName: prometheus-grafana.prometheus.svc.cluster.local
 ---
 kind: Service
 apiVersion: v1
 metadata:
-  name: grafana-logging
+  name: kibana-logging
 spec:
   type: ExternalName
-  externalName: prometheus-grafana.prometheus.svc.cluster.local
-  ports:
-    - port: 80
+  externalName: kibana-logging.easy4-log.svc.cluster.local
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -1523,42 +1519,12 @@ metadata:
     kubernetes.io/ingress.class: "nginx"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_clear_headers "Server";
-      more_clear_headers "X-Powered-By";    
+      more_clear_headers "X-Powered-By";
+
   name: load
 spec:
   rules:
 [[[INGRESS SERVICE DEFINITIONS]]]
-
-          - path: "/cus/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: cus-service
-                port:
-                  name: web
-
-    - host: bo-stage.vf-easy.de
-      http:
-        paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: bo-service
-                port:
-                  name: web
-
-    - host: basestage.vf-easy.de
-      http:
-        paths:
-          - path: /(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: temo-web
-                port:
-                  name: web
-
   # This section is only required if TLS is to be enabled for the Ingress
   tls:
     - hosts:

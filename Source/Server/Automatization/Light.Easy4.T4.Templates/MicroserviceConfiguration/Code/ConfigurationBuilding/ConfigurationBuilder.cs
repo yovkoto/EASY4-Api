@@ -84,10 +84,12 @@ public static class ConfigurationBuilder
         {
             var properties = SplitToColumnValues(line);
 
+            var portStr = properties[1];
+
             var config = new MicroserviceConfigurationRow()
             {
                 ContainerName = properties[0],
-                Port = int.Parse(properties[1]),
+                Port = portStr == "NONE" ? null : int.Parse(properties[1]),
                 Environments = ExtractEnvironmentsFromString(properties[2]),
                 ApiProject = properties[3]
             };
