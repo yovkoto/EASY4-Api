@@ -1,4 +1,4 @@
-﻿        {
-            "Key": "[[[CONTAINER NAME]]]",
-            "Url": "[[[CONTAINER URL]]]"
-        }
+﻿                {
+                    "Key": "[[[CONTAINER NAME]]]",
+                    "Url": "[[[CONTAINER URL]]]"
+                }

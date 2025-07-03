@@ -11,82 +11,86 @@
  SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.*/
 
 {
-    "Containers": [
-        {
-            "Key": "epm",
-            "Url": "http://localhost:5001"
-        },
-        {
-            "Key": "store",
-            "Url": "http://localhost:5002"
-        },
-        {
-            "Key": "otelo",
-            "Url": "http://localhost:5003"
-        },
-        {
-            "Key": "gateway",
-            "Url": "http://localhost:5005"
-        },
-        {
-            "Key": "osf",
-            "Url": "http://localhost:5006"
-        },
-        {
-            "Key": "log",
-            "Url": "http://localhost:5007"
-        },
-        {
-            "Key": "cable",
-            "Url": "http://localhost:5008"
-        },
-        {
-            "Key": "am",
-            "Url": "http://localhost:5009"
-        },
-        {
-            "Key": "storage",
-            "Url": "http://localhost:5010"
-        },
-        {
-            "Key": "epos",
-            "Url": "http://localhost:5012"
-        },
-        {
-            "Key": "cron",
-            "Url": "http://localhost:5015"
-        },
-        {
-            "Key": "ds",
-            "Url": "http://localhost:5016"
-        },
-        {
-            "Key": "io",
-            "Url": "http://localhost:5017"
-        },
-        {
-            "Key": "fibre",
-            "Url": "http://localhost:5018"
-        },
-        {
-            "Key": "support",
-            "Url": "http://localhost:5019"
-        },
-        {
-            "Key": "scim",
-            "Url": "http://localhost:5020"
-        },
-        {
-            "Key": "srg",
-            "Url": "http://localhost:5021"
-        },
-        {
-            "Key": "testerMvc",
-            "Url": "http://localhost:6000"
-        },
-        {
-            "Key": "easy3local",
-            "Url": "https://api-local.tradelight.net/"
+    "Easy": {
+        "Global": {
+            "Containers": [
+                                {
+                    "Key": "epm",
+                    "Url": "http://localhost:5001"
+                },
+                {
+                    "Key": "store",
+                    "Url": "http://localhost:5002"
+                },
+                {
+                    "Key": "otelo",
+                    "Url": "http://localhost:5003"
+                },
+                {
+                    "Key": "gateway",
+                    "Url": "http://localhost:5005"
+                },
+                {
+                    "Key": "osf",
+                    "Url": "http://localhost:5006"
+                },
+                {
+                    "Key": "log",
+                    "Url": "http://localhost:5007"
+                },
+                {
+                    "Key": "cable",
+                    "Url": "http://localhost:5008"
+                },
+                {
+                    "Key": "am",
+                    "Url": "http://localhost:5009"
+                },
+                {
+                    "Key": "storage",
+                    "Url": "http://localhost:5010"
+                },
+                {
+                    "Key": "epos",
+                    "Url": "http://localhost:5012"
+                },
+                {
+                    "Key": "cron",
+                    "Url": "http://localhost:5015"
+                },
+                {
+                    "Key": "ds",
+                    "Url": "http://localhost:5016"
+                },
+                {
+                    "Key": "io",
+                    "Url": "http://localhost:5017"
+                },
+                {
+                    "Key": "fibre",
+                    "Url": "http://localhost:5018"
+                },
+                {
+                    "Key": "support",
+                    "Url": "http://localhost:5019"
+                },
+                {
+                    "Key": "scim",
+                    "Url": "http://localhost:5020"
+                },
+                {
+                    "Key": "srg",
+                    "Url": "http://localhost:5021"
+                },
+                {
+                    "Key": "testerMvc",
+                    "Url": "http://localhost:6000"
+                },
+                {
+                    "Key": "easy3local",
+                    "Url": "https://api-local.tradelight.net/"
+                }
+            ]
         }
-    ]
+    }
 }
