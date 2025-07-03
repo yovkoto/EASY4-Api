@@ -68,7 +68,6 @@ public class TemplateProcessor
             var msSpecificReplacements = new Dictionary<string, string>()
             {
                 { "INGRESS PORT NUMBER", hasPort ? "\r\n                  number: [[[PORT]]]" : string.Empty },
-                { "PORT", hasPort ? port.ToString() : string.Empty },
                 { "CONTAINER URL", msConfigInfo.ContainerURL },
                 { "INGRESS PATH TYPE", ingressSettings.PathType },
                 { "INGRESS SERVICE NAME", ingressSettings.ServiceName },
@@ -79,7 +78,9 @@ public class TemplateProcessor
                 { "READINESS FAILURE THRESHOLD", readinessSettings.FailureThreshold.ToString() },
                 { "READINESS TIMEOUT SECONDS" , readinessSettings.TimeoutSeconds.ToString() },
 
-                { "CONTAINER NAME", msConfigInfo.ContainerName } //This comes last so a replacement of a placeholder with another with a value is possible.
+                 //These come last so a replacement of a placeholder with another with a value is possible.
+                { "CONTAINER NAME", msConfigInfo.ContainerName },
+                { "PORT", hasPort ? port.ToString() : string.Empty }
             };
 
             foreach (var pair in msSpecificReplacements)

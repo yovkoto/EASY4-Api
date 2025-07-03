@@ -29,10 +29,6 @@
             "Url": "http://easy4-otelo:5003"
         },
         {
-            "Key": "vf",
-            "Url": "http://easy4-vf:5004"
-        },
-        {
             "Key": "cable",
             "Url": "http://easy4-cable:5008"
         },
@@ -59,10 +55,6 @@
         {
             "Key": "am",
             "Url": "http://easy4-am:5009"
-        },
-        {
-            "Key": "tivano",
-            "Url": "http://easy4-tivano:5014"
         },
         {
             "Key": "cron",

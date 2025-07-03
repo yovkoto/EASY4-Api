@@ -50,7 +50,7 @@ gateway			5005	ALL					Gateways/Light.Easy.Gateway.Api
 store			5002	ALL					Store/Light.Easy.Web.Store	
 epm				5001	ALL					Epm/Light.Easy.Web.EPM.Api	
 otelo			5003	ALL					Brands/Otelo/Light.Easy.Web.Otelo
-vf				5004	ALL					Brands/Light.Easy.Web.Vf
+#vf				5004	ALL					Brands/Light.Easy.Web.Vf
 cable			5008	ALL					Brands/Cable/Light.Easy.Cable.Web
 log				5007	ALL					Log/Light.Easy.Web.Log
 storage			5010	ALL					Storage/Light.Easy.Storage.Web
@@ -58,7 +58,7 @@ osf				5006	ALL					Osf/Light.Easy.Osf.Api
 testerMvc		6000	ALL					No project.
 easy3			9999	ALL					Remove.
 am				5009	ALL					Am/Light.Easy.Web.AM.Api
-tivano			5014	ALL					Remove.
+
 cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api
 io				5017	ALL					Io/Light.Easy.Web.IO.Api
 ds				5016	ALL					Ds/Light.Easy.Ds.Api
