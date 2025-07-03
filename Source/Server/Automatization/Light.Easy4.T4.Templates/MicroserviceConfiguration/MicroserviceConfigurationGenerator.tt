@@ -12,7 +12,7 @@
 
 <#@ include file="Code/Internals.cs" once="true" #>
 
-<#@ include file="Code/Enumerations/Environments.cs" once="true" #>
+<#@ include file="Code/Enumerations/EasyEnvironments.cs" once="true" #>
 <#@ include file="Code/Enumerations/ConfigurationTypes.cs" once="true" #>
 
 
@@ -41,57 +41,61 @@ T4 loaded.
 <# var microserviceDefinition = @"
 #This is TAB-delimited.
 #To execute the template, SAVE the .tt file in Visual Studio.
-#Container	|		| Environments		| API
-#Name		| Port	| (Comma-separated;	|
-#			|		| INT,STG,PROD		|
-#			|		|  or just ALL).	|
+#Container	|			| Environments		|	API
+#Name		| Port		| (Comma-separated;	|
+#			|			| INT,STG,PROD		|
+#			|			|  or just ALL).	|
 
-epm				5001	ALL					Epm/Light.Easy.Web.EPM.Api	
-store			5002	ALL					Store/Light.Easy.Web.Store	
-otelo			5003	ALL					Brands/Otelo/Light.Easy.Web.Otelo
-#vf				5004	ALL					Brands/Light.Easy.Web.Vf
-gateway			5005	ALL					Gateways/Light.Easy.Gateway.Api
-osf				5006	ALL					Osf/Light.Easy.Osf.Api
-log				5007	ALL					Log/Light.Easy.Web.Log
-cable			5008	ALL					Brands/Cable/Light.Easy.Cable.Web
-am				5009	ALL					Am/Light.Easy.Web.AM.Api
-storage			5010	ALL					Storage/Light.Easy.Storage.Web
+epm				5001		ALL					Epm/Light.Easy.Web.EPM.Api	
+store			5002		ALL					Store/Light.Easy.Web.Store	
+otelo			5003		ALL					Brands/Otelo/Light.Easy.Web.Otelo
+#vf				5004		ALL					Brands/Light.Easy.Web.Vf
+gateway			5005		ALL					Gateways/Light.Easy.Gateway.Api
+osf				5006		ALL					Osf/Light.Easy.Osf.Api
+log				5007		ALL					Log/Light.Easy.Web.Log
+cable			5008		ALL					Brands/Cable/Light.Easy.Cable.Web
+am				5009		ALL					Am/Light.Easy.Web.AM.Api
+storage			5010		ALL					Storage/Light.Easy.Storage.Web
 
-epos			5012	ALL					Epos/Light.Easy.Epos.Web
+epos			5012		ALL					Epos/Light.Easy.Epos.Web
 
-cron			5015	ALL					Cron/Light.Easy.Web.Cron.Api
-ds				5016	ALL					Ds/Light.Easy.Ds.Api
-io				5017	ALL					Io/Light.Easy.Web.IO.Api
-fibre			5018	ALL					Brands/Fibre/Light.Easy.Fibre.Web
-support			5019	ALL					Support/Light.Easy.Web.Support.Api
-scim			5020	ALL					Scim/Light.Easy.Scim.Web
-srg				5021	ALL					Srg/Light.Easy.Srg.Web
+cron			5015		ALL					Cron/Light.Easy.Web.Cron.Api
+ds				5016		ALL					Ds/Light.Easy.Ds.Api
+io				5017		ALL					Io/Light.Easy.Web.IO.Api
+fibre			5018		ALL					Brands/Fibre/Light.Easy.Fibre.Web
+support			5019		ALL					Support/Light.Easy.Web.Support.Api
+scim			5020		ALL					Scim/Light.Easy.Scim.Web
 
-testerMvc		6000	ALL					No project.
-tm-service		8080	ALL					No project. This is the Kotlin Java service.
+srg				5021		ALL					Srg/Light.Easy.Srg.Web
+
+testerMvc		6000		ALL					No project.
+tm-service		8080		ALL					No project. This is the Kotlin Java service.
 
 
-easy3local		NONE	ALL					Containers reference for the E3 RAPI.
+easy3local		NONE		ALL					Containers reference for the E3 RAPI.
 
-grafana			80		ALL					No project.
-kibana			5601	ALL					No project.
+grafana			80			ALL					No project.
+kibana			5601		ALL					No project.
 
-sso				NONE	PROD				SSO.
-cv				NONE	ALL					Customer service.
-bo				NONE	ALL					Back office.
-base			NONE	ALL					Temo
+sso				NONE		PROD				SSO.
+cv				NONE		ALL					Customer service.
+bo				NONE		ALL					Back office.
+base			NONE		ALL					Temo
 ";
 
 #><# var environmentsDefinition = @"
 #Again, TAB-delimited
 
-#Env	|	Deployment	|								|												|									|
-#		|	YAML files  |								|												|									|
-#		|	destination |	Docker compose config		|	Ingress deployment config					|	Containers section config		|
-		
-INT			k8s-test		docker-compose.test.yml			k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.INT.json
-STG			k8s-stage		docker-compose.stage.yml		k8s-stage\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.STG.json
-PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\ingress-deployment.yaml				Web\Shared\Containers.PROD.json
+# NONE = Ignore the environment.
+
+#Env	|	Deployment	|								|												|											|
+#		|	YAML files  |								|												|											|
+#		|	destination |	Docker compose config		|	Ingress deployment config					|	Containers section config				|
+
+LOCAL		NONE			NONE							NONE											Web\Shared\Containers.Development.json
+INT			k8s-test		docker-compose.test.yml			k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.Test.json
+STG			k8s-stage		docker-compose.stage.yml		k8s-stage\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.Staging.json
+PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\ingress-deployment.yaml				Web\Shared\Containers.Production.json
 
 ";		
 #>
@@ -121,7 +125,8 @@ Ingress:Path_Type					PROD			Prefix												*		*						*						Prefix							*		
 Ingress:Hosts						INT				easy4-ms.tradelight.net								*		base.tradelight.net		bo3.tradelight.net		*								*									cv.tradelight.net	*					*		*						*					*		easy4-ms.tradelight.net,osf.tradelight.net		*			*						*									*									*					*						*								*							*
 Ingress:Hosts						STG				easy4stage-ms.vf-easy.de							*		basestage.vf-easy.de	bo-stage.vf-easy.de		*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
 Ingress:Hosts						PROD			Per container:[[[CONTAINER NAME]]].vf-easy.de		*		*						bo.vf-easy.de			*								*									*					sign.vf-easy.de		*		*						gate.vf-easy.de		*		*												*			easy4-sso.vf-easy.de	*									*									tm.vf-easy.de		kibana.vf-easy.de		grafana.vf-easy.de				*							*
-																												 						 																							 																																						 																																											
+
+Container:URL						LOCAL			http://localhost:[[[PORT]]]							*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							https://api-local.tradelight.net/																												 						 																							 																																						 																																											
 Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://easy3.tradelight.net/r/e4/
 Container:URL						STG				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://stage.vf-easy.de/r/e4/
 Container:URL						PROD			http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://api.vf-easy.de/r/e4

@@ -19,14 +19,21 @@ public class ContainerDeploymentYAMLRunner : TemplateRunnerBase
 
     public override void Run()
     {
-        var configs = base.EnvironmentConfiguration.MicroservicesConfiguration;
+        var envConfig = base.EnvironmentConfiguration;
+
+        if (!envConfig.HandleDeploymentYaml)
+        {
+            return;
+        }
+
+        var configs = envConfig.MicroservicesConfiguration;
         var configsCount = configs.Count;
         var tasks = new Task[configsCount];
 
-        var deploymentDestination = base.EnvironmentConfiguration.DeploymentYamlDestination;
+        var deploymentDestination = envConfig.DeploymentYamlDestination;
 
         //Delete all relevant files; That way, no longer needed yamls will be purged.
-        var existingYamls = Directory.GetFiles(base.EnvironmentConfiguration.DeploymentYamlDestination, YamlFileName("*"));
+        var existingYamls = Directory.GetFiles(envConfig.DeploymentYamlDestination, YamlFileName("*"));
 
         foreach (var existing in existingYamls)
         {

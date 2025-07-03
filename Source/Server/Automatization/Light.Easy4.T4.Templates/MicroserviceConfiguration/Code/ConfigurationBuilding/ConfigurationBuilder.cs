@@ -7,16 +7,16 @@ using System.Text;
 public static class ConfigurationBuilder
 {
     //TODO: Try to combine these two via generics and/or reflection.
-    private static Environments[] ValidEnvironments
+    private static EasyEnvironments[] ValidEnvironments
         =  //T4 engine doesn't pick up the Generic form of GetValues() for some reason.
-        ((Environments[])Enum.GetValues(typeof(Environments))).Where(x => x != Environments.ALL).ToArray();
+        ((EasyEnvironments[])Enum.GetValues(typeof(EasyEnvironments))).Where(x => x != EasyEnvironments.ALL).ToArray();
 
     private static ConfigurationTypes[] ValidConfigurationTypes
        =  //T4 engine doesn't pick up the Generic form of GetValues() for some reason.
        ((ConfigurationTypes[])Enum.GetValues(typeof(ConfigurationTypes))).Where(x => x != ConfigurationTypes.ALL).ToArray();
 
-    private static Environments[] ToEnvironments(Environments[] original)
-        => original.Any(x => x == Environments.ALL)
+    private static EasyEnvironments[] ToEnvironments(EasyEnvironments[] original)
+        => original.Any(x => x == EasyEnvironments.ALL)
                 ? ValidEnvironments
                 : original;
 
@@ -50,13 +50,13 @@ public static class ConfigurationBuilder
     }
 
     //These two methods might be merged in one via generics + reflection... TODO.
-    private static Environments[] ExtractEnvironmentsFromString(string rawValue)
+    private static EasyEnvironments[] ExtractEnvironmentsFromString(string rawValue)
     {
-        var result = GetEnumValues<Environments>(rawValue);
+        var result = GetEnumValues<EasyEnvironments>(rawValue);
 
-        if (result.Any(x => x == Environments.ALL))
+        if (result.Any(x => x == EasyEnvironments.ALL))
         {
-            return [Environments.ALL];
+            return [EasyEnvironments.ALL];
         }
 
         return result;
@@ -112,7 +112,7 @@ public static class ConfigurationBuilder
 
             var config = new EnvironmentConfigurationInfo()
             {
-                Environment = (Environments)Enum.Parse(typeof(Environments), properties[0], ignoreCase: true),
+                Environment = (EasyEnvironments)Enum.Parse(typeof(EasyEnvironments), properties[0], ignoreCase: true),
                 DeploymentYamlDestination = properties[1],
                 DockerComposeDestination = properties[2],
                 IngressDeploymentDestination = properties[3],

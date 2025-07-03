@@ -26,7 +26,14 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
     public override void Run()
     {
-        var allMicroservicesConfigs = base.EnvironmentConfiguration.MicroservicesConfiguration;
+        var envConfig = base.EnvironmentConfiguration;
+
+        if (!envConfig.HandleIngressDeployment)
+        {
+            return;
+        }
+
+        var allMicroservicesConfigs = envConfig.MicroservicesConfiguration;
 
         var perMicroserviceTemplateFileName = base.TemplateFile(Internals.IngressDeploymentMicroserviceSectionTemplate);
 
@@ -108,7 +115,7 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
                                                                 microserviceConfigurationInfo: null,
                                                                 hostedServicesSections
                                                            );
-        masterTemplateProcessor.ApplyAndSaveTo(base.EnvironmentConfiguration.IngressDeploymentDestination);
+        masterTemplateProcessor.ApplyAndSaveTo(envConfig.IngressDeploymentDestination);
 
     }
 }
