@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Ds.Domain.Dtos;
@@ -211,6 +212,8 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
+                    this.logger.Context<SignerController>($"Get archive", SignerService.GetLogContext(id));
+
                     return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
