@@ -17,6 +17,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
@@ -119,6 +120,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
             this.apiService = apiService;
         }
+
+
+        public static LogContextBase GetLogContext(string group) => new LogContextBase() { Event = Easy.Domain.Common.Constants.LogEvents.DS, Group = group };
 
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
@@ -271,7 +275,7 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
         public async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Process(string idnowOrderId, string easyOrderId, string brandKey = "")
         {
-            this.logger.LogInformation($"Start processing {idnowOrderId} {easyOrderId}");
+            this.logger.LogInformation($"Start processing {idnowOrderId} {easyOrderId}", SignerService.GetLogContext(easyOrderId));
 
             var res = await this.Download(idnowOrderId, easyOrderId);
 
@@ -284,7 +288,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     this.logger.LogError($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{easyOrderId}", ErrorCodes.PdfSigner.InvalidPdf);
                 }
 
-                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}");
+                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}", SignerService.GetLogContext(easyOrderId));
 
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
@@ -294,6 +298,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     BlobName = file.Name,
                     file.ContentType,
                     Data = Convert.FromBase64String(file.Content),
+                    LogContext = SignerService.GetLogContext(easyOrderId),
                     Tags = new Dictionary<string, string>
                     {
                         { Constants.BlobTags.Name, easyOrderId },
@@ -557,6 +562,8 @@ namespace Light.Easy.Ds.BusinessLogic
                 a.Kid = kid;
                 a.Status |= EArchiveStatus.Confirmed;
             });
+
+            this.logger.LogInformation($"Archived {config.OrderId}", SignerService.GetLogContext(config.OrderId.ToString()));
 
             return response;
         }

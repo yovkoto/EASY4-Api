@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.Domain.Messaging
 {
+    using Light.Easy.Domain.Common.Log;
     using MassTransit;
     using System.Collections.Generic;
 
@@ -22,5 +23,7 @@
         public string BlobName { get; set; }
 
         public string ContainerName { get; set; }
+
+        public LogContextBase LogContext { get; set; }
     }
 }

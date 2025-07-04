@@ -2,6 +2,8 @@
 {
     using Light.Easy.Domain.Shared.Interfaces;
     using System;
+    using Light.Easy.Domain.Common.Log;
+    using Light.Easy.Domain.Shared.Interfaces;
 
     public class LogWebRequest : ILimitedSizedObject<LogWebRequest>
     {
@@ -44,6 +46,8 @@
         public string DetailCode { get; set; }
 
         public string Url { get; set; }
+
+        public LogContextBase LogContext { get; set; }
 
         public int GetSize()
         {

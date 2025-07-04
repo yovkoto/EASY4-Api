@@ -2,6 +2,8 @@
 {
     using MassTransit;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Log;
+    using MassTransit;
 
     public interface IBlobFileData
     {
@@ -12,6 +14,8 @@
         string Name { get; }
 
         IDictionary<string, string> Tags { get; }
+
+        LogContextBase LogContext { get; }
     }
 
     public interface IBlobList

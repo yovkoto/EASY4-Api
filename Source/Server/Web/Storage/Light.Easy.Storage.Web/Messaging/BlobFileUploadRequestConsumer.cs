@@ -17,8 +17,6 @@
 
         public async Task Consume(ConsumeContext<IBlobFileUploadRequest> context)
         {
-            this.logger.LogInformation($"Try to store: {context.Message.BlobName} -> {context.Message.ContainerName}");
-
             var storageService = await storageServiceFactory.GetStorageService(context.Message);
 
             if (await storageService.Save(
@@ -30,6 +28,8 @@
             {
                 await context.RespondAsync<IBlobFileUploadResponse<string>>(new { Id = context.Message.BlobName });
             }
+
+            this.logger.LogInformation($"Stored: {context.Message.BlobName} -> {context.Message.ContainerName}", context.Message.LogContext);
         }
     }
 }
