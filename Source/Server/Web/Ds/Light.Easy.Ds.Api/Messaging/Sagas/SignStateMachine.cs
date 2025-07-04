@@ -8,6 +8,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.Api.Messaging.Consumers;
@@ -149,7 +150,7 @@
                 .Schedule(this.SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
                     .ThenAsync(async x =>
                     {
-                        this.logger.LogInformation($"Confirm initiate {x.Saga.ExternalOrderId} for order {x.Saga.OrderId}");
+                        this.logger.LogInformation($"Confirm initiate {x.Saga.ExternalOrderId} for order {x.Saga.OrderId}", SignerService.GetLogContext(x.Saga.OrderId));
 
                         x.Saga.ExternalOrderId = x.Message.ExternalOrderId;
 
@@ -161,7 +162,7 @@
                     .Then(x =>
                     {
                         // this case will ocure if the user makes changes to the order itself => do nothing - request was resent to remote-system in the controller.
-                        this.logger.LogInformation($"Restart signgin {x.Saga.ExternalOrderId} for order {x.Saga.OrderId} in state {nameof(this.WaitForOnFinalCallback)}");
+                        this.logger.LogInformation($"Restart signgin {x.Saga.ExternalOrderId} for order {x.Saga.OrderId} in state {nameof(this.WaitForOnFinalCallback)}", SignerService.GetLogContext(x.Saga.OrderId));
                     }),
                 this.When(this.SignCallbackEvent)
                     .Publish(x => new DownloadExternalSignedPdfRequest
@@ -182,7 +183,7 @@
                   {
                       x.Saga.PdfFileName = x.Message.Name;
 
-                      this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}");
+                      this.logger.LogInformation($"Sending callback to {x.Saga.CallbackPostUrl} for order {x.Saga.OrderId}", SignerService.GetLogContext(x.Saga.OrderId));
 
                       x.Saga.PdfFileName = x.Message.Name;
 
@@ -213,7 +214,7 @@
                     .Then(x =>
                     {
                         // this case will ocure if the user makes changes to the order itself => do nothing - request was resent to remote-system in the controller.
-                        this.logger.LogInformation($"Restart signgin {x.Saga.ExternalOrderId} for order {x.Saga.OrderId} in state {nameof(this.CallbackReceived)}");
+                        this.logger.LogInformation($"Restart signgin {x.Saga.ExternalOrderId} for order {x.Saga.OrderId} in state {nameof(this.CallbackReceived)}", SignerService.GetLogContext(x.Saga.OrderId));
                     })
                 .TransitionTo(this.WaitForOnFinalCallback));
 
@@ -222,7 +223,7 @@
                     .Respond(x => new StatusCheckResponse() { State = x.Saga.CurrentState }),
                 this.When(this.SignCompletionTimeout.Received).Then(x =>
                 {
-                    this.logger.LogWarning("Sign state machine expired: {OrderId}", x.Saga.OrderId);
+                    this.logger.LogWarning($"Sign state machine expired: {x.Saga.OrderId}", SignerService.GetLogContext(x.Saga.OrderId));
                 })
                     .Finalize(),
                 this.When(this.SignedPdfRequested)

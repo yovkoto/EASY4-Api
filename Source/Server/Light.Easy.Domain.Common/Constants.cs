@@ -23,6 +23,11 @@
             public const string CurrencyUnit = "€";
         }
 
+        public static class LogEvents
+        {
+            public const string DS = "ds";
+        }
+
         public static class Security
         {
             public const string XToken = "X-Token";
