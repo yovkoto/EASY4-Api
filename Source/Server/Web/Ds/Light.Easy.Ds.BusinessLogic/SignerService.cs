@@ -326,8 +326,7 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var entity = await this.LoadArchive(model.OrderId);
 
-            return await this.repo.ModifyAsync(model.OrderId, Defaults.NA, (m) =>
-            {
+            return await this.repo.ModifyAsync(model.OrderId, null, (m) => {
                 if (model.Type == EVerifyType.ReceiveUi)
                 {
                     m.ReceiveUi = model.Date;
@@ -339,9 +338,9 @@ namespace Light.Easy.Ds.BusinessLogic
             });
         }
 
-        public async Task<DigitalSignArchiveDTO> CancelOrder(Guid id) => await this.Cleanup(id, true);
+        public async Task<DigitalSignArchiveDTO> CancelOrder(CleanupModel model) => await this.Cleanup(model, true);
 
-        public async Task<DigitalSignArchiveDTO> DeleteIdent(Guid id) => await this.Cleanup(id, false);
+        public async Task<DigitalSignArchiveDTO> DeleteIdent(CleanupModel model) => await this.Cleanup(model, false);
 
         /// <summary>
         /// Will create a new archive object.
@@ -855,23 +854,28 @@ namespace Light.Easy.Ds.BusinessLogic
             }
         }
 
-        private async Task<DigitalSignArchiveDTO> Cleanup(Guid id, bool orderOrIdent)
+        private async Task<DigitalSignArchiveDTO> Cleanup(CleanupModel model, bool orderOrIdent)
         {
-            var entity = await this.LoadArchive(id);
+            var lc = SignerService.GetLogContext(model.OrderId.ToString());
 
-            this.logger.Information($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
+            var entity = await this.LoadArchive(model.OrderId);
 
             var response = await this.api.RunLogAsync(new NetRequest()
             {
                 Url = $"{this.options.ExternalSignerUrl}/{(orderOrIdent ? "cancelOrder" : "delIdentData")}/{entity.RemoteOrderId}",
                 Method = HttpMethod.Delete,
+                LogContext = lc,
                 Headers = new Dictionary<string, string>()
                 {
                     { Security.Authorization, this.options.AuthAttribute }
                 }
             });
 
-            this.logger.Information($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
+            await this.repo.ModifyAsync(Guid.Empty, model.RemoteOrderId, (m) => {
+                m.CancelDate = DateTime.Now;
+            });
+
+            this.logger.Information($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", lc);
 
             return entity;
         }

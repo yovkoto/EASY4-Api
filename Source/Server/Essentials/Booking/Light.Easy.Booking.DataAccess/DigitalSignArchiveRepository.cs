@@ -27,7 +27,7 @@
             string idnowOrderId,
             Action<DigitalSignArchive> apply)
         {
-            var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByOrder(orderId);
+            var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByRemote(idnowOrderId);
 
             apply?.Invoke(d);
 
@@ -83,6 +83,10 @@
         private async Task<DigitalSignArchive> GetByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
                 .Where(x => x.OrderId == orderId)
                 .FirstOrDefaultAsync();
+
+        private async Task<DigitalSignArchive> GetByRemote(string remoteOrderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+            .Where(x => x.RemoteOrderId == remoteOrderId)
+            .FirstOrDefaultAsync();
 
         private async Task<DigitalSignArchive> Create(DigitalSignArchiveDTO archive)
         {

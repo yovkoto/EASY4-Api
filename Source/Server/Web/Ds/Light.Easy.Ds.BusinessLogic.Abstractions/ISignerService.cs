@@ -26,9 +26,9 @@
 
         Task<DigitalSignArchiveDTO> Verify(VerifyModel model);
 
-        Task<DigitalSignArchiveDTO> CancelOrder(Guid id);
+        Task<DigitalSignArchiveDTO> CancelOrder(CleanupModel model);
 
-        Task<DigitalSignArchiveDTO> DeleteIdent(Guid id);
+        Task<DigitalSignArchiveDTO> DeleteIdent(CleanupModel model);
 
         Task<DsCallbackModel> Fetch(Guid id);
     }
