@@ -301,15 +301,16 @@
         /// <summary>
         /// Will trigger an cacnel api call on the remote side.
         /// </summary>
+        /// <param name="model"><see cref="CleanupModel"/>.</param>
         /// <param name="id">Id of the order being canceled.</param>
         /// <returns><see cref="BaseWrapperResponse"/>.</returns>
         [HttpPut]
         [Route("~/[controller]/cancel/{id}")]
-        public async Task<IActionResult> Cancel(Guid id) =>
+        public async Task<IActionResult> Cancel(CleanupModel model) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    var a = await this.signerService.CancelOrder(id);
+                    var a = await this.signerService.CancelOrder(model);
 
                     return BaseWrapperResponse.Ok(a);
                 },
