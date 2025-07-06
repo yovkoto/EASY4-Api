@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Brand.Abstractions;
