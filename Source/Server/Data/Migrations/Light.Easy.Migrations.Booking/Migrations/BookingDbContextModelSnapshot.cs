@@ -390,6 +390,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime?>("CallbackDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("CancelDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ConfirmBy")
                         .HasColumnType("nvarchar(max)");
 

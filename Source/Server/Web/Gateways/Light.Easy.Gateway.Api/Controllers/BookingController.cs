@@ -5,6 +5,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
@@ -26,7 +27,7 @@
     public class BookingController : EasyBaseController
     {
         private readonly IBookingService bookingService;
-        private readonly ILogger logger;
+        private readonly ILogger<BookingController> logger;
         private readonly IBrandApiService brandApiService;
         private readonly ICmSupportCache cmSupportCache;
         private readonly IBus bus;
@@ -84,14 +85,21 @@
         [Route("[action]")]
         public async Task<IActionResult> AddDocuments([FromBody] OperationContextTyped<OrderDocumentsDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderDocumentsDTO>>(
+            return await EasyWrapper<OrderDocumentsDTO>.RunAutoAsync<OrderDocumentsDTO, OperationContextTyped<OrderDocumentsDTO>>(
         async () =>
         {
             context.Principal = EasyPrincipal.FromContext(this.HttpContext);
 
             this.logger.LogInformation($"AddDocuemnts by: {context.Principal.Identity.Name}");
 
-            return await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
+            var res = await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
+
+            res.Documents.ForEach(x =>
+            {
+                this.logger.Information($"Add document to order: {x.Name} -> {res.Id}", BookingService.GetLogContext(res.Id.ToString()));
+            });
+
+            return res;
         },
         context,
         null);

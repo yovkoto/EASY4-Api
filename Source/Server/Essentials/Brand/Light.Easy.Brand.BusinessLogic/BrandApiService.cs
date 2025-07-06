@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
@@ -149,10 +150,7 @@
                 log.Request = JsonConvert.SerializeObject(request.ModelReduced);
             }
 
-            log.LogContext = new Easy.Domain.Common.Log.LogContextBase()
-            {
-                Event = "brand-api"
-            };
+            log.LogContext = new Easy.Domain.Common.Log.LogContextBase(Constants.LogEvents.BrandApi, ContainerContext.Current.Configuration.AppKey);
 
             this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {
@@ -297,7 +295,14 @@
 
                 result.Raw = log.Response;
 
-                this.logger.LogDebug(JsonConvert.SerializeObject(result));
+                if (log.LogContext != null)
+                {
+                    this.logger.Information(JsonConvert.SerializeObject(result), log.LogContext);
+                }
+                else
+                {
+                    this.logger.LogInformation(JsonConvert.SerializeObject(result));
+                }
             }
             catch (Exception ex)
             {

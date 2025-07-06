@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
@@ -189,15 +190,7 @@
             return processDto;
         }
 
-        private bool Work(string prop, object o)
-        {
-            // if ("Products".Split(';').Contains(prop))
-            //    return false;
-            System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
-            this.bookingDbContext.Modify(o);
-
-            return true;
-        }
+        public static LogContextBase GetLogContext(string group) => new LogContextBase(Constants.LogEvents.Booking, group);
 
         public async Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model)
         {
@@ -491,7 +484,7 @@
             return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
         }
 
-        public async Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context)
+        public async Task<OrderDocumentsDTO> AddDocumentsToOrderAsync(OperationContext context)
         {
             var model = context.Model as OrderDocumentsDTO;
 
@@ -500,7 +493,7 @@
                 context.Principal.Username,
                 model.Documents.Select(x => MappingProfile.MapperInstance.Map<Easy.Domain.Shared.Models.Document>(x)).ToList());
 
-            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+            return model;
         }
 
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
@@ -1065,6 +1058,16 @@
             }
 
             return forRemoval;
+        }
+
+        private bool Work(string prop, object o)
+        {
+            // if ("Products".Split(';').Contains(prop))
+            //    return false;
+            System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
+            this.bookingDbContext.Modify(o);
+
+            return true;
         }
     }
 }

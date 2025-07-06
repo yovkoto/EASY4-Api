@@ -26,6 +26,10 @@
 
         Task<DigitalSignArchiveDTO> Verify(VerifyModel model);
 
+        Task<DigitalSignArchiveDTO> CancelOrder(Guid id);
+
+        Task<DigitalSignArchiveDTO> DeleteIdent(Guid id);
+
         Task<DsCallbackModel> Fetch(Guid id);
     }
 }

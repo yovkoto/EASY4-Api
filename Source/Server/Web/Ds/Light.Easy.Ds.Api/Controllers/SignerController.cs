@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
@@ -212,7 +214,7 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.Context<SignerController>($"Get archive", SignerService.GetLogContext(id));
+                    this.logger.Information($"Get archive", SignerService.GetLogContext(id));
 
                     return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
                 },
@@ -291,6 +293,24 @@
                 async () =>
                 {
                     var a = await this.signerService.Verify(model);
+
+                    return BaseWrapperResponse.Ok(a);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
+        /// <summary>
+        /// Will trigger an cacnel api call on the remote side.
+        /// </summary>
+        /// <param name="id">Id of the order being canceled.</param>
+        /// <returns><see cref="BaseWrapperResponse"/>.</returns>
+        [HttpPut]
+        [Route("~/[controller]/cancel/{id}")]
+        public async Task<IActionResult> Cancel(Guid id) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.CancelOrder(id);
 
                     return BaseWrapperResponse.Ok(a);
                 },

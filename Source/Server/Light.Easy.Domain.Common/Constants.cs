@@ -26,6 +26,10 @@
         public static class LogEvents
         {
             public const string DS = "ds";
+
+            public const string Booking = "booking";
+
+            public const string BrandApi = "brand-api";
         }
 
         public static class Security
