@@ -1,7 +1,6 @@
-﻿namespace Light.Easy.Ds.BusinessLogic
+﻿namespace Light.Easy.Domain.Common.Log
 {
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Log;
     using Microsoft.Extensions.Logging;
 
     public static class LogExtension

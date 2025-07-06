@@ -8,6 +8,13 @@
 
     public class LogContextBase
     {
+        public LogContextBase(string ev, string group)
+        {
+            this.Event = ev;
+
+            this.Group = group;
+        }
+
         public string Event { get; set; }
 
         public string Group { get; set; }

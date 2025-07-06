@@ -124,7 +124,7 @@ namespace Light.Easy.Ds.BusinessLogic
         }
 
 
-        public static LogContextBase GetLogContext(string group) => new LogContextBase() { Event = Easy.Domain.Common.Constants.LogEvents.DS, Group = group };
+        public static LogContextBase GetLogContext(string group) => new LogContextBase(Easy.Domain.Common.Constants.LogEvents.DS, group);
 
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
@@ -287,10 +287,10 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 if (file.ContentType == HttpContentType.ApplicationPdf && !this.ValidateSigned(file.Content, brandKey))
                 {
-                    this.logger.LogError($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{easyOrderId}", ErrorCodes.PdfSigner.InvalidPdf);
+                    this.logger.Error($"PDF does not contain all required strings. With idnow id:{idnowOrderId} and externalOrderId:{easyOrderId}", SignerService.GetLogContext(easyOrderId));
                 }
 
-                this.logger.LogDebug($"Upload {idnowOrderId} {file.Name}", SignerService.GetLogContext(easyOrderId));
+                this.logger.Debug($"Upload {idnowOrderId} {file.Name}", SignerService.GetLogContext(easyOrderId));
 
                 var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
@@ -456,6 +456,8 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
+            this.logger.Information($"Archive", SignerService.GetLogContext(config.OrderId.ToString()));
+
             var entity = await this.LoadArchive(config.OrderId);
 
             if (entity.ConfirmDate.HasValue)
@@ -567,7 +569,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 a.Status |= EArchiveStatus.Confirmed;
             });
 
-            this.logger.LogInformation($"Archived {config.OrderId}", SignerService.GetLogContext(config.OrderId.ToString()));
+            this.logger.Information($"Archived {config.OrderId}", SignerService.GetLogContext(config.OrderId.ToString()));
 
             return response;
         }
@@ -778,7 +780,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task<ECreditDebitType> GetDebitType(OrderDTO order)
         {
-            var brand = (await epmCache.GetBrands<BrandEPM>()).FirstOrDefault(x => x.Id == order.BrandId);
+            var brand = (await this.epmCache.GetBrands<BrandEPM>()).FirstOrDefault(x => x.Id == order.BrandId);
 
             if (brand != null)
             {
@@ -794,7 +796,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task SetHeaderIdentifier(ConfirmSessionDocument dd, OrderDTO order)
         {
-            var cr = await GetDebitType(order);
+            var cr = await this.GetDebitType(order);
 
             if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
             {
@@ -857,7 +859,7 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var entity = await this.LoadArchive(id);
 
-            this.logger.LogInformation($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
+            this.logger.Information($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
 
             var response = await this.api.RunLogAsync(new NetRequest()
             {
@@ -869,7 +871,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             });
 
-            this.logger.LogInformation($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
+            this.logger.Information($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
 
             return entity;
         }
@@ -914,9 +916,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Download(string idnowOrderId, string easyOrderId)
         {
-            List<Easy.Domain.Shared.Models.Document> result = await this.DownloadSignedBase64Pdf(idnowOrderId);
+            List<Easy.Domain.Shared.Models.Document> result = await this.DownloadSignedBase64Pdf(idnowOrderId, easyOrderId);
 
-            result.AddRange(await this.DownloadImagesBase64(idnowOrderId));
+            result.AddRange(await this.DownloadImagesBase64(idnowOrderId, easyOrderId));
 
             // 2024-01-01 sm: append the order in front of the name to avoid mutliple files with the same name. the contract file already contains the orderid.
             result
@@ -931,7 +933,7 @@ namespace Light.Easy.Ds.BusinessLogic
             return result;
         }
 
-        private async Task<List<Easy.Domain.Shared.Models.Document>> DownloadSignedBase64Pdf(string externalOrderId)
+        private async Task<List<Easy.Domain.Shared.Models.Document>> DownloadSignedBase64Pdf(string externalOrderId, string easyOrderId)
         {
             this.logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
 
@@ -958,7 +960,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 throw new EasyException(ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
             }
 
-            responseJson.PDFs.ForEach(x => this.logger.LogInformation($"DownloadSignedBase64Pdf {x.Filename} {x.Base64Data.Length}"));
+            responseJson.PDFs.ForEach(x => this.logger.Information($"DownloadSignedBase64Pdf {x.Filename} {x.Base64Data.Length}", SignerService.GetLogContext(easyOrderId)));
 
             return responseJson.PDFs.Select(x => new Easy.Domain.Shared.Models.Document()
             {
@@ -969,9 +971,9 @@ namespace Light.Easy.Ds.BusinessLogic
             }).ToList();
         }
 
-        private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> DownloadImagesBase64(string externalOrderId)
+        private async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> DownloadImagesBase64(string externalOrderId, string easyOrderId)
         {
-            this.logger.LogInformation($"DownloadImagesBase64 {externalOrderId}");
+            this.logger.Information($"DownloadImagesBase64 {externalOrderId}", SignerService.GetLogContext(easyOrderId));
 
             var response = await this.api.RunLogAsync(new NetRequest()
             {
@@ -998,7 +1000,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 {
                     foreach (var i in responseJson.Images)
                     {
-                        this.logger.LogInformation($"DownloadImagesBase64 {i.Filename} {i.Image.Length}");
+                        this.logger.Information($"DownloadImagesBase64 {i.Filename} {i.Image.Length}", SignerService.GetLogContext(easyOrderId));
                     }
 
                     return responseJson

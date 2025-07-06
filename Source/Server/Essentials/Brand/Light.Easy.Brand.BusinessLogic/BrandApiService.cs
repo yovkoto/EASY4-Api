@@ -149,10 +149,7 @@
                 log.Request = JsonConvert.SerializeObject(request.ModelReduced);
             }
 
-            log.LogContext = new Easy.Domain.Common.Log.LogContextBase()
-            {
-                Event = "brand-api"
-            };
+            log.LogContext = new Easy.Domain.Common.Log.LogContextBase(Constants.LogEvents.BrandApi, ContainerContext.Current.Configuration.AppKey);
 
             this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {

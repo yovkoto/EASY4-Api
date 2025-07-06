@@ -1,13 +1,17 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
     using System;
+    using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
@@ -21,15 +25,11 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Azure.Amqp.Framing;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using System.Linq;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
-    using Light.Easy.Domain.Shared.Attributes;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -213,7 +213,7 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.Context<SignerController>($"Get archive", SignerService.GetLogContext(id));
+                    this.logger.Information($"Get archive", SignerService.GetLogContext(id));
 
                     return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
                 },
