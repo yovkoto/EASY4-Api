@@ -277,7 +277,7 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <returns> On success IEnumerable of <see cref="Document"/> otherwise exception.</returns>
         public async Task<IEnumerable<Easy.Domain.Shared.Models.Document>> Process(string idnowOrderId, string easyOrderId, string brandKey = "")
         {
-            this.logger.LogInformation($"Start processing {idnowOrderId} {easyOrderId}", SignerService.GetLogContext(easyOrderId));
+            this.logger.Information($"Start processing {idnowOrderId} {easyOrderId}", SignerService.GetLogContext(easyOrderId));
 
             var res = await this.Download(idnowOrderId, easyOrderId);
 
@@ -510,7 +510,7 @@ namespace Light.Easy.Ds.BusinessLogic
 
             if (config.Backup.HasFlag(EDsBackups.Pares) && archiveStrategy.HasFlag(EDsBackups.Pares))
             {
-                this.logger.LogInformation("Archive order idnow - {OrderId}", model.Order.Id);
+                this.logger.Information($"Archive order idnow - {model.Order.Id}", SignerService.GetLogContext(model.Order.Id.ToString()));
 
                 var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
                         new ApiRequest
@@ -935,12 +935,15 @@ namespace Light.Easy.Ds.BusinessLogic
 
         private async Task<List<Easy.Domain.Shared.Models.Document>> DownloadSignedBase64Pdf(string externalOrderId, string easyOrderId)
         {
-            this.logger.LogInformation($"DownloadSignedBase64Pdf {externalOrderId}");
+            var lc = SignerService.GetLogContext(easyOrderId);
+
+            this.logger.Information($"DownloadSignedBase64Pdf {externalOrderId}", lc);
 
             var response = await this.api.RunLogAsync(new NetRequest()
             {
                 Url = $"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}",
                 Method = HttpMethod.Get,
+                LogContext = lc,
                 Headers = new Dictionary<string, string>() {
                             {Security.Authorization, this.options.AuthAttribute }
                         }

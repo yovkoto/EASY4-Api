@@ -16,6 +16,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
@@ -294,7 +295,14 @@
 
                 result.Raw = log.Response;
 
-                this.logger.LogDebug(JsonConvert.SerializeObject(result));
+                if (log.LogContext != null)
+                {
+                    this.logger.Information(JsonConvert.SerializeObject(result), log.LogContext);
+                }
+                else
+                {
+                    this.logger.LogInformation(JsonConvert.SerializeObject(result));
+                }
             }
             catch (Exception ex)
             {
