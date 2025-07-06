@@ -6,6 +6,7 @@ namespace Light.Easy.Ds.BusinessLogic
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.Linq;
     using System.Net;
     using System.Net.Http;
@@ -338,6 +339,10 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             });
         }
+
+        public async Task<DigitalSignArchiveDTO> CancelOrder(Guid id) => await this.Cleanup(id, true);
+
+        public async Task<DigitalSignArchiveDTO> DeleteIdent(Guid id) => await this.Cleanup(id, false);
 
         /// <summary>
         /// Will create a new archive object.
@@ -846,62 +851,27 @@ namespace Light.Easy.Ds.BusinessLogic
                     dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
                 }
             }
+        }
 
-            // keep for now just in case 
-            //if (order.BrandId == BrandKeys.Vodafone || order.BrandId == BrandKeys.VodafoneBusiness)
-            //{
-            //    switch (order.ActivationType)
-            //    {
-            //        case EActivationType.bookService:
-            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_CUSTOMER_DATA.ToString();
+        private async Task<DigitalSignArchiveDTO> Cleanup(Guid id, bool orderOrIdent)
+        {
+            var entity = await this.LoadArchive(id);
 
-            //            break;
-            //        case EActivationType.actDefault:
-            //            if (cr == ECreditDebitType.prepaid)
-            //            {
-            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_REG.ToString();
-            //            }
-            //            else
-            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
+            this.logger.LogInformation($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
 
-            //            break;
-            //        case EActivationType.partnerCard:
-            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_ACTIVATION.ToString();
-            //            break;
-            //        case EActivationType.portDefault:
-            //        case EActivationType.belatedPorting:
-            //            if (cr == ECreditDebitType.prepaid)
-            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_CALLYA_PORTING.ToString();
-            //            else
-            //                dd.Identifier = EConfirmDocumentIdentifier.EPOS_PORTING.ToString();
+            var response = await this.api.RunLogAsync(new NetRequest()
+            {
+                Url = $"{this.options.ExternalSignerUrl}/{(orderOrIdent ? "cancelOrder" : "delIdentData")}/{entity.RemoteOrderId}",
+                Method = HttpMethod.Delete,
+                Headers = new Dictionary<string, string>()
+                {
+                    { Security.Authorization, this.options.AuthAttribute }
+                }
+            });
 
-            //            break;
-            //        case EActivationType.creditDebitChange:
-            //        case EActivationType.partnerCardPortation:
-            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_DC_TRANSITION.ToString();
+            this.logger.LogInformation($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", SignerService.GetLogContext(id.ToString()));
 
-            //            break;
-            //        case EActivationType.updateContract:
-            //        case EActivationType.vvlMitVfHardware:
-            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_PROLONGATION.ToString();
-
-            //            break;
-            //    }
-            //}
-            //else if (order.BrandId == BrandKeys.Dsl)
-            //{
-            //    switch (order.ActivationType)
-            //    {
-            //        case EActivationType.actDefault:
-            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_ACTIVATION.ToString();
-
-            //            break;
-            //        case EActivationType.portDefault:
-            //            dd.Identifier = EConfirmDocumentIdentifier.EPOS_FN_TRANSITION.ToString();
-
-            //            break;
-            //    }
-            //}
+            return entity;
         }
 
         /// <summary>

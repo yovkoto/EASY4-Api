@@ -298,6 +298,24 @@
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);
 
+        /// <summary>
+        /// Will trigger an cacnel api call on the remote side.
+        /// </summary>
+        /// <param name="id">Id of the order being canceled.</param>
+        /// <returns><see cref="BaseWrapperResponse"/>.</returns>
+        [HttpPut]
+        [Route("~/[controller]/cancel/{id}")]
+        public async Task<IActionResult> Cancel(Guid id) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.CancelOrder(id);
+
+                    return BaseWrapperResponse.Ok(a);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
         public async Task<IActionResult> Test(string id)
