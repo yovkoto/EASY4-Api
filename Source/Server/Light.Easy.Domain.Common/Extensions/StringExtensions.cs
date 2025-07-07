@@ -290,6 +290,21 @@
             return JsonConvert.DeserializeObject(cache, target);
         }
 
+        public static Dictionary<string, object?> ToDictionaryOfProps(this object source)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
+            return source
+                .GetType()
+                .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+                .Where(prop => prop.CanRead)
+                .ToDictionary(
+                    prop => prop.Name,
+                    prop => prop.GetValue(source, null)
+                );
+        }
+
         /// <summary>
         /// Will return the name of the current class and method.
         /// </summary>
