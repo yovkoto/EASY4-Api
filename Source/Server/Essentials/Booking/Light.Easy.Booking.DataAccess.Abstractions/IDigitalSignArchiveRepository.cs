@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Booking.DataAccess.Abstractions
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Data.DTO;
@@ -15,5 +16,7 @@
         Task<DigitalSignArchiveDTO> Load(Guid orderId);
 
         Task<DigitalSignArchiveDTO> Last(Guid orderId);
+
+        Task<IList<DigitalSignArchiveDTO>> GetOpen(Guid orderId);
     }
 }

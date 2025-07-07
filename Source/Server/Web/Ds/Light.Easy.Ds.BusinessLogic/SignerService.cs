@@ -269,6 +269,22 @@ namespace Light.Easy.Ds.BusinessLogic
             return res.ToArray();
         }
 
+        public async Task CancelPrevious(Guid orderId)
+        {
+            var all = await this.repo.GetOpen(orderId);
+
+            if (all.Count > 0)
+            {
+                foreach (var x in all)
+                {
+                    await this.CancelOrder(new CleanupModel() {
+                        OrderId = orderId,
+                        RemoteOrderId = x.RemoteOrderId
+                    });
+                }
+            }
+        }
+
         /// <summary>
         /// Will downolad all necesserry files, assign them to the order and deliver them.
         /// </summary>
@@ -452,7 +468,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
         public async Task<OrderDTO> Archive(ArchiveModel config)
         {
-            this.logger.Information($"Archive", SignerService.GetLogContext(config.OrderId.ToString()));
+            var lc = SignerService.GetLogContext(config.OrderId.ToString());
+
+            this.logger.Information($"Archive", lc);
 
             var entity = await this.LoadArchive(config.OrderId);
 
@@ -487,7 +505,8 @@ namespace Light.Easy.Ds.BusinessLogic
                     Url = $"{this.options.BridgeUrl}/save-file",
                     Method = HttpMethod.Post,
                     SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                    Data = body
+                    Data = body,
+                    LogContext = lc
                 });
             }
 
@@ -872,6 +891,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 if (orderOrIdent)
                 {
                     m.CancelDate = DateTime.Now;
+                    m.IsActive = false;
                 }
                 else
                 {

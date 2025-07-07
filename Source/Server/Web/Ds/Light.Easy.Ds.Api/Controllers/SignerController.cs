@@ -57,7 +57,9 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Signer Initiate called: {model.OrderId}");
+                    this.logger.Information($"Signer Initiate called: {model.OrderId}", SignerService.GetLogContext(model.OrderId));
+
+                    await this.signerService.CancelPrevious(Guid.Parse(model.OrderId));
 
                     model.FileCollection = JsonConvert.SerializeObject(model.Files);
 
