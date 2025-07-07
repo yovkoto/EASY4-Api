@@ -405,6 +405,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("DeleteDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("Downloaded")
                         .HasColumnType("datetime2");
 

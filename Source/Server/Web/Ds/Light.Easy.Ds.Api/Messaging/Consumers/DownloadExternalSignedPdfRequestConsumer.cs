@@ -6,7 +6,9 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
@@ -113,7 +115,7 @@
 
                         securityCheckFailed = responseJson.SecurityCheckFailed;
 
-                        this.logger.LogInformation($"getIdentData: {response.Raw}");
+                        this.logger.Information($"getIdentData: {response.Raw}", SignerService.GetLogContext(context.Message.Ref));
 
                         await this.repo.ModifyAsync(Guid.Parse(context.Message.Ref), context.Message.ExternalOderId, (d) =>
                         {

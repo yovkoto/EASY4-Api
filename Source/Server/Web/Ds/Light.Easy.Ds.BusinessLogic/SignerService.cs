@@ -436,10 +436,6 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var innerId = id;
 
-#if DEBUG
-            //innerId = Guid.Parse("bdee456f-f1ae-97dc-749c-1e7c7a843a0d");
-#endif
-
             var entity = await this.LoadArchive(innerId);
 
             var model = await this.PrepareArchive(innerId.ToString(), entity, true);
@@ -873,7 +869,14 @@ namespace Light.Easy.Ds.BusinessLogic
             });
 
             await this.repo.ModifyAsync(Guid.Empty, model.RemoteOrderId, (m) => {
-                m.CancelDate = DateTime.Now;
+                if (orderOrIdent)
+                {
+                    m.CancelDate = DateTime.Now;
+                }
+                else
+                {
+                    m.DeleteDate = DateTime.Now;
+                }
             });
 
             this.logger.Information($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", lc);
