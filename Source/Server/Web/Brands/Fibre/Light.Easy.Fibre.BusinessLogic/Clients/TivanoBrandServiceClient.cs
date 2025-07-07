@@ -125,8 +125,11 @@
 
         private async Task ProcessOrderAsync(OrderDTO order, OperationContext context, ProcessDTO process, OrderStatus status, ActivationOrderPrintResponseRaw pdfData, ActivationOrderPrintResponseRaw resFinal)
         {
+            var pdfName = GeneratePdfName(process, context.Principal.Identity.Name);
+            pdfData.PdfName = pdfName;
+
             resFinal.Pdf = pdfData.Pdf;
-            resFinal.PdfName = GeneratePdfName(process, context.Principal.Identity.Name);
+            resFinal.PdfName = pdfName;
 
             await SaveDocuments(order, context.Principal, pdfData);
 
