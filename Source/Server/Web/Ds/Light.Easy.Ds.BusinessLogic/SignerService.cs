@@ -129,6 +129,7 @@ namespace Light.Easy.Ds.BusinessLogic
         public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
             var pdfs = JsonConvert.DeserializeObject<List<DocumentDTO>>(await signStartRequest.FileCollection.Value);
+
             if (!Guid.TryParse(signStartRequest.OrderId, out Guid orderId))
             {
                 this.errorResponse.Error.Detail.Text = $"Ein Fehler ist bei Digitalen Unterschrift aufgetreten: OrderId is not a guid";
@@ -176,10 +177,10 @@ namespace Light.Easy.Ds.BusinessLogic
                 eSignPDF = this.ApplyStamping(signStartRequest, pdfs)
             };
 
-            foreach (var f in modelToSend.eSignPDF)
-            {
-                this.logger.LogDebug($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, JsonHelper.RawIndented));
-            }
+            //foreach (var f in modelToSend.eSignPDF)
+            //{
+            //    this.logger.LogDebug($"Stamping {f.Filename}:" + JsonConvert.SerializeObject(f.Stamping, JsonHelper.RawIndented));
+            //}
 
             NetResult response = null;
 
@@ -470,8 +471,6 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var lc = SignerService.GetLogContext(config.OrderId.ToString());
 
-            this.logger.Information($"Archive", lc);
-
             var entity = await this.LoadArchive(config.OrderId);
 
             if (entity.ConfirmDate.HasValue)
@@ -491,6 +490,8 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 archiveStrategy = config.Backup;
             }
+
+            this.logger.Information($"Archive {archiveStrategy}/{config.Backup}", lc);
 
             if (config.Backup.HasFlag(EDsBackups.Light) && archiveStrategy.HasFlag(EDsBackups.Light))
             {

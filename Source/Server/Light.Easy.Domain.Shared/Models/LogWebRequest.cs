@@ -46,7 +46,7 @@
 
         public string Url { get; set; }
 
-        public LogContextBase LogContext { get; set; }
+        public object LogContext { get; set; }
 
         public int GetSize()
         {
