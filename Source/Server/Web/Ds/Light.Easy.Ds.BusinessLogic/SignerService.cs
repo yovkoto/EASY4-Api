@@ -899,7 +899,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             });
 
-            this.logger.Information($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", lc);
+            this.logger.Warning($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", lc);
 
             return entity;
         }
