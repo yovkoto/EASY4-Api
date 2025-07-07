@@ -20,6 +20,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using System;
     using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
@@ -94,11 +95,6 @@
             this.logger.LogInformation($"AddDocuemnts by: {context.Principal.Identity.Name}");
 
             var res = await this.bookingService.AddDocumentsToOrderAsync(context.Unwrap());
-
-            res.Documents.ForEach(x =>
-            {
-                this.logger.Information($"Add document to order: {x.Name} -> {res.Id}", BookingService.GetLogContext(res.Id.ToString()));
-            });
 
             return res;
         },
@@ -188,7 +184,7 @@
             {
                 var model = context.GetModel();
 
-                this.logger.LogInformation($"Update Contract: {model.OrderId}");
+                this.logger.Information($"Update Contract: {JsonConvert.SerializeObject(model)}", BookingService.GetLogContext(model.OrderId.ToString()));
 
                 await this.bookingService.UpdateContract(model);
 

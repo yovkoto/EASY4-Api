@@ -30,6 +30,8 @@
             public const string Booking = "booking";
 
             public const string BrandApi = "brand-api";
+
+            public const string Api = "api";
         }
 
         public static class Security

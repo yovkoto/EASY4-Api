@@ -29,6 +29,7 @@
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using OfficeOpenXml;
@@ -61,6 +62,7 @@
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
         private readonly ITmFacade tmFacade;
+        private readonly ILogger<BookingService> logger;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -78,7 +80,8 @@
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
             IBus bus,
-            ITmFacade tmFacade)
+            ITmFacade tmFacade,
+            ILogger<BookingService> logger)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -93,6 +96,7 @@
             this.cache = cache;
             this.mongoService = mongoService;
             this.bus = bus;
+            this.logger = logger;
 
             this.epmCache = new GlobalEpmCache(this.cache);
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
@@ -493,12 +497,21 @@
                 context.Principal.Username,
                 model.Documents.Select(x => MappingProfile.MapperInstance.Map<Easy.Domain.Shared.Models.Document>(x)).ToList());
 
+            model.Documents.ForEach(x =>
+            {
+                this.logger.Information($"Add document to order: {x.Name} -> {model.Id}", BookingService.GetLogContext(model.Id.ToString()));
+            });
+
             return model;
         }
 
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
-            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
+            var doc = model.document;
+
+            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, doc.SingleToList());
+
+            this.logger.Information($"Add document to order: {doc.Name} -> {model.orderId}", BookingService.GetLogContext(model.orderId.ToString()));
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
