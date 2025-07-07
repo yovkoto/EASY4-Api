@@ -175,7 +175,7 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
+                    this.logger.Information($"Signer OnFinal: {orderId} {@ref}", SignerService.GetLogContext(@ref));
 
                     var a = await this.signerService.LoadArchive(Guid.Parse(@ref));
 
@@ -197,6 +197,8 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
+                    this.logger.Information($"Signer OnFinal: {id}", SignerService.GetLogContext(id.ToString()));
+
                     return BaseWrapperResponse.Ok(await this.signerService.Fetch(id));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
