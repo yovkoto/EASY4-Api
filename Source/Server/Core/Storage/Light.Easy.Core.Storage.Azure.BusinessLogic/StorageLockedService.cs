@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading.Tasks;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading.Tasks;
 
     public class StorageLockedService(IOptionsMonitor<BlobLockedStorageSettings> options, ILogger<IStorageService> logger)
         : StorageService(options, logger), IStorageService, ICommonStorageService, IStorageLockedService
@@ -37,7 +37,7 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError(ex, $"Error saving blob: {blobName} in container: {containerName}");
+                this.logger.LogError(ex, "Error saving blob: {BlobName} in container: {ContainerName}", blobName, containerName);
             }
 
             if (tags != null)
@@ -45,7 +45,7 @@
                 await blobClient.SetTagsAsync(tags);
             }
 
-            this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
+            this.logger.LogInformation("Saved blob: {BlobName} in container: {ContainerName} with size: {BytesLength} and contentType: {ContentType}", blobName, containerName, bytes.Length, contentType);
 
             return true;
         }
@@ -71,7 +71,6 @@
             // Fetch blobs matching the pattern
             List<string> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
 
-            Console.WriteLine("Matching Blobs:");
             foreach (var blob in matchingBlobs)
             {
                 Console.WriteLine(blob);
@@ -80,9 +79,9 @@
 
         private Task<BlobClient> CreateBlobClient(string containerName, string blobName)
         {
-            Uri blobUri = new($"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}");
+            Uri blobUri = new ($"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}");
 
-            BlobClient blobClient = new(blobUri);
+            BlobClient blobClient = new (blobUri);
 
             return Task.FromResult(blobClient);
         }
@@ -104,7 +103,7 @@
                 string blobName = blobItem.Name;
 
                 // Use pattern matching (you can enhance this logic for advanced patterns)
-                if (MatchesPattern(blobName, pattern))
+                if (this.MatchesPattern(blobName, pattern))
                 {
                     blobs.Add(blobName);
                 }
@@ -117,7 +116,7 @@
         {
             string regexPattern = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*") + "$";
 
-            return System.Text.RegularExpressions.Regex.IsMatch(blobName, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return System.Text.RegularExpressions.Regex.IsMatch(blobName, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromSeconds(10));
         }
     }
 }

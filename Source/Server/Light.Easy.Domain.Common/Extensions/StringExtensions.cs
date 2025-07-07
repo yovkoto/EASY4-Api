@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Common.Extensions
 {
-    using Newtonsoft.Json;
     using System;
     using System.Collections;
     using System.Collections.Generic;
@@ -9,6 +8,7 @@
     using System.Reflection;
     using System.Text;
     using System.Text.RegularExpressions;
+    using Newtonsoft.Json;
 
     public static class StringExtensions
     {
@@ -25,7 +25,7 @@
         {
             string regexPattern = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*") + "$";
 
-            return Regex.IsMatch(value, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return Regex.IsMatch(value, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromSeconds(10));
         }
 
 
