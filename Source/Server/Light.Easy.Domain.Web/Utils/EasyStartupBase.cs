@@ -292,6 +292,8 @@
                 });
             }
 
+            services.AddScoped<LogRequestTimingFilter>();
+
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
             .AddHttpContextAccessor()
@@ -300,6 +302,7 @@
                 options.Filters.Add(new AuthorizeFilter());
                 options.Filters.Add(new ModelValidationFilter());
                 options.Filters.Add(new OperationContextFilter());
+                options.Filters.AddService<LogRequestTimingFilter>();
             })
             .AddApplicationPart(globalControllers)
             .AddControllersAsServices()
