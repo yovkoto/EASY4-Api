@@ -62,7 +62,7 @@
                 Time = stopwatch?.ElapsedMilliseconds ?? -1
             };
 
-            this.logger.LogInformation($"Ingress: {$"{request.Scheme}://{request.Host}{request.Path}{request.QueryString}"}", c);
+            this.logger.Information($"Ingress: {$"{request.Scheme}://{request.Host}{request.Path}{request.QueryString}"}", c);
         }
     }
 }

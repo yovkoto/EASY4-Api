@@ -31,5 +31,7 @@
         Task<DigitalSignArchiveDTO> DeleteIdent(CleanupModel model);
 
         Task<DsCallbackModel> Fetch(Guid id);
+
+        Task CancelPrevious(Guid orderId);
     }
 }
