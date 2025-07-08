@@ -1554,6 +1554,7 @@ metadata:
     nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.tradelight.net,https://easy3.tradelight.net,https://easy4-ms.tradelight.net,https://bo3.tradelight.net,https://bo33.tradelight.net:3000,https://base.tradelight.net,http://localhost:5001,http://localhost:5002,http://localhost:5003,http://localhost:5004,http://localhost:5005,http://localhost:5006,http://localhost:5007,http://localhost:5008,http://localhost:5009,http://localhost:5010,http://localhost:5011,http://localhost:5012,http://localhost:5013,http://localhost:5014,http://localhost:5015,http://localhost:5016,http://localhost:5017,http://localhost:5018,https://localhost:5001,https://localhost:5002,https://localhost:5003,https://localhost:5004,https://localhost:5005,https://localhost:5006,https://localhost:5007,https://localhost:5008,https://localhost:5009,https://localhost:5010,https://localhost:5011,https://localhost:5012,https://localhost:5013,https://localhost:5014,https://localhost:5015,https://localhost:5016,https://localhost:5017,https://localhost:5018"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/cors-max-age: "1727000"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,X-SignalR-User-Agent"                                                    
     nginx.ingress.kubernetes.io/proxy-buffer-size: "256k"
 
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
@@ -1711,7 +1712,6 @@ spec:
                 name: easy4-epm
                 port:
                   name: web
-                  number: 5001
 
           - path: "/otelo/(.*)"
             pathType: Prefix
@@ -1720,7 +1720,6 @@ spec:
                 name: easy4-otelo
                 port:
                   name: web
-                  number: 5003
 
           - path: "/gate/(.*)"
             pathType: Prefix
@@ -1729,7 +1728,6 @@ spec:
                 name: easy4-gateway
                 port:
                   name: web
-                  number: 5005
 
           - path: "/osf/(.*)"
             pathType: Prefix
@@ -1738,7 +1736,6 @@ spec:
                 name: easy4-osf
                 port:
                   name: web
-                  number: 5006
 
           - path: "/log/(.*)"
             pathType: Prefix
@@ -1747,7 +1744,6 @@ spec:
                 name: easy4-log
                 port:
                   name: web
-                  number: 5007
 
           - path: "/cable/(.*)"
             pathType: ImplementationSpecific
@@ -1756,7 +1752,6 @@ spec:
                 name: easy4-cable
                 port:
                   name: web
-                  number: 5008
 
           - path: "/am/(.*)"
             pathType: Prefix
@@ -1765,7 +1760,6 @@ spec:
                 name: easy4-am
                 port:
                   name: web
-                  number: 5009
 
           - path: "/epos/(.*)"
             pathType: Prefix
@@ -1774,7 +1768,6 @@ spec:
                 name: easy4-epos
                 port:
                   name: web
-                  number: 5012
 
           - path: "/ds/(.*)"
             pathType: Prefix
@@ -1783,7 +1776,6 @@ spec:
                 name: easy4-ds
                 port:
                   name: web
-                  number: 5016
 
           - path: "/io/(.*)"
             pathType: Prefix
@@ -1792,7 +1784,6 @@ spec:
                 name: easy4-io
                 port:
                   name: web
-                  number: 5017
 
           - path: "/fibre/(.*)"
             pathType: Prefix
@@ -1801,7 +1792,6 @@ spec:
                 name: easy4-fibre
                 port:
                   name: web
-                  number: 5018
 
           - path: "/support/(.*)"
             pathType: Prefix
@@ -1810,7 +1800,6 @@ spec:
                 name: easy4-support
                 port:
                   name: web
-                  number: 5019
 
           - path: "/scim/(.*)"
             pathType: Prefix
@@ -1819,7 +1808,6 @@ spec:
                 name: easy4-scim
                 port:
                   name: web
-                  number: 5020
 
           - path: "/srg/(.*)"
             pathType: Prefix
@@ -1828,7 +1816,6 @@ spec:
                 name: easy4-srg
                 port:
                   name: web
-                  number: 5021
 
           - path: "/tm/(.*)"
             pathType: Prefix
@@ -1837,7 +1824,6 @@ spec:
                 name: tm-service
                 port:
                   name: web
-                  number: 8080
 
           - path: "/grafana/(.*)"
             pathType: Prefix
@@ -1845,7 +1831,6 @@ spec:
               service:
                 name: grafana-logging
                 port:
-                  name: web
                   number: 80
 
           - path: "/grafana"
@@ -1854,7 +1839,6 @@ spec:
               service:
                 name: grafana-logging
                 port:
-                  name: web
                   number: 80
 
           - path: "/kibana/(.*)"
@@ -1863,7 +1847,6 @@ spec:
               service:
                 name: kibana-logging
                 port:
-                  name: web
                   number: 5601
 
           - path: "/kibana"
@@ -1872,7 +1855,6 @@ spec:
               service:
                 name: kibana-logging
                 port:
-                  name: web
                   number: 5601
 
     - host: osf.tradelight.net
@@ -1885,7 +1867,6 @@ spec:
                 name: easy4-osf
                 port:
                   name: web
-                  number: 5006
 
     - host: cv.tradelight.net
       http:
