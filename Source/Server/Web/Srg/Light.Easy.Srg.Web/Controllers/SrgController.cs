@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Domain.Common.Context;
 using Light.Easy.Srg.Web.Hubs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
@@ -10,7 +11,7 @@ namespace Light.Easy.Srg.Web.Controllers
 {
 
     //TODO: Authorization
-    //[AllowAnonymous]
+    [AllowAnonymous]
 
     [ApiController]
     [Route("[controller]")]
