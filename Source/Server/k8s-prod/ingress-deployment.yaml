@@ -1523,6 +1523,7 @@ metadata:
     nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de,https://log.vf-easy.de,https://gate.vf-easy.de,https://otelo.vf-easy.de"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/cors-max-age: "1727000"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,X-SignalR-User-Agent"                                                    
 
     nginx.ingress.kubernetes.io/rewrite-target: /
     kubernetes.io/ingress.class: "nginx"
