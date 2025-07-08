@@ -1,16 +1,21 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
     using System;
+    using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Ds.Domain.Dtos;
@@ -20,15 +25,11 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Azure.Amqp.Framing;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using System.Linq;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
-    using Light.Easy.Domain.Shared.Attributes;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -56,7 +57,9 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Signer Initiate called: {model.OrderId}");
+                    this.logger.Information($"Signer Initiate called: {model.OrderId}", SignerService.GetLogContext(model.OrderId));
+
+                    await this.signerService.CancelPrevious(Guid.Parse(model.OrderId));
 
                     model.FileCollection = JsonConvert.SerializeObject(model.Files);
 
@@ -174,7 +177,7 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
+                    this.logger.Information($"Signer OnFinal: {orderId} {@ref}", SignerService.GetLogContext(@ref));
 
                     var a = await this.signerService.LoadArchive(Guid.Parse(@ref));
 
@@ -196,6 +199,8 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
+                    this.logger.Information($"Signer OnFinal: {id}", SignerService.GetLogContext(id.ToString()));
+
                     return BaseWrapperResponse.Ok(await this.signerService.Fetch(id));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
@@ -212,6 +217,8 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
+                    this.logger.Information($"Get archive", SignerService.GetLogContext(id));
+
                     return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
@@ -289,6 +296,25 @@
                 async () =>
                 {
                     var a = await this.signerService.Verify(model);
+
+                    return BaseWrapperResponse.Ok(a);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
+        /// <summary>
+        /// Will trigger an cacnel api call on the remote side.
+        /// </summary>
+        /// <param name="model"><see cref="CleanupModel"/>.</param>
+        /// <param name="id">Id of the order being canceled.</param>
+        /// <returns><see cref="BaseWrapperResponse"/>.</returns>
+        [HttpPut]
+        [Route("~/[controller]/cancel/{id}")]
+        public async Task<IActionResult> Cancel(CleanupModel model) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.CancelOrder(model);
 
                     return BaseWrapperResponse.Ok(a);
                 },

@@ -51,6 +51,10 @@
 
         public DateTime? ReceiveApi { get; set; }
 
+        public DateTime? CancelDate { get; set; }
+
+        public DateTime? DeleteDate { get; set; }
+
         [NotMapped]
         public EArchiveStatus Status { get { return (EArchiveStatus)this.StatusId; } set { this.StatusId = (int)value; } }
     }
