@@ -115,6 +115,8 @@ Configuration_Types					ALL				ALL													*		Ingress					Ingress					*					
 Ingress:Service_Name				ALL				easy4-[[[CONTAINER NAME]]]							*		temo-web				bo-service				*								*									cus-service			*					*		*						*					*		*												*			*						*									*									tm-service			kibana-logging			grafana-logging					*							*
 Ingress:Service_Name				PROD			easy4-[[[CONTAINER NAME]]]							*		temo-web				bo-service				*								*									cus-service			*					*		*						*					*		*												*			*						*									*									tm-service			kibana-logging			prometheus-grafana				*							*
 
+Ingress:Port_Type					ALL				Name:web											*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					Number					Number							*							*				
+
 Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)							*		/(.*)					/(.*)					*								/(.*)								/(.*)				*					*		*						/gate/(.*)			*		*												*			/						*									*									/tm/(.*)			/kibana/(.*),/kibana	/grafana/(.*),/grafana			*							*
 Ingress:Paths						STG				/[[[CONTAINER NAME]]]/(.*)							*		/(.*)					/(.*)					*								/(.*)								/cus/(.*)			*					*		*						/gate/(.*)			*		*												*			/						*									*									/tm/(.*)			/kibana/(.*),/kibana	/grafana/(.*),/grafana			*							*
 Ingress:Paths						PROD			/													*		/						/						*								/(.*)								/					*					*		*						*					*		*												*			*						*									*									/					*						*								*							*
