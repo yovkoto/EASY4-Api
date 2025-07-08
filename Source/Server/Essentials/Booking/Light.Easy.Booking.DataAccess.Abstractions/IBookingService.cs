@@ -24,7 +24,7 @@
 
         Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id);
 
-        Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context);
+        Task<OrderDocumentsDTO> AddDocumentsToOrderAsync(OperationContext context);
 
         Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder document);
 

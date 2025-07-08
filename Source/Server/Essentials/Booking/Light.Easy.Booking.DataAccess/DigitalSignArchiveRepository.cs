@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
 
@@ -27,7 +28,7 @@
             string idnowOrderId,
             Action<DigitalSignArchive> apply)
         {
-            var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByOrder(orderId);
+            var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByRemote(idnowOrderId);
 
             apply?.Invoke(d);
 
@@ -73,6 +74,12 @@
 
         public async Task<DigitalSignArchiveDTO> Last(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetActiveByOrder(orderId));
 
+        public async Task<IList<DigitalSignArchiveDTO>> GetOpen(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+                .Where(x => x.OrderId == orderId && x.CancelDate == null)
+                .OrderByDescending(x => x.CreateDate)
+                .Select(x => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(x))
+                .ToListAsync();
+
         public async Task<DigitalSignArchive> GetActiveByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
                 .Where(x => x.OrderId == orderId && x.IsActive == true)
                 .OrderByDescending(x => x.CreateDate)
@@ -83,6 +90,10 @@
         private async Task<DigitalSignArchive> GetByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
                 .Where(x => x.OrderId == orderId)
                 .FirstOrDefaultAsync();
+
+        private async Task<DigitalSignArchive> GetByRemote(string remoteOrderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+            .Where(x => x.RemoteOrderId == remoteOrderId)
+            .FirstOrDefaultAsync();
 
         private async Task<DigitalSignArchive> Create(DigitalSignArchiveDTO archive)
         {

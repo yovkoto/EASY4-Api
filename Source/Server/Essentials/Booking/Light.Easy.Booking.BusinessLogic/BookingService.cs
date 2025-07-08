@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
@@ -28,6 +29,7 @@
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.Logging;
     using MongoDB.Driver;
     using Newtonsoft.Json;
     using OfficeOpenXml;
@@ -60,6 +62,7 @@
         private readonly IBus bus;
         private readonly GlobalEpmCache epmCache;
         private readonly ITmFacade tmFacade;
+        private readonly ILogger<BookingService> logger;
 
         public BookingService(
             IBookingRepository bookingReposiotry,
@@ -77,7 +80,8 @@
             IDigitalSignArchiveRepository digitalSignArchiveRepository,
             ICache cache,
             IBus bus,
-            ITmFacade tmFacade)
+            ITmFacade tmFacade,
+            ILogger<BookingService> logger)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -92,6 +96,7 @@
             this.cache = cache;
             this.mongoService = mongoService;
             this.bus = bus;
+            this.logger = logger;
 
             this.epmCache = new GlobalEpmCache(this.cache);
             this.cmSupportCache = CmSupportCache.CreateInstance(this.cache, this.mongoService, this.configuration);
@@ -189,15 +194,7 @@
             return processDto;
         }
 
-        private bool Work(string prop, object o)
-        {
-            // if ("Products".Split(';').Contains(prop))
-            //    return false;
-            System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
-            this.bookingDbContext.Modify(o);
-
-            return true;
-        }
+        public static LogContextBase GetLogContext(string group) => new LogContextBase(Constants.LogEvents.Booking, group);
 
         public async Task<LinqFilterResponse> LinqFilter(ProcessFilterCriteria model)
         {
@@ -491,7 +488,7 @@
             return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
         }
 
-        public async Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context)
+        public async Task<OrderDocumentsDTO> AddDocumentsToOrderAsync(OperationContext context)
         {
             var model = context.Model as OrderDocumentsDTO;
 
@@ -500,12 +497,21 @@
                 context.Principal.Username,
                 model.Documents.Select(x => MappingProfile.MapperInstance.Map<Easy.Domain.Shared.Models.Document>(x)).ToList());
 
-            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+            model.Documents.ForEach(x =>
+            {
+                this.logger.Information($"Add document to order: {x.Name} -> {model.Id}", BookingService.GetLogContext(model.Id.ToString()));
+            });
+
+            return model;
         }
 
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
-            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, model.document.SingleToList());
+            var doc = model.document;
+
+            var o = await this.orderRepository.AddDocuments(model.orderId, model.username, doc.SingleToList());
+
+            this.logger.Information($"Add document to order: {doc.Name} -> {model.orderId}", BookingService.GetLogContext(model.orderId.ToString()));
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
@@ -1065,6 +1071,16 @@
             }
 
             return forRemoval;
+        }
+
+        private bool Work(string prop, object o)
+        {
+            // if ("Products".Split(';').Contains(prop))
+            //    return false;
+            System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
+            this.bookingDbContext.Modify(o);
+
+            return true;
         }
     }
 }
