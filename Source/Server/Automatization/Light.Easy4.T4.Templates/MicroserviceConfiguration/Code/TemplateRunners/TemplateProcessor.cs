@@ -63,16 +63,32 @@ public class TemplateProcessor
             var readinessSettings = msConfigInfo.ReadinessProbeSettings;
 
             var port = msConfigInfo.Port;
-            var hasPort = port.HasValue;
+            var portType = ingressSettings.PortType;
+            var pt = portType.Trim();
+
+            var ingressPortConfigStr = string.Empty;
+
+            const string namedPortIndicator = "Name";
+
+            if (pt.ToLower().StartsWith(namedPortIndicator.ToLowerInvariant()))
+            {
+                var portName = pt.Split([":"], StringSplitOptions.RemoveEmptyEntries)[1];
+
+                ingressPortConfigStr = $"                  name: {portName}";
+            }
+            else if (pt.ToLower() == "Number".ToLower())
+            {
+                ingressPortConfigStr = $"                  number: {port}";
+            }
 
             var msSpecificReplacements = new Dictionary<string, string>()
             {
-                { "INGRESS PORT NUMBER", hasPort ? "\r\n                  number: [[[PORT]]]" : string.Empty },
+                { "INGRESS PORT CONFIG", ingressPortConfigStr },
                 { "CONTAINER URL", msConfigInfo.ContainerURL },
                 { "INGRESS PATH TYPE", ingressSettings.PathType },
                 { "INGRESS SERVICE NAME", ingressSettings.ServiceName },
                 { "API C# ApiProject PATH", msConfigInfo.ApiProject },
-                { "REPLICAS", msConfigInfo.Replicas.ToString() },                
+                { "REPLICAS", msConfigInfo.Replicas.ToString() },
                 { "MEMORY MI", msConfigInfo.MemoryMi.ToString() },
                 { "DATA MOUNT PATH", msConfigInfo.DataMountPath },
                 { "READINESS FAILURE THRESHOLD", readinessSettings.FailureThreshold.ToString() },
@@ -80,7 +96,7 @@ public class TemplateProcessor
 
                  //These come last so a replacement of a placeholder with another with a value is possible.
                 { "CONTAINER NAME", msConfigInfo.ContainerName },
-                { "PORT", hasPort ? port.ToString() : string.Empty }
+                { "PORT", port.HasValue ? port.ToString() : string.Empty }
             };
 
             foreach (var pair in msSpecificReplacements)

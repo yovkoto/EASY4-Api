@@ -1712,7 +1712,6 @@ spec:
                 name: easy4-epm
                 port:
                   name: web
-                  number: 5001
 
           - path: "/otelo/(.*)"
             pathType: Prefix
@@ -1721,7 +1720,6 @@ spec:
                 name: easy4-otelo
                 port:
                   name: web
-                  number: 5003
 
           - path: "/gate/(.*)"
             pathType: Prefix
@@ -1730,7 +1728,6 @@ spec:
                 name: easy4-gateway
                 port:
                   name: web
-                  number: 5005
 
           - path: "/osf/(.*)"
             pathType: Prefix
@@ -1739,7 +1736,6 @@ spec:
                 name: easy4-osf
                 port:
                   name: web
-                  number: 5006
 
           - path: "/log/(.*)"
             pathType: Prefix
@@ -1748,7 +1744,6 @@ spec:
                 name: easy4-log
                 port:
                   name: web
-                  number: 5007
 
           - path: "/cable/(.*)"
             pathType: ImplementationSpecific
@@ -1757,7 +1752,6 @@ spec:
                 name: easy4-cable
                 port:
                   name: web
-                  number: 5008
 
           - path: "/am/(.*)"
             pathType: Prefix
@@ -1766,7 +1760,6 @@ spec:
                 name: easy4-am
                 port:
                   name: web
-                  number: 5009
 
           - path: "/epos/(.*)"
             pathType: Prefix
@@ -1775,7 +1768,6 @@ spec:
                 name: easy4-epos
                 port:
                   name: web
-                  number: 5012
 
           - path: "/ds/(.*)"
             pathType: Prefix
@@ -1784,7 +1776,6 @@ spec:
                 name: easy4-ds
                 port:
                   name: web
-                  number: 5016
 
           - path: "/io/(.*)"
             pathType: Prefix
@@ -1793,7 +1784,6 @@ spec:
                 name: easy4-io
                 port:
                   name: web
-                  number: 5017
 
           - path: "/fibre/(.*)"
             pathType: Prefix
@@ -1802,7 +1792,6 @@ spec:
                 name: easy4-fibre
                 port:
                   name: web
-                  number: 5018
 
           - path: "/support/(.*)"
             pathType: Prefix
@@ -1811,7 +1800,6 @@ spec:
                 name: easy4-support
                 port:
                   name: web
-                  number: 5019
 
           - path: "/scim/(.*)"
             pathType: Prefix
@@ -1820,7 +1808,6 @@ spec:
                 name: easy4-scim
                 port:
                   name: web
-                  number: 5020
 
           - path: "/srg/(.*)"
             pathType: Prefix
@@ -1829,7 +1816,6 @@ spec:
                 name: easy4-srg
                 port:
                   name: web
-                  number: 5021
 
           - path: "/tm/(.*)"
             pathType: Prefix
@@ -1838,7 +1824,6 @@ spec:
                 name: tm-service
                 port:
                   name: web
-                  number: 8080
 
           - path: "/grafana/(.*)"
             pathType: Prefix
@@ -1846,7 +1831,6 @@ spec:
               service:
                 name: grafana-logging
                 port:
-                  name: web
                   number: 80
 
           - path: "/grafana"
@@ -1855,7 +1839,6 @@ spec:
               service:
                 name: grafana-logging
                 port:
-                  name: web
                   number: 80
 
           - path: "/kibana/(.*)"
@@ -1864,7 +1847,6 @@ spec:
               service:
                 name: kibana-logging
                 port:
-                  name: web
                   number: 5601
 
           - path: "/kibana"
@@ -1873,7 +1855,6 @@ spec:
               service:
                 name: kibana-logging
                 port:
-                  name: web
                   number: 5601
 
     - host: osf.tradelight.net
@@ -1886,7 +1867,6 @@ spec:
                 name: easy4-osf
                 port:
                   name: web
-                  number: 5006
 
     - host: cv.tradelight.net
       http:
