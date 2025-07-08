@@ -2,7 +2,9 @@
 {
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Shared.Error;
     using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     public static class LogExtension
     {
@@ -20,7 +22,9 @@
 
         public static void Context<T>(this ILogger<T> me, ELogLevel level, string message, object context)
         {
-            using (me.BeginScope(context.ToDictionaryOfProps()))
+            var ctx = context ?? new { };
+
+            using (me.BeginScope(ctx.ToDictionaryOfProps()))
             {
                 switch (level)
                 {

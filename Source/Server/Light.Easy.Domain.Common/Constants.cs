@@ -143,6 +143,8 @@
                 public const string InvalidApiResponse = "99d0000005-{0}";
 
                 public const string UnsupportedEnvironment = "99x0000006-400";
+
+                public const string LogContextMissing = "99x0000007-500";
             }
 
             public static class Brand
