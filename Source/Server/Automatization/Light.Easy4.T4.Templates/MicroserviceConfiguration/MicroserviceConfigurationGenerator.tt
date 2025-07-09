@@ -117,16 +117,17 @@ Ingress:Service_Name				PROD			easy4-[[[CONTAINER NAME]]]							*		temo-web				b
 
 Ingress:Port_Type					ALL				Name:web											*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					Number					Number							*							*				
 
-Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)							*		/(.*)					/(.*)					*								/(.*)								/(.*)				*					*		*						/gate/(.*)			*		*												*			/						*									*									/tm/(.*)			/kibana/(.*),/kibana	/grafana/(.*),/grafana			*							*
+Ingress:Hosts						INT				easy4-ms.tradelight.net								*		base.tradelight.net		bo3.tradelight.net		*								*									cv.tradelight.net	*					*		*						*					*		easy4-ms.tradelight.net,osf.tradelight.net		*			*						*									*									*					*						*								*							*
+Ingress:Hosts						STG				easy4stage-ms.vf-easy.de							*		basestage.vf-easy.de	bo-stage.vf-easy.de		*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
+Ingress:Hosts						PROD			Per container:[[[CONTAINER NAME]]].vf-easy.de		*		*						bo.vf-easy.de			*								*									*					sign.vf-easy.de		*		*						gate.vf-easy.de		*		*												*			easy4-sso.vf-easy.de	*									*									tm.vf-easy.de		kibana.vf-easy.de		grafana.vf-easy.de				*							*
+
+Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)							*		/(.*)					/(.*)					*								/(.*)								/(.*)				*					*		*						/gate/(.*)			*		/osf/(.*)|/(.*)									*			/						*									*									/tm/(.*)			/kibana/(.*),/kibana	/grafana/(.*),/grafana			*							*
 Ingress:Paths						STG				/[[[CONTAINER NAME]]]/(.*)							*		/(.*)					/(.*)					*								/(.*)								/cus/(.*)			*					*		*						/gate/(.*)			*		*												*			/						*									*									/tm/(.*)			/kibana/(.*),/kibana	/grafana/(.*),/grafana			*							*
 Ingress:Paths						PROD			/													*		/						/						*								/(.*)								/					*					*		*						*					*		*												*			*						*									*									/					*						*								*							*
 
 Ingress:Path_Type					ALL				Prefix												*		*						*						ImplementationSpecific			*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
 Ingress:Path_Type					PROD			Prefix												*		*						*						Prefix							*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
 																												 						 																							 																																								 																						 						
-Ingress:Hosts						INT				easy4-ms.tradelight.net								*		base.tradelight.net		bo3.tradelight.net		*								*									cv.tradelight.net	*					*		*						*					*		easy4-ms.tradelight.net,osf.tradelight.net		*			*						*									*									*					*						*								*							*
-Ingress:Hosts						STG				easy4stage-ms.vf-easy.de							*		basestage.vf-easy.de	bo-stage.vf-easy.de		*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
-Ingress:Hosts						PROD			Per container:[[[CONTAINER NAME]]].vf-easy.de		*		*						bo.vf-easy.de			*								*									*					sign.vf-easy.de		*		*						gate.vf-easy.de		*		*												*			easy4-sso.vf-easy.de	*									*									tm.vf-easy.de		kibana.vf-easy.de		grafana.vf-easy.de				*							*
 
 Container:URL						LOCAL			http://localhost:[[[PORT]]]							*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							https://api-local.tradelight.net/																												 						 																							 																																						 																																											
 Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://easy3.tradelight.net/r/e4/

@@ -7,7 +7,7 @@ using System.Threading;
 <#+
 public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 {
-    private Dictionary<string, List<MicroserviceConfigurationInfo>> hosts 
+    private Dictionary<string, List<MicroserviceConfigurationInfo>> hosts
         = new Dictionary<string, List<MicroserviceConfigurationInfo>>();
 
     public override string TemplateSubDirectory { get; } = "Ingress";
@@ -57,6 +57,7 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
                 //This is a prime candidate for refactoring -> once the TemplateProcessor is being refactored, it
                 //should be handled by the resulting code.
                 ownHost = ownHost.Replace("[[[CONTAINER NAME]]]", config.ContainerName);
+                config.IngressSettings.Hosts[0] = ownHost;
 
                 EnsureHost(ownHost);
                 hosts[ownHost].Add(config);
@@ -82,7 +83,11 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
             foreach (var cfg in perHostMicroServicesConfigs)
             {
-                foreach (var path in cfg.IngressSettings.Paths)
+                var hostIndex = Array.IndexOf(cfg.IngressSettings.Hosts, host);
+                var hostPaths = cfg.IngressSettings.Paths[hostIndex];
+                var hostPathsCount = hostPaths.Length;
+
+                foreach (var path in hostPaths)
                 {
                     var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);
 
@@ -91,7 +96,6 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
                     hostConfigSection.AddRange(renderedMicroserviceConfig);
                 }
-
             }
 
             var hostSectionProcessor = new TemplateProcessor(
