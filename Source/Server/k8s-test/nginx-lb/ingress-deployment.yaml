@@ -1860,7 +1860,7 @@ spec:
     - host: osf.tradelight.net
       http:
         paths:
-          - path: "/osf/(.*)"
+          - path: "/(.*)"
             pathType: Prefix
             backend:
               service:
