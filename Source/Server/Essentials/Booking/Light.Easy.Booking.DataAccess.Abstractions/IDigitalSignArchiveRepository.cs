@@ -17,6 +17,8 @@
 
         Task<DigitalSignArchiveDTO> Last(Guid orderId);
 
+        Task<DigitalSignArchive> GetByRemote(string remoteOrderId);
+
         Task<IList<DigitalSignArchiveDTO>> GetOpen(Guid orderId);
     }
 }

@@ -19,6 +19,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
