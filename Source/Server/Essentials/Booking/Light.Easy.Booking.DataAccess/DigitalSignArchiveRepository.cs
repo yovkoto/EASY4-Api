@@ -76,7 +76,10 @@
 
         public async Task<DigitalSignArchiveDTO> Last(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetActiveByOrder(orderId));
 
-        public async Task<DigitalSignArchive> GetByRemote(string remoteOrderId) => MappingProfile.MapperInstance.Map<DigitalSignArchive>(await this.GetByRemoteInner(remoteOrderId));
+        public async Task<DigitalSignArchive> GetByRemote(string remoteOrderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+                .Where(x => x.RemoteOrderId == remoteOrderId)
+                .OrderByDescending(x => x.CreateDate)
+                .FirstOrDefaultAsync();
 
         public async Task<IList<DigitalSignArchiveDTO>> GetOpen(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
                 .Where(x => x.OrderId == orderId && x.CancelDate == null)
