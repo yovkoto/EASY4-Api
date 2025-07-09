@@ -8,10 +8,6 @@ using IO = System.IO;
 
 namespace Light.Easy.Srg.Web.Controllers
 {
-
-    //TODO: Authorization
-    //[AllowAnonymous]
-
     [ApiController]
     [Route("[controller]")]
     public class SrgController : Controller
@@ -97,13 +93,6 @@ namespace Light.Easy.Srg.Web.Controllers
         }
 
         [HttpPost]
-        [Route("/SendPesho")]
-        public async void SendMessageToPesho(string message)
-        {
-            await HubProvider.PeshoSender.SendMessage("Admin to Pesho Hub!!!", message);
-        }
-
-        [HttpPost]
         [Route("/SendGosho")]
         public async void SendMessageToGosho(string message)
         {
@@ -115,7 +104,7 @@ namespace Light.Easy.Srg.Web.Controllers
         {
             var result = new
             {
-                Pesho = HubProvider.PeshoSender.Connections,
+                Availability = HubProvider.AvailabillitySender.Connections,
                 Gosho = HubProvider.GoshoSender.Connections
             };
 
