@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.BusinessLogic.Helpers;
     using Light.Easy.Web.Support.BusinessLogic.Services;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -34,6 +35,7 @@
             services
                 .AddHttpClient()
                 .AddHttpContextAccessor()
+                .AddTransient<BearerTokenHandler>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<IOrderRepository, OrderRepository>()

@@ -27,6 +27,11 @@
         public ArgsSettings Args { get; set; }
     }
 
+    public class ArgsSettings
+    {
+        public List<ConfigureSettings> configure { get; set; }
+    }
+
     public class ConfigureSettings
     {
         public string Name { get; set; }
