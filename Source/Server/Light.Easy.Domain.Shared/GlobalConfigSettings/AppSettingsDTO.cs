@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.GlobalConfigSettings
 {
-    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Shared.GlobalConfigSettings.DsConfigSettings;
     using Light.Easy.Domain.Shared.GlobalConfigSettings.EposConfigSettings;
     using Light.Easy.Domain.Shared.GlobalConfigSettings.OsfConfigSettings;
