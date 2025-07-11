@@ -193,12 +193,10 @@
         {
             target.Documents ??= new List<DocumentDTO>();
 
-            string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{res.PdfName}";
-
             await bus.Publish<IBlobFileUploadRequest>(new
             {
                 ContainerName = BlobContainerNames.Contracts,
-                BlobName = fileName,
+                BlobName = res.PdfName,
                 ContentType = "application/pdf",
                 Data = res.Pdf
             });
