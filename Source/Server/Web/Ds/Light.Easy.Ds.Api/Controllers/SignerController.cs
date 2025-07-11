@@ -1,9 +1,14 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
@@ -11,6 +16,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
     using Light.Easy.Ds.Domain.Constants;
     using Light.Easy.Ds.Domain.Dtos;
@@ -23,9 +29,6 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -55,7 +58,9 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Signer Initiate called: {model.OrderId}");
+                    this.logger.Information($"Signer Initiate called: {model.OrderId}", SignerService.GetLogContext(model.OrderId));
+
+                    await this.signerService.CancelPrevious(Guid.Parse(model.OrderId));
 
                     model.FileCollection = JsonConvert.SerializeObject(model.Files);
 
@@ -173,16 +178,29 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
-                    this.logger.LogInformation($"Signer OnFinal: {orderId} {@ref}");
+                    this.logger.Information($"Signer OnFinal: {orderId} {@ref}", SignerService.GetLogContext(@ref));
 
-                    var a = await this.signerService.LoadArchive(Guid.Parse(@ref));
+                    var a = await this.signerService.LoadArchive(orderId);
 
                     if (a == null)
                     {
                         return BaseWrapperResponse.NotFound(ApiError.CreateInstance(ErrorCodes.Container.Ds.OnFinalOrderNotFound, $"Order not found {@ref}"));
                     }
 
-                    await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+                    // only if it's the active order
+                    if (a.IsActive == true)
+                    {
+                        await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+                    }
+                    else
+                    {
+                        // the callback is for an order which is no more active => remove all on the remote side.
+                        await this.signerService.DeleteIdent(new CleanupModel()
+                        {
+                            OrderId = a.OrderId,
+                            RemoteOrderId = a.RemoteOrderId
+                        });
+                    }
 
                     return BaseWrapperResponse.Ok(new { OrderId = @ref });
                 },
@@ -195,6 +213,8 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
+                    this.logger.Information($"Signer OnFinal: {id}", SignerService.GetLogContext(id.ToString()));
+
                     return BaseWrapperResponse.Ok(await this.signerService.Fetch(id));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
@@ -211,6 +231,8 @@
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
                 async () =>
                 {
+                    this.logger.Information($"Get archive", SignerService.GetLogContext(id));
+
                     return BaseWrapperResponse.Ok(await this.signerService.PrepareArchive(id));
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
@@ -288,6 +310,25 @@
                 async () =>
                 {
                     var a = await this.signerService.Verify(model);
+
+                    return BaseWrapperResponse.Ok(a);
+                },
+                new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
+                null);
+
+        /// <summary>
+        /// Will trigger an cacnel api call on the remote side.
+        /// </summary>
+        /// <param name="model"><see cref="CleanupModel"/>.</param>
+        /// <param name="id">Id of the order being canceled.</param>
+        /// <returns><see cref="BaseWrapperResponse"/>.</returns>
+        [HttpPut]
+        [Route("~/[controller]/cancel/{id}")]
+        public async Task<IActionResult> Cancel(CleanupModel model) =>
+            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync<BaseWrapperResponse, OperationContext>(
+                async () =>
+                {
+                    var a = await this.signerService.CancelOrder(model);
 
                     return BaseWrapperResponse.Ok(a);
                 },

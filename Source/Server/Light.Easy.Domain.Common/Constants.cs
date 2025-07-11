@@ -23,6 +23,17 @@
             public const string CurrencyUnit = "€";
         }
 
+        public static class LogEvents
+        {
+            public const string DS = "ds";
+
+            public const string Booking = "booking";
+
+            public const string BrandApi = "brand-api";
+
+            public const string Api = "api";
+        }
+
         public static class Security
         {
             public const string XToken = "X-Token";
@@ -132,6 +143,8 @@
                 public const string InvalidApiResponse = "99d0000005-{0}";
 
                 public const string UnsupportedEnvironment = "99x0000006-400";
+
+                public const string LogContextMissing = "99x0000007-500";
             }
 
             public static class Brand
