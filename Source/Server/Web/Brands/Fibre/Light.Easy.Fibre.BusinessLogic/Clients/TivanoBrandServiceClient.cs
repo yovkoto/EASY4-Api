@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Clients
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
@@ -21,9 +24,6 @@
     using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -126,7 +126,7 @@
         private async Task ProcessOrderAsync(OrderDTO order, OperationContext context, ProcessDTO process, OrderStatus status, ActivationOrderPrintResponseRaw pdfData, ActivationOrderPrintResponseRaw resFinal)
         {
             var pdfName = GeneratePdfName(process, context.Principal.Identity.Name);
-            pdfData.PdfName = pdfName;
+            pdfData.PdfName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{pdfName}"; //added datetime because in database full name is with Date_
 
             resFinal.Pdf = pdfData.Pdf;
             resFinal.PdfName = pdfName;
@@ -144,7 +144,7 @@
 
         private static string GeneratePdfName(ProcessDTO process, string userName)
         {
-            return $"{DateTime.Now:yyyyMMddHHmmss}_{ContainerContext.Current.Configuration.AppKey}-{process.Current.ActivationType}-{userName}-{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            return $"{ContainerContext.Current.Configuration.AppKey}-{process.Current.ActivationType}-{userName}-{DateTime.Now:yyyyMMddHHmmss}.pdf";
         }
 
         // maybe we will have
