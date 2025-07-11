@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Fibre.BusinessLogic.Clients
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
@@ -126,7 +129,7 @@
         private async Task ProcessOrderAsync(OrderDTO order, OperationContext context, ProcessDTO process, OrderStatus status, ActivationOrderPrintResponseRaw pdfData, ActivationOrderPrintResponseRaw resFinal)
         {
             var pdfName = GeneratePdfName(process, context.Principal.Identity.Name);
-            pdfData.PdfName = pdfName;
+            pdfData.PdfName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{pdfName}"; //added datetime because in database full name is with Date_
 
             resFinal.Pdf = pdfData.Pdf;
             resFinal.PdfName = pdfName;
@@ -198,7 +201,7 @@
             await bus.Publish<IBlobFileUploadRequest>(new
             {
                 ContainerName = BlobContainerNames.Contracts,
-                BlobName = fileName,
+                BlobName = res.PdfName,
                 ContentType = "application/pdf",
                 Data = res.Pdf
             });
