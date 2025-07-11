@@ -32,6 +32,8 @@
             this.ConfigureServicesBase(services);
 
             services
+                .AddHttpClient()
+                .AddHttpContextAccessor()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<IOrderRepository, OrderRepository>()
@@ -44,7 +46,9 @@
                 .AddScoped<IDigitalSignArchiveRepository, DigitalSignArchiveRepository>()
                 .AddScoped<IBookingService, BookingService>()
                 .AddScoped<ITmDataService, TmDataService>() //TODO: Deprecate
-                .AddScoped<IBrandApiService, BrandApiService>();
+                .AddScoped<IBrandApiService, BrandApiService>()
+                .AddScoped<IBrandApiService, BrandApiService>()
+                .AddScoped<ISettingsAggregatorService, SettingsAggregatorService>();
 
             TrnManagerServiceClient.InjectDependencies(services);
         }
