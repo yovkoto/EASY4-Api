@@ -1,5 +1,9 @@
 ﻿namespace Light.Easy.Booking.DataAccess
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common.Extensions;
@@ -7,9 +11,6 @@
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     public class DigitalSignArchiveRepository : EntityFrameworkReadWriteRepository<DigitalSignArchive, DbContext>, IDigitalSignArchiveRepository
     {
