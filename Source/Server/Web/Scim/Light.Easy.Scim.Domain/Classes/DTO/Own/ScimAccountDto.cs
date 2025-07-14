@@ -55,9 +55,6 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
         [JsonPropertyName("locked")]
         public bool? Locked { get; set; }  // Optional
 
-        [JsonPropertyName("password")]
-        public string Password { get; set; }  // Optional
-
         [EmailAddress]
         [JsonPropertyName("email")]
         public string Email { get; set; }  // Optional
@@ -88,10 +85,5 @@ namespace Light.Easy.Scim.Domain.Classes.DTO.Own
 
         [JsonPropertyName("department")]
         public string Department { get; set; }  // Optional
-
-        [AlteringNotAllowed]
-        [JsonPropertyName("groups")]
-        public List<string> Groups { get; set; }
-
     }
 }

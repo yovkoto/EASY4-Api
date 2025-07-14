@@ -10,7 +10,7 @@
 
     public class AccountPropertyProcessor
     {
-        private static string validGroupsOperationName = nameof(ScimAccountDto.Groups).ToLower();
+        private static string validGroupsOperationName = nameof(ScimAccountWithGroupsDto.Groups).ToLower();
 
         private readonly IAccountService accountService;
 

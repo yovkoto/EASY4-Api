@@ -2,14 +2,11 @@
 <#@ assembly name="System.Runtime" #>
 <#@ assembly name="System.Reflection" #>
 <#@ assembly name="System.Core" #>
-<#@ assembly name="Web\Scim\Light.Easy.Scim.Domain\bin\Debug\net8.0\Light.Easy.Scim.Domain.dll" #>
 <#@ import namespace="System.Linq" #>
 <#@ import namespace="System.Text" #>
 <#@ import namespace="System.Collections.Generic" #>
 <#@ import namespace="Microsoft.CSharp" #>
 <#@ import namespace="System.CodeDom" #>
-<#@ import namespace="Light.Easy.Scim.Domain.Classes.DTO.Own" #>
-<#@ import namespace="Light.Easy.Scim.Domain.Classes.Attributes" #>
 <#@ output extension=".cs" #>
 // THE .CS FILE IS AUTO-GENERATED. DO NOT CHANGE IT!
 // Edit the .TT file & right-click on it -> "Run Custom Tool" in Visual Studio for changes to take effect. (CTRL+S might also work sometimes.)
@@ -42,14 +39,20 @@ dependentAssembly>
 #>
 public enum AccountProperties
 {<#     
+   const string dtoNamespace = "Light.Easy.Scim.Domain.Classes.DTO.Own";
+   const string attributesNamespace = "Light.Easy.Scim.Domain.Classes.Attributes";
+
     var codeProvider = new CSharpCodeProvider(new Dictionary<string, string> { { "CompilerVersion", "v4.0" } });
 
-    var t = typeof(ScimAccountDto); 
+    var assemblyBytes = System.IO.File.ReadAllBytes(@"Web\Scim\Light.Easy.Scim.Domain\bin\Debug\net8.0\Light.Easy.Scim.Domain.dll");
+    var assembly = System.Reflection.Assembly.Load(assemblyBytes);
+
+    var t = assembly.GetType($"{dtoNamespace}.ScimAccountDto", true); 
     var props = 
                 t
                 .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
-                .Where(p => !p.IsDefined(typeof(AlteringNotAllowedAttribute), true));
-    var statusFlagProperties = props.Where(p => p.IsDefined(typeof(AccountStatusFlagAttribute), true));
+                .Where(p => !p.IsDefined(assembly.GetType($"{attributesNamespace}.AlteringNotAllowedAttribute"), true));
+    var statusFlagProperties = props.Where(p => p.IsDefined(assembly.GetType($"{attributesNamespace}.AccountStatusFlagAttribute"), true));
 
     WriteLine("");
     foreach(var p in props)
@@ -106,7 +109,7 @@ public class PropertySetter
         else if (pType == typeof(bool?))
         {#>
                 var current<#=currentPropertyName#> = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);<#
-           if (currentProperty.IsDefined(typeof(AccountStatusFlagAttribute), true))
+           if (currentProperty.IsDefined(assembly.GetType($"{attributesNamespace}.AccountStatusFlagAttribute"), true))
            {#>
                 
                 var previous<#=currentPropertyName#> = dto.<#=currentPropertyName#>;
@@ -114,18 +117,20 @@ public class PropertySetter
 
                 if (previous<#=currentPropertyName#> == true && current<#=currentPropertyName#> == false)
                 {<#
-                    var flagToRaiseAttribute =  
-                        (
-                            (StatusWhenChangedToFalseFlagAttribute)Attribute
-                            .GetCustomAttribute(currentProperty, typeof(StatusWhenChangedToFalseFlagAttribute))
-                        );
+                    var flagToRaiseAttribute = Attribute.GetCustomAttribute(currentProperty, assembly.GetType($"{attributesNamespace}.StatusWhenChangedToFalseFlagAttribute"));
 
                     if (flagToRaiseAttribute == null)
                     {
                         throw new Exception("StatusWhenChangedToFalseFlagAttribute missing on DTO property."); 
                     }
 
-                    var flagToRaiseName = flagToRaiseAttribute.StatusWhenChangedToFalsePropertyName;
+                    var typeOfFTRA = flagToRaiseAttribute.GetType();
+                    var prop =
+                            typeOfFTRA
+                            .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+                            .Where(p => p.Name == "StatusWhenChangedToFalsePropertyName").First();        
+
+                    var flagToRaiseName = prop.GetValue(flagToRaiseAttribute);
 #>
 
                     dto.<#=flagToRaiseName#> = true;
