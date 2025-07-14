@@ -74,14 +74,14 @@ public class AccountService : IAccountService
                         .ThenInclude(x => x.AccessRight);
     }
 
-    public async Task<ScimAccountDto> GetAccountByIdAsync(string uId)
+    public async Task<ScimAccountWithGroupsDto> GetAccountByIdAsync(string uId)
     {
         var result = await BaseSelectAccountPredicate().Where(x => x.U_ID == uId).FirstOrDefaultAsync();
 
         return result.FromEntity();
     }
 
-    public async Task<List<ScimAccountDto>> GetAllAccountsAsync()
+    public async Task<List<ScimAccountWithGroupsDto>> GetAllAccountsAsync()
     {
         var allEntities = await BaseSelectAccountPredicate().ToListAsync();
 
@@ -90,7 +90,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<ScimServiceResponse> CreateAccountAsync(ScimAccountDto dto)
+    public async Task<ScimServiceResponse> CreateAccountAsync(ScimAccountWithPasswordDto dto)
     {
         try
         {
@@ -192,7 +192,6 @@ public class AccountService : IAccountService
             account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
             account.STATUS = statusEnum.GetEnumString();
             account.LOCKED = dto.Locked ?? account.LOCKED;
-            account.PASSWORD = dto.Password ?? account.PASSWORD;
             account.EMAIL = dto.Email ?? account.EMAIL;
             account.PhoneNumber = dto.PhoneNumber ?? account.PhoneNumber;
             account.MANAGER = dto.Manager ?? account.MANAGER;

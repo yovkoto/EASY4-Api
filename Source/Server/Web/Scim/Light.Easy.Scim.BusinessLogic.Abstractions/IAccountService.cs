@@ -7,11 +7,11 @@
 
     public interface IAccountService
     {
-        Task<List<ScimAccountDto>> GetAllAccountsAsync();
+        Task<List<ScimAccountWithGroupsDto>> GetAllAccountsAsync();
 
-        Task<ScimAccountDto> GetAccountByIdAsync(string uId);
+        Task<ScimAccountWithGroupsDto> GetAccountByIdAsync(string uId);
 
-        Task<ScimServiceResponse> CreateAccountAsync(ScimAccountDto dto);
+        Task<ScimServiceResponse> CreateAccountAsync(ScimAccountWithPasswordDto dto);
 
         Task<ScimServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto);
 
