@@ -31,10 +31,10 @@ namespace Light.Easy.Scim.BusinessLogic
             return status.ToString().ToLower();
         }
 
-        public static ScimAccountDto FromEntity(this ScimAccount scimAccount)
+        public static ScimAccountWithGroupsDto FromEntity(this ScimAccount scimAccount)
         {
             var result =
-                new ScimAccountDto
+                new ScimAccountWithGroupsDto
                 {
                     U_ID = scimAccount.U_ID,
                     ExternalId = scimAccount.EXTERNAL_ID,
@@ -48,7 +48,6 @@ namespace Light.Easy.Scim.BusinessLogic
                     Disabled = scimAccount.STATUS == GetEnumString(AccountStatuses.Disabled),
                     Deleted = scimAccount.STATUS == GetEnumString(AccountStatuses.Deleted),
                     Locked = scimAccount.LOCKED,
-                    Password = scimAccount.PASSWORD,
                     Email = scimAccount.EMAIL,
                     PhoneNumber = scimAccount.PhoneNumber,
                     Manager = scimAccount.MANAGER,

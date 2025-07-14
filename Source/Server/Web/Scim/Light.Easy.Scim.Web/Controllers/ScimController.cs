@@ -54,13 +54,6 @@
             }
         }
 
-        [SwaggerOperation("Retrieve a single account.", Tags = [RetrievalTag])]
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetAccountById(string id)
-        {
-            return await GetAccountByIdInner(id);
-        }
-
         [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
         [HttpGet]
         public async Task<IActionResult> GetAllAccounts()
@@ -83,7 +76,7 @@
 
         [SwaggerOperation("Create an account.", Tags = [CreationTag])]
         [HttpPost]
-        public async Task<IActionResult> CreateAccount([FromBody] ScimAccountDto account)
+        public async Task<IActionResult> CreateAccount([FromBody] ScimAccountWithPasswordDto account)
         {
             try
             {
