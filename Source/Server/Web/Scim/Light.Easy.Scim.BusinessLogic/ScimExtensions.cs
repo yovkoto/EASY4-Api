@@ -36,6 +36,7 @@ namespace Light.Easy.Scim.BusinessLogic
             var result =
                 new GetAccountDto
                 {                    
+                    Id = scimAccount.U_ID,
                     ExternalId = scimAccount.EXTERNAL_ID,
                     UserName = scimAccount.USER_ID,
                     FirstName = scimAccount.FIRST_NAME,
