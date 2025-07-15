@@ -13,7 +13,7 @@
 
         Task<ScimAccount> GetAccountByIdAsync(string uId);
 
-        Task<ScimServiceResponse> CreateAccountAsync(CreateAccountRequest dto);
+        Task<string> CreateAccountAsync(CreateAccountRequest dto);
 
         Task<ScimServiceResponse> UpdateAccountAsync(string uId, UpdateAccountRequest dto);
 

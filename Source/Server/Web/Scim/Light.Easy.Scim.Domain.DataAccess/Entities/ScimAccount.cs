@@ -35,9 +35,8 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
         [MaxLength(255)]
         public string USER_TYPE { get; set; }
 
-        [Required]       
-        public bool ACTIVE { get; set; }
-        
+        public bool? ACTIVE { get; set; } // Nullable, optional boolean
+
         public bool? LOCKED { get; set; }  // Nullable, optional boolean
 
         public bool? DELETED { get; set; } // Soft deletion, if neededed

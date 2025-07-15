@@ -12,5 +12,8 @@
         protected override Type HandledException { get; } = typeof(Exception);
 
         protected override int StatusCode => StatusCodes.Status500InternalServerError;
+
+        //Handle everything.
+        protected override bool IgnoreException(Exception exception) => false;
     }
 }

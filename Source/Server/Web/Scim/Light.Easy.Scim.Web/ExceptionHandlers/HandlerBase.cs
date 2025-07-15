@@ -15,6 +15,8 @@
         protected abstract Type HandledException { get; }
         protected abstract int StatusCode { get; }
 
+        protected virtual bool IgnoreException(Exception exception) => (exception.GetType() != HandledException);
+
         public HandlerBase(ILogger<HandlerBase> logger)
         {
             _logger = logger;
@@ -22,7 +24,7 @@
 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
-            if (exception.GetType() != HandledException)
+            if (this.IgnoreException(exception))
             {
                 return false;
             }

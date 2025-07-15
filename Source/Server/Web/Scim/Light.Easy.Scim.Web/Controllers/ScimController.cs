@@ -59,14 +59,8 @@
         public async Task<IActionResult> CreateAccount([FromBody] CreateAccountRequest account)
         {
             var result = await accountService.CreateAccountAsync(account);
-            if (result.Success)
-            {
-                return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
-            }
-            else
-            {
-                return BadRequest(new { detail = result.ErrorDetail });
-            }
+
+            return Created(string.Empty, new { id = result });
         }
 
         [SwaggerOperation("Update an account.", Tags = [UpdateTag])]
@@ -103,12 +97,11 @@
         [SwaggerOperation("Change a single account property.", Tags = [UpdateTag])]
         [HttpPatch]
         [Route("{id}")]
-        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string uId, [FromBody] AccountAlterationRequest alterationDto)
+        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationRequest alterationDto)
         {
+            var account = await accountService.GetAccountByIdAsync(id);
 
-            var account = await accountService.GetAccountByIdAsync(uId);
-
-            var processor = new AccountPropertyProcessor(accountService, account, uId);
+            var processor = new AccountPropertyProcessor(accountService, account, id);
 
             await processor.ApplyAsync(alterationDto);
 

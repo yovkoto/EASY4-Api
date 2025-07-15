@@ -62,7 +62,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<ScimServiceResponse> CreateAccountAsync(CreateAccountRequest dto)
+    public async Task<string> CreateAccountAsync(CreateAccountRequest dto)
     {
 
         bool externalIdExists = await context.Account
@@ -102,12 +102,7 @@ public class AccountService : IAccountService
         context.Account.Add(entity);
         await context.SaveChangesAsync();
 
-        return new ScimServiceResponse
-        {
-            Success = true,
-            CreatedId = entity.U_ID,
-            CreatedName = entity.USER_ID
-        };
+        return entity.U_ID;
     }
 
     private async Task<ScimAccount> GetScimAccountByUId(string uId)
