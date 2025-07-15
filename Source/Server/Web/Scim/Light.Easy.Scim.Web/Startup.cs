@@ -49,5 +49,7 @@ public class Startup : EasyStartupBase
         });
 
         services.AddExceptionHandler<NotFoundHandler>();
+        services.AddExceptionHandler<DuplicateHandler>();
+        services.AddExceptionHandler<GenericHandler>();
     }
 }

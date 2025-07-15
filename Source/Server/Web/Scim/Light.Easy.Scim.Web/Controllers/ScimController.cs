@@ -70,21 +70,14 @@
         [HttpPost]
         public async Task<IActionResult> CreateAccount([FromBody] ScimAccountWithPasswordDto account)
         {
-            try
+            var result = await accountService.CreateAccountAsync(account);
+            if (result.Success)
             {
-                var result = await accountService.CreateAccountAsync(account);
-                if (result.Success)
-                {
-                    return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
-                }
-                else
-                {
-                    return BadRequest(new { detail = result.ErrorDetail });
-                }
+                return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
             }
-            catch (Exception ex)
+            else
             {
-                return BadRequest(new { detail = ex.ToDetailedString() });
+                return BadRequest(new { detail = result.ErrorDetail });
             }
         }
 
