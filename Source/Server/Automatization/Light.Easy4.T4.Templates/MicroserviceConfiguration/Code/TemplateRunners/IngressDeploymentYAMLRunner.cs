@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Threading;
 
 <#+
@@ -39,6 +40,10 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
 
         var uniqueHosts = allMicroservicesConfigs.SelectMany(x => x.IngressSettings.Hosts).Distinct();
 
+
+        var httpCors = new List<string>();
+        var httpsCors = new List<string>();
+
         foreach (var config in allMicroservicesConfigs)
         {
             if (!config.MustApplyConfiguration(ConfigurationTypes.Ingress))
@@ -46,7 +51,15 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
                 continue;
             }
 
-            var microserviceHosts = config.IngressSettings.Hosts;
+            var configIngressSettings = config.IngressSettings;
+
+            if (configIngressSettings.AddLocalhostToCORS)
+            {
+                httpCors.Add($"http://localhost:{config.Port}");
+                httpsCors.Add($"https://localhost:{config.Port}");
+            }
+
+            var microserviceHosts = configIngressSettings.Hosts;
 
             const string containerHasOwnHostMarker = "Per container:";
             var containerOwnHostConfig = microserviceHosts.SingleOrDefault(x => x.StartsWith(containerHasOwnHostMarker));
@@ -57,7 +70,7 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
                 //This is a prime candidate for refactoring -> once the TemplateProcessor is being refactored, it
                 //should be handled by the resulting code.
                 ownHost = ownHost.Replace("[[[CONTAINER NAME]]]", config.ContainerName);
-                config.IngressSettings.Hosts[0] = ownHost;
+                configIngressSettings.Hosts[0] = ownHost;
 
                 EnsureHost(ownHost);
                 hosts[ownHost].Add(config);
@@ -91,7 +104,12 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
                 {
                     var processor = new TemplateProcessor(perMicroserviceTemplateFileName, cfg);
 
-                    processor.ApplyValues(new Dictionary<string, string>() { { "INGRESS PATH", path } });
+                    processor.ApplyValues(
+                                            new Dictionary<string, string>() {
+                                                                                { "INGRESS PATH", path }
+                                                                             }
+                                          );
+
                     var renderedMicroserviceConfig = processor.Apply();
 
                     hostConfigSection.AddRange(renderedMicroserviceConfig);
@@ -119,6 +137,14 @@ public class IngressDeploymentYAMLRunner : TemplateRunnerBase
                                                                 microserviceConfigurationInfo: null,
                                                                 hostedServicesSections
                                                            );
+
+
+        masterTemplateProcessor.ApplyValues(new Dictionary<string, string>()
+        {
+            { "HTTP:LOCALHOST:PORT", string.Join(",", httpCors) },
+            { "HTTPS:LOCALHOST:PORT", string.Join(",", httpsCors) }
+        });
+
         masterTemplateProcessor.ApplyAndSaveTo(envConfig.IngressDeploymentDestination);
 
     }
