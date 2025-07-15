@@ -596,6 +596,13 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <returns><see cref="DigitalSignArchiveDTO"/>.</returns>
         public async Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId) => await this.repo.Last(orderId);
 
+        /// <summary>
+        /// Will deliver the DS entity by unique remoteid.
+        /// </summary>
+        /// <param name="remoteOrderId">The guid of the order being processed.</param>
+        /// <returns><see cref="DigitalSignArchiveDTO"/>.</returns>
+        public async Task<DigitalSignArchiveDTO> LoadArchive(string remoteOrderId) => await this.repo.GetByRemote(remoteOrderId);
+
         public async Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId)
         {
             var o = await this.repo.Load(orderId);
