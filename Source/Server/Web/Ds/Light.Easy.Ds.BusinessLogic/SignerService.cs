@@ -22,6 +22,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -456,22 +457,6 @@ namespace Light.Easy.Ds.BusinessLogic
 
                 var archive = this.ArchiveRemote(model.Order, model);
 
-                //var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
-                //        new ApiRequest
-                //        {
-                //            Url = this.options.ArchiveUrl,
-                //            Method = HttpMethod.Post,
-                //            NoBrandRelatedRequest = true,
-                //            SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                //            Model = model,
-                //            ModelReduced = model.CleanSessionFiles(),
-                //            Headers = new Dictionary<string, string>
-                //            {
-                //                { HttpHeaders.UserAgent, General.EasyPortal },
-                //                { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
-                //            }
-                //        }, kid);
-
                 if (archive.Ok)
                 {
                     this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(new ApiRequest
@@ -516,6 +501,13 @@ namespace Light.Easy.Ds.BusinessLogic
             return response;
         }
 
+        /// <summary>
+        /// Will trigger archive to be uploaded either to PARES for vf etc or gigabeam for DSL2.
+        /// </summary>
+        /// <param name="order"><see cref="OrderDTO"/>.</param>
+        /// <param name="model"><see cref="Archive"/>.</param>
+        /// <returns><see cref="IApiResponse{T}"/>.</returns>
+        /// <exception cref="EasyException">If wrong brand then <see cref="ErrorCodes.Container.Ds.WrongBrand"/> exception.</exception>
         private IApiResponse<OrderDTO> ArchiveRemote(
             OrderDTO order,
             Domain.Model.Archive model)
@@ -538,9 +530,9 @@ namespace Light.Easy.Ds.BusinessLogic
 
             var storage = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.Storage).First();
 
-            IApiResponse<OrderDTO> res = null;
+            IApiResponse<DummyStringDTO> res = null;
 
-            foreach (var f in model.SesssionFiles.Where(x => x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.contractTv))
+            foreach (var f in model.SesssionFiles.Where(x => x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.contractTv || x.Type == EDocumentType.sepa))
             {
                 List<Light.Easy.Domain.Shared.Models.Document> docs = new List<Easy.Domain.Shared.Models.Document>()
                 {
@@ -553,7 +545,7 @@ namespace Light.Easy.Ds.BusinessLogic
                 var post = new
                 {
                     StorageDocumentType = (int)EStorageDocumentType.Share,
-                    ContainerName = $"{Constants.BlobContainerNames.VfSftp}{Defaults.DefaultKeyValueSeparator}{Constants.BlobContainerNames.Archive}",
+                    ContainerName = $"{Constants.BlobContainerNames.VfSftp}{Defaults.DefaultKeyValueSeparator}{Constants.BlobContainerNames.OneDMS}",
                     BlobName = $"fhs-{DateTime.Now.ToString(Defaults.GigabeamArchiveTimestamp)}{(f.Type == EDocumentType.contractTv ? "-tv" : string.Empty)}{Light.Easy.Domain.Common.Constants.FileExtension.DotZip}",
                     ContentType = HttpContentType.ApplicationJson,
                     DataX = ZipUtility.CreateZipFromBase64Pdfs(docs),
@@ -561,7 +553,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     IsArchive = true
                 };
 
-                res = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
+                res = this.apiService.Run<ApiResponse<DummyStringDTO>, DummyStringDTO>(
                     new ApiRequest
                     {
                         Url = NetPath.Combine(storage.Url, "document/upload"),
@@ -579,7 +571,7 @@ namespace Light.Easy.Ds.BusinessLogic
                     }, Guid.NewGuid());
             }
 
-            return res;
+            return new ApiResponse<OrderDTO>() { Data = order, Ok = res.Ok, Error = res.Error };
         }
 
         private IApiResponse<OrderDTO> ArchivePares(OrderDTO order, Domain.Model.Archive model) => this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(

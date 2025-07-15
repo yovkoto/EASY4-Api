@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.Domain
 {
+    using MassTransit;
+
     public static class Constants
     {
         public static class BlobContainerNames
@@ -19,12 +21,13 @@
 
             public const string StaticFiles = "static";
             public const string IoNba = "io-nba";
-            public const string elearning = "elearning";
+            public const string Elearning = "elearning";
 
             public const string IdNow = "idnow";
 
             public const string VfSftp = "vodafone-sftp";
             public const string Archive = "archive";
+            public const string OneDMS = "OneDMS";
             public const string ArchiveContracts = "contracts";
             public const string ArchiveDocuments = "documents";
 
