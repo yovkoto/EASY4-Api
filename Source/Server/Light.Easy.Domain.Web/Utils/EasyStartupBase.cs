@@ -572,7 +572,15 @@
                 ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
             });
 
-            app.UseExceptionMiddleware();
+            // SCIM, for example, uses it's own exception handling (VF want specific error structure)
+            if (ContainerContext.Current.Configuration.Global.HasOwnExceptionHandling)
+            {
+                app.UseExceptionHandler(_ => { });
+            }
+            else
+            {
+                app.UseExceptionMiddleware();
+            }
 
             if (!env.IsProduction())
             {

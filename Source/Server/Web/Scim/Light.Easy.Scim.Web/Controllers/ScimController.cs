@@ -37,21 +37,13 @@
 
         private async Task<IActionResult> GetAccountByIdInner(string id)
         {
-            try
+            var account = await accountService.GetAccountByIdAsync(id);
+            if (account == null)
             {
-                var account = await accountService.GetAccountByIdAsync(id);
-                if (account == null)
-                {
-                    return NotFound($"No account found with ID '{id}'.");
-                }
+                return NotFound($"No account found with ID '{id}'.");
+            }
 
-                return Ok(account);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
-                return generalErrorResult;
-            }
+            return Ok(account);
         }
 
         [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
@@ -132,38 +124,31 @@
         [Route("{id}")]
         public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationRequest alterationDto)
         {
-            try
+
+            var getAccountResult = await GetAccountByIdInner(id);
+
+            if (getAccountResult is OkObjectResult ok)
             {
-                var getAccountResult = await GetAccountByIdInner(id);
+                var value = ok.Value;
 
-                if (getAccountResult is OkObjectResult ok)
+                if (value is ScimAccountDto account)
                 {
-                    var value = ok.Value;
+                    var processor = new AccountPropertyProcessor(accountService, account);
 
-                    if (value is ScimAccountDto account)
+                    var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
+
+                    if (updateAccountEntityInDB)
                     {
-                        var processor = new AccountPropertyProcessor(accountService, account);
-
-                        var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
-
-                        if (updateAccountEntityInDB)
-                        {
-                            return await UpdateAccount(id, processor.Dto);
-                        }
-
-                        return Ok();
+                        return await UpdateAccount(id, processor.Dto);
                     }
 
-                    return StatusCode(500, $"Unexpected DAL return type: {value.GetType().Name}.");
+                    return Ok();
                 }
 
-                return getAccountResult;
+                return StatusCode(500, $"Unexpected DAL return type: {value.GetType().Name}.");
             }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, $"Failed to alter account: {ex.Message}");
-                return generalErrorResult;
-            }
+
+            return getAccountResult;
         }
 
         [SwaggerOperation("Delete an account.", Tags = [DeleteTag])]

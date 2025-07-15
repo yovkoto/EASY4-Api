@@ -4,6 +4,7 @@ using Light.Easy.Scim.Domain.Classes.DTO.Own;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
 using Light.Easy.Scim.Domain.Enumerations;
+using Light.Easy.Scim.Domain.Exceptions;
 using Light.Easy.Web.Scim.DataAccess;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
@@ -77,6 +78,11 @@ public class AccountService : IAccountService
     public async Task<ScimAccountWithGroupsDto> GetAccountByIdAsync(string uId)
     {
         var result = await BaseSelectAccountPredicate().Where(x => x.U_ID == uId).FirstOrDefaultAsync();
+
+        if (result == null)
+        {
+            throw new NotFoundException("Account not found.");
+        }
 
         return result.FromEntity();
     }
