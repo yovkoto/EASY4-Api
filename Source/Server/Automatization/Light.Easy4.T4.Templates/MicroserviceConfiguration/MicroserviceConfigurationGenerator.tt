@@ -127,7 +127,8 @@ Ingress:Paths						PROD			/													*		/						/						*								/(.*)								/
 
 Ingress:Path_Type					ALL				Prefix												*		*						*						ImplementationSpecific			*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
 Ingress:Path_Type					PROD			Prefix												*		*						*						Prefix							*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
-																												 						 																							 																																								 																						 						
+	
+Ingress:Add_Localhost_To_CORS		ALL				true												*		false					false					*								*									false				*					*		*						*					*		*												*			false					*									*									false				false					false							false						*									
 
 Container:URL						LOCAL			http://localhost:[[[PORT]]]							*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							https://api-local.tradelight.net/																												 						 																							 																																						 																																											
 Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://easy3.tradelight.net/r/e4/

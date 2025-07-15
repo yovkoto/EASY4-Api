@@ -249,6 +249,10 @@ public static class ConfigurationBuilder
                                 msConfigInfo.IngressSettings.PathType = valueForContainerStr;
                                 break;
 
+                            case "Ingress:Add_Localhost_To_CORS":
+                                msConfigInfo.IngressSettings.AddLocalhostToCORS = bool.Parse(valueForContainerStr);
+                                break;
+
                             case "Replicas":
                                 msConfigInfo.Replicas = int.Parse(valueForContainerStr);
                                 break;
