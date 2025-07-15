@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Models;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Models;
 
     public class EasyConfiguration
     {
@@ -18,6 +18,8 @@
             public TransactionManagerConfiguration TransactionManager { get; set; }
 
             public SrgConfiguration SRG { get; set; }
+
+            public bool HasOwnExceptionHandling { get; set; }
 
             public List<EasyConnection> Interfaces { get; set; }
         }

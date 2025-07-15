@@ -4,22 +4,25 @@
     using Light.Easy.Scim.Domain.Classes;
     using Light.Easy.Scim.Domain.Classes.DTO.Own;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
+    using Light.Easy.Scim.Domain.DataAccess.Entities;
     using Light.Easy.Scim.Domain.Enumerations;
     using System;
     using System.Threading.Tasks;
 
     public class AccountPropertyProcessor
     {
-        private static string validGroupsOperationName = nameof(ScimAccountWithGroupsDto.Groups).ToLower();
+        private static string validGroupsOperationName = nameof(GetAccountDto.Groups).ToLower();
 
         private readonly IAccountService accountService;
 
-        public ScimAccountDto Dto { get; }
+        private readonly string uId;
+        public ScimAccount Dto { get; }
 
-        public AccountPropertyProcessor(IAccountService accountService, ScimAccountDto dto)
+        public AccountPropertyProcessor(IAccountService accountService, ScimAccount dto, string uId)
         {
             this.accountService = accountService;
             this.Dto = dto;
+            this.uId = uId;
         }
 
         private void ValidateAddRemoveProperty(PropertyValue pv)
@@ -35,7 +38,7 @@
         {
             ValidateAddRemoveProperty(pv);
 
-            await accountService.GrantAccessRight(this.Dto.U_ID, pv.Value);
+            await accountService.GrantAccessRight(this.uId, pv.Value);
         }
 
         //TODO: Extend this in case there are other list properties besides the groups.
@@ -43,7 +46,7 @@
         {
             ValidateAddRemoveProperty(pv);
 
-            await accountService.RevokeAccessRight(this.Dto.U_ID, pv.Value);
+            await accountService.RevokeAccessRight(this.uId, pv.Value);
         }
 
         private void Replace(PropertyValue pv)
@@ -53,7 +56,7 @@
             propSetter.SetProperty(pv);
         }
 
-        public async Task<bool> ApplyAsync(AccountAlterationRequest alterationDto)
+        public async Task ApplyAsync(AccountAlterationRequest alterationDto)
         {
             var pv = PropertyValue.FromDto(alterationDto);
 
@@ -69,12 +72,10 @@
 
                 case AlterationTypes.Replace:
                     this.Replace(pv);
-                    return true;
+                    break;
 
                 default: throw new ArgumentException("Operation type not supported.");
             }
-
-            return false;
         }
     }
 }

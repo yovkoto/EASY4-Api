@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Scim.BusinessLogic;
     using Light.Easy.Scim.BusinessLogic.Abstractions;
-    using Light.Easy.Scim.Domain.Classes.DTO.Own;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -35,25 +34,6 @@
             this.logger = logger;
         }
 
-        private async Task<IActionResult> GetAccountByIdInner(string id)
-        {
-            try
-            {
-                var account = await accountService.GetAccountByIdAsync(id);
-                if (account == null)
-                {
-                    return NotFound($"No account found with ID '{id}'.");
-                }
-
-                return Ok(account);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, $"Error retrieving account with ID '{id}'.");
-                return generalErrorResult;
-            }
-        }
-
         [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
         [HttpGet]
         public async Task<IActionResult> GetAllAccounts()
@@ -76,29 +56,16 @@
 
         [SwaggerOperation("Create an account.", Tags = [CreationTag])]
         [HttpPost]
-        public async Task<IActionResult> CreateAccount([FromBody] ScimAccountWithPasswordDto account)
+        public async Task<IActionResult> CreateAccount([FromBody] CreateAccountRequest account)
         {
-            try
-            {
-                var result = await accountService.CreateAccountAsync(account);
-                if (result.Success)
-                {
-                    return Created(string.Empty, new { id = result.CreatedId, name = result.CreatedName });
-                }
-                else
-                {
-                    return BadRequest(new { detail = result.ErrorDetail });
-                }
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { detail = ex.ToDetailedString() });
-            }
+            var result = await accountService.CreateAccountAsync(account);
+
+            return Created(string.Empty, new { id = result });
         }
 
         [SwaggerOperation("Update an account.", Tags = [UpdateTag])]
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
+        public async Task<IActionResult> UpdateAccount(string id, [FromBody] UpdateAccountRequest account)
         {
             try
             {
@@ -132,38 +99,13 @@
         [Route("{id}")]
         public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationRequest alterationDto)
         {
-            try
-            {
-                var getAccountResult = await GetAccountByIdInner(id);
+            var account = await accountService.GetAccountByIdAsync(id);
 
-                if (getAccountResult is OkObjectResult ok)
-                {
-                    var value = ok.Value;
+            var processor = new AccountPropertyProcessor(accountService, account, id);
 
-                    if (value is ScimAccountDto account)
-                    {
-                        var processor = new AccountPropertyProcessor(accountService, account);
+            await processor.ApplyAsync(alterationDto);
 
-                        var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
-
-                        if (updateAccountEntityInDB)
-                        {
-                            return await UpdateAccount(id, processor.Dto);
-                        }
-
-                        return Ok();
-                    }
-
-                    return StatusCode(500, $"Unexpected DAL return type: {value.GetType().Name}.");
-                }
-
-                return getAccountResult;
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, $"Failed to alter account: {ex.Message}");
-                return generalErrorResult;
-            }
+            return Ok();
         }
 
         [SwaggerOperation("Delete an account.", Tags = [DeleteTag])]
