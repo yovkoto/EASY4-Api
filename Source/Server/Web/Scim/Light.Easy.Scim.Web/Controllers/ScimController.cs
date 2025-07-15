@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Scim.BusinessLogic;
     using Light.Easy.Scim.BusinessLogic.Abstractions;
-    using Light.Easy.Scim.Domain.Classes.DTO.Own;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -35,17 +34,6 @@
             this.logger = logger;
         }
 
-        private async Task<IActionResult> GetAccountByIdInner(string id)
-        {
-            var account = await accountService.GetAccountByIdAsync(id);
-            if (account == null)
-            {
-                return NotFound($"No account found with ID '{id}'.");
-            }
-
-            return Ok(account);
-        }
-
         [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
         [HttpGet]
         public async Task<IActionResult> GetAllAccounts()
@@ -68,7 +56,7 @@
 
         [SwaggerOperation("Create an account.", Tags = [CreationTag])]
         [HttpPost]
-        public async Task<IActionResult> CreateAccount([FromBody] ScimAccountWithPasswordDto account)
+        public async Task<IActionResult> CreateAccount([FromBody] CreateAccountRequest account)
         {
             var result = await accountService.CreateAccountAsync(account);
             if (result.Success)
@@ -83,7 +71,7 @@
 
         [SwaggerOperation("Update an account.", Tags = [UpdateTag])]
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateAccount(string id, [FromBody] ScimAccountDto account)
+        public async Task<IActionResult> UpdateAccount(string id, [FromBody] UpdateAccountRequest account)
         {
             try
             {
@@ -115,33 +103,21 @@
         [SwaggerOperation("Change a single account property.", Tags = [UpdateTag])]
         [HttpPatch]
         [Route("{id}")]
-        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string id, [FromBody] AccountAlterationRequest alterationDto)
+        public async Task<IActionResult> AlterSingleAccountProperty([FromRoute] string uId, [FromBody] AccountAlterationRequest alterationDto)
         {
 
-            var getAccountResult = await GetAccountByIdInner(id);
+            var account = await accountService.GetAccountByIdAsync(uId);
 
-            if (getAccountResult is OkObjectResult ok)
+            var processor = new AccountPropertyProcessor(accountService, account, uId);
+
+            var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
+
+            if (updateAccountEntityInDB)
             {
-                var value = ok.Value;
-
-                if (value is ScimAccountDto account)
-                {
-                    var processor = new AccountPropertyProcessor(accountService, account);
-
-                    var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
-
-                    if (updateAccountEntityInDB)
-                    {
-                        return await UpdateAccount(id, processor.Dto);
-                    }
-
-                    return Ok();
-                }
-
-                return StatusCode(500, $"Unexpected DAL return type: {value.GetType().Name}.");
+                return await UpdateAccount(uId, processor.Dto);
             }
 
-            return getAccountResult;
+            return Ok();
         }
 
         [SwaggerOperation("Delete an account.", Tags = [DeleteTag])]

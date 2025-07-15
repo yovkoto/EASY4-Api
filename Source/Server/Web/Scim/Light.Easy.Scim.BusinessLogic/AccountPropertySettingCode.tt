@@ -11,10 +11,9 @@
 // THE .CS FILE IS AUTO-GENERATED. DO NOT CHANGE IT!
 // Edit the .TT file & right-click on it -> "Run Custom Tool" in Visual Studio for changes to take effect. (CTRL+S might also work sometimes.)
 
-// Actually... DO NOT EDIT EITHER IF POSSIBLE.
-
 using Light.Easy.Scim.Domain.Classes;
 using Light.Easy.Scim.Domain.Classes.DTO.Own;
+using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using System;
 
 <#
@@ -47,7 +46,7 @@ public enum AccountProperties
     var assemblyBytes = System.IO.File.ReadAllBytes(@"Web\Scim\Light.Easy.Scim.Domain\bin\Debug\net8.0\Light.Easy.Scim.Domain.dll");
     var assembly = System.Reflection.Assembly.Load(assemblyBytes);
 
-    var t = assembly.GetType($"{dtoNamespace}.ScimAccountDto", true); 
+    var t = assembly.GetType($"{dtoNamespace}.Requests.UpdateAccountRequest", true); 
     var props = 
                 t
                 .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
@@ -63,9 +62,9 @@ public enum AccountProperties
 
 public class PropertySetter
 {
-    private readonly ScimAccountDto dto;
+    private readonly UpdateAccountRequest dto;
 
-    public PropertySetter(ScimAccountDto dto)
+    public PropertySetter(UpdateAccountRequest dto)
     {
         this.dto = dto;
     }

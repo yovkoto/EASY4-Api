@@ -1,10 +1,9 @@
 ﻿// THE .CS FILE IS AUTO-GENERATED. DO NOT CHANGE IT!
 // Edit the .TT file & right-click on it -> "Run Custom Tool" in Visual Studio for changes to take effect. (CTRL+S might also work sometimes.)
 
-// Actually... DO NOT EDIT EITHER IF POSSIBLE.
-
 using Light.Easy.Scim.Domain.Classes;
 using Light.Easy.Scim.Domain.Classes.DTO.Own;
+using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using System;
 
 public enum AccountProperties
@@ -32,9 +31,9 @@ public enum AccountProperties
 
 public class PropertySetter
 {
-    private readonly ScimAccountDto dto;
+    private readonly UpdateAccountRequest dto;
 
-    public PropertySetter(ScimAccountDto dto)
+    public PropertySetter(UpdateAccountRequest dto)
     {
         this.dto = dto;
     }

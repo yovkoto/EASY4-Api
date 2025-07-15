@@ -1,19 +1,20 @@
 ﻿namespace Light.Easy.Scim.BusinessLogic.Abstractions
 {
     using Light.Easy.Scim.Domain.Classes.DTO.Own;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public interface IAccountService
     {
-        Task<List<ScimAccountWithGroupsDto>> GetAllAccountsAsync();
+        Task<List<GetAccountDto>> GetAllAccountsAsync();
 
-        Task<ScimAccountWithGroupsDto> GetAccountByIdAsync(string uId);
+        Task<GetAccountDto> GetAccountByIdAsync(string uId);
 
-        Task<ScimServiceResponse> CreateAccountAsync(ScimAccountWithPasswordDto dto);
+        Task<ScimServiceResponse> CreateAccountAsync(CreateAccountRequest dto);
 
-        Task<ScimServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto);
+        Task<ScimServiceResponse> UpdateAccountAsync(string uId, UpdateAccountRequest dto);
 
         Task<ScimServiceResponse> GrantAccessRight(string uId, string accessRightName);
 

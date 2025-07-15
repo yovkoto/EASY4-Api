@@ -31,12 +31,11 @@ namespace Light.Easy.Scim.BusinessLogic
             return status.ToString().ToLower();
         }
 
-        public static ScimAccountWithGroupsDto FromEntity(this ScimAccount scimAccount)
+        public static GetAccountDto FromEntity(this ScimAccount scimAccount)
         {
             var result =
-                new ScimAccountWithGroupsDto
-                {
-                    U_ID = scimAccount.U_ID,
+                new GetAccountDto
+                {                    
                     ExternalId = scimAccount.EXTERNAL_ID,
                     UserName = scimAccount.USER_ID,
                     FirstName = scimAccount.FIRST_NAME,

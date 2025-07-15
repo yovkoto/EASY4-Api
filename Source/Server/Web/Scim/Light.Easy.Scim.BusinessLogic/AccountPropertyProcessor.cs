@@ -10,16 +10,18 @@
 
     public class AccountPropertyProcessor
     {
-        private static string validGroupsOperationName = nameof(ScimAccountWithGroupsDto.Groups).ToLower();
+        private static string validGroupsOperationName = nameof(GetAccountDto.Groups).ToLower();
 
         private readonly IAccountService accountService;
 
-        public ScimAccountDto Dto { get; }
+        private readonly string uId;
+        public UpdateAccountRequest Dto { get; }
 
-        public AccountPropertyProcessor(IAccountService accountService, ScimAccountDto dto)
+        public AccountPropertyProcessor(IAccountService accountService, UpdateAccountRequest dto, string uId)
         {
             this.accountService = accountService;
             this.Dto = dto;
+            this.uId = uId;
         }
 
         private void ValidateAddRemoveProperty(PropertyValue pv)
@@ -35,7 +37,7 @@
         {
             ValidateAddRemoveProperty(pv);
 
-            await accountService.GrantAccessRight(this.Dto.U_ID, pv.Value);
+            await accountService.GrantAccessRight(this.uId, pv.Value);
         }
 
         //TODO: Extend this in case there are other list properties besides the groups.
@@ -43,7 +45,7 @@
         {
             ValidateAddRemoveProperty(pv);
 
-            await accountService.RevokeAccessRight(this.Dto.U_ID, pv.Value);
+            await accountService.RevokeAccessRight(this.uId, pv.Value);
         }
 
         private void Replace(PropertyValue pv)

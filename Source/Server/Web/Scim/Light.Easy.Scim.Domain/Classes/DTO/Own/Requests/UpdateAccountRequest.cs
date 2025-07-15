@@ -1,14 +1,10 @@
-﻿namespace Light.Easy.Scim.Domain.Classes.DTO.Own
+﻿namespace Light.Easy.Scim.Domain.Classes.DTO.Own.Requests
 {
     using Light.Easy.Scim.Domain.Classes.Attributes;
     using System.ComponentModel.DataAnnotations;
 
-    public class ScimAccountDto
+    public class UpdateAccountRequest
     {
-        [AlteringNotAllowed]
-        [JsonPropertyName("u_id")]
-        public string U_ID { get; set; }
-
         [AlteringNotAllowed]
         [Required]
         public string ExternalId { get; set; }

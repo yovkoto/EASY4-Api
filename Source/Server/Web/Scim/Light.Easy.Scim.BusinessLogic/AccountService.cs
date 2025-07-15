@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Scim.BusinessLogic;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
 using Light.Easy.Scim.Domain.Classes.DTO.Own;
+using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
 using Light.Easy.Scim.Domain.Enumerations;
@@ -32,7 +33,7 @@ public class AccountService : IAccountService
         this.logger = logger;
     }
 
-    private AccountStatuses ResolveStatus(ScimAccountDto dto)
+    private AccountStatuses ResolveStatus(UpdateAccountRequest dto)
     {
         // Default to the least priviliged non-deleted state (locked).
         var result = AccountStatuses.Disabled;
@@ -56,7 +57,7 @@ public class AccountService : IAccountService
     }
 
 
-    private void ValidateAccountStatusFlags(ScimAccountDto dto)
+    private void ValidateAccountStatusFlags(UpdateAccountRequest dto)
     {
         var trueCount = new[] { dto.Active, dto.Disabled, dto.Deleted }.Count(f => f == true);
 
@@ -75,7 +76,7 @@ public class AccountService : IAccountService
                         .ThenInclude(x => x.AccessRight);
     }
 
-    public async Task<ScimAccountWithGroupsDto> GetAccountByIdAsync(string uId)
+    public async Task<GetAccountDto> GetAccountByIdAsync(string uId)
     {
         var result = await BaseSelectAccountPredicate().Where(x => x.U_ID == uId).FirstOrDefaultAsync();
 
@@ -87,7 +88,7 @@ public class AccountService : IAccountService
         return result.FromEntity();
     }
 
-    public async Task<List<ScimAccountWithGroupsDto>> GetAllAccountsAsync()
+    public async Task<List<GetAccountDto>> GetAllAccountsAsync()
     {
         var allEntities = await BaseSelectAccountPredicate().ToListAsync();
 
@@ -96,7 +97,7 @@ public class AccountService : IAccountService
         return result;
     }
 
-    public async Task<ScimServiceResponse> CreateAccountAsync(ScimAccountWithPasswordDto dto)
+    public async Task<ScimServiceResponse> CreateAccountAsync(CreateAccountRequest dto)
     {
 
         bool externalIdExists = await context.Account
@@ -158,7 +159,7 @@ public class AccountService : IAccountService
         return account;
     }
 
-    public async Task<ScimServiceResponse> UpdateAccountAsync(string uId, ScimAccountDto dto)
+    public async Task<ScimServiceResponse> UpdateAccountAsync(string uId, UpdateAccountRequest dto)
     {
         var account = await GetScimAccountByUId(uId);
 
