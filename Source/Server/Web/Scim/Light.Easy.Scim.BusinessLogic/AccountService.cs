@@ -4,7 +4,6 @@ using Light.Easy.Scim.Domain.Classes.DTO.Own;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
 using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
 using Light.Easy.Scim.Domain.DataAccess.Entities;
-using Light.Easy.Scim.Domain.Enumerations;
 using Light.Easy.Scim.Domain.Exceptions;
 using Light.Easy.Web.Scim.DataAccess;
 using Microsoft.EntityFrameworkCore;
@@ -33,40 +32,6 @@ public class AccountService : IAccountService
         this.logger = logger;
     }
 
-    private AccountStatuses ResolveStatus(UpdateAccountRequest dto)
-    {
-        // Default to the least priviliged non-deleted state (locked).
-        var result = AccountStatuses.Disabled;
-
-        if (dto.Disabled == true)
-        {
-            return AccountStatuses.Disabled;
-        }
-
-        if (dto.Deleted == true)
-        {
-            return AccountStatuses.Deleted;
-        }
-
-        if (dto.Active == true)
-        {
-            return AccountStatuses.Active;
-        }
-
-        return result;
-    }
-
-
-    private void ValidateAccountStatusFlags(UpdateAccountRequest dto)
-    {
-        var trueCount = new[] { dto.Active, dto.Disabled, dto.Deleted }.Count(f => f == true);
-
-        if (trueCount != 1)
-        {
-            throw new InvalidOperationException("Exactly one of Active, Disabled, or Deleted must be true.");
-        }
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private IIncludableQueryable<ScimAccount, AccessRight> BaseSelectAccountPredicate()
     {
@@ -76,7 +41,7 @@ public class AccountService : IAccountService
                         .ThenInclude(x => x.AccessRight);
     }
 
-    public async Task<GetAccountDto> GetAccountByIdAsync(string uId)
+    public async Task<ScimAccount> GetAccountByIdAsync(string uId)
     {
         var result = await BaseSelectAccountPredicate().Where(x => x.U_ID == uId).FirstOrDefaultAsync();
 
@@ -85,7 +50,7 @@ public class AccountService : IAccountService
             throw new NotFoundException("Account not found.");
         }
 
-        return result.FromEntity();
+        return result;
     }
 
     public async Task<List<GetAccountDto>> GetAllAccountsAsync()
@@ -108,9 +73,6 @@ public class AccountService : IAccountService
             throw new DuplicateException($"ExternalId '{dto.ExternalId}' is already in use.");
         }
 
-        ValidateAccountStatusFlags(dto);
-        var statusEnum = ResolveStatus(dto);
-
         var entity = new ScimAccount
         {
             U_ID = Guid.NewGuid().ToString(),
@@ -121,8 +83,9 @@ public class AccountService : IAccountService
             MIDDLE_NAME = dto.MiddleName,
             JOB_TITLE = dto.JobTitle,
             USER_TYPE = dto.UserType,
-            STATUS = statusEnum.GetEnumString(),
-            LOCKED = dto.Disabled ?? false,
+            ACTIVE = dto.Active ?? false,
+            LOCKED = dto.Locked ?? false,
+            DELETED = dto.Deleted ?? false,
             PASSWORD = dto.Password,
             EMAIL = dto.Email,
             PhoneNumber = dto.PhoneNumber,
@@ -163,9 +126,6 @@ public class AccountService : IAccountService
     {
         var account = await GetScimAccountByUId(uId);
 
-        ValidateAccountStatusFlags(dto);
-        var statusEnum = ResolveStatus(dto);
-
         // Update editable fields
         account.USER_ID = dto.UserName ?? account.USER_ID;
         account.FIRST_NAME = dto.FirstName ?? account.FIRST_NAME;
@@ -173,8 +133,9 @@ public class AccountService : IAccountService
         account.MIDDLE_NAME = dto.MiddleName ?? account.MIDDLE_NAME;
         account.JOB_TITLE = dto.JobTitle ?? account.JOB_TITLE;
         account.USER_TYPE = dto.UserType ?? account.USER_TYPE;
-        account.STATUS = statusEnum.GetEnumString();
+        account.ACTIVE = dto.Active ?? account.ACTIVE;
         account.LOCKED = dto.Locked ?? account.LOCKED;
+        account.DELETED = dto.Deleted ?? account.DELETED;
         account.EMAIL = dto.Email ?? account.EMAIL;
         account.PhoneNumber = dto.PhoneNumber ?? account.PhoneNumber;
         account.MANAGER = dto.Manager ?? account.MANAGER;

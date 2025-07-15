@@ -1,13 +1,12 @@
-﻿using Light.Easy.Scim.Domain.Classes.DTO.Own;
-using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
-using Light.Easy.Scim.Domain.DataAccess.Entities;
-using Light.Easy.Scim.Domain.Enumerations;
-using System;
-using System.Linq;
-using System.Runtime.CompilerServices;
-
-namespace Light.Easy.Scim.BusinessLogic
+﻿namespace Light.Easy.Scim.BusinessLogic
 {
+    using Light.Easy.Scim.Domain.Classes.DTO.Own;
+    using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Scim.Domain.DataAccess.Entities;
+    using Light.Easy.Scim.Domain.Enumerations;
+    using System;
+    using System.Linq;
+    using System.Runtime.CompilerServices;
 
     public static class ScimExtensions
     {
@@ -24,18 +23,11 @@ namespace Light.Easy.Scim.BusinessLogic
             };
         }
 
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static string GetEnumString(this AccountStatuses status)
-        {
-            return status.ToString().ToLower();
-        }
-
         public static GetAccountDto FromEntity(this ScimAccount scimAccount)
         {
             var result =
                 new GetAccountDto
-                {                    
+                {
                     Id = scimAccount.U_ID,
                     ExternalId = scimAccount.EXTERNAL_ID,
                     UserName = scimAccount.USER_ID,
@@ -44,10 +36,9 @@ namespace Light.Easy.Scim.BusinessLogic
                     MiddleName = scimAccount.MIDDLE_NAME,
                     JobTitle = scimAccount.JOB_TITLE,
                     UserType = scimAccount.USER_TYPE,
-                    Active = scimAccount.STATUS == GetEnumString(AccountStatuses.Active),
-                    Disabled = scimAccount.STATUS == GetEnumString(AccountStatuses.Disabled),
-                    Deleted = scimAccount.STATUS == GetEnumString(AccountStatuses.Deleted),
+                    Active = scimAccount.ACTIVE,
                     Locked = scimAccount.LOCKED,
+                    Deleted = scimAccount.DELETED,
                     Email = scimAccount.EMAIL,
                     PhoneNumber = scimAccount.PhoneNumber,
                     Manager = scimAccount.MANAGER,

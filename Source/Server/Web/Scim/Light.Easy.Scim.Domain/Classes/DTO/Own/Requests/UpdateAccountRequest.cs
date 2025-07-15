@@ -5,7 +5,6 @@
 
     public class UpdateAccountRequest
     {
-        [AlteringNotAllowed]
         [Required]
         public string ExternalId { get; set; }
 
@@ -24,19 +23,14 @@
 
         public string UserType { get; set; }  // Optional
 
-        [AccountStatusFlag]
-        [StatusWhenChangedToFalseFlag(nameof(Disabled))]
-        public bool? Active { get; set; }
+        [CanBeChangedViaPatchMethod]
+        public bool? Active { get; set; } // Optional
 
-        [AccountStatusFlag]
-        [StatusWhenChangedToFalseFlag(nameof(Active))]
-        public bool? Disabled { get; set; }
-
-        [AccountStatusFlag]
-        [StatusWhenChangedToFalseFlag(nameof(Disabled))]
-        public bool? Deleted { get; set; }
-
+        [CanBeChangedViaPatchMethod]
         public bool? Locked { get; set; }  // Optional
+
+        [CanBeChangedViaPatchMethod]
+        public bool? Deleted { get; set; } // Optional
 
         [EmailAddress]
         public string Email { get; set; }  // Optional

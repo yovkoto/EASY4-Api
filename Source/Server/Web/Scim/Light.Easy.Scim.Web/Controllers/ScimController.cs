@@ -110,12 +110,7 @@
 
             var processor = new AccountPropertyProcessor(accountService, account, uId);
 
-            var updateAccountEntityInDB = await processor.ApplyAsync(alterationDto);
-
-            if (updateAccountEntityInDB)
-            {
-                return await UpdateAccount(uId, processor.Dto);
-            }
+            await processor.ApplyAsync(alterationDto);
 
             return Ok();
         }

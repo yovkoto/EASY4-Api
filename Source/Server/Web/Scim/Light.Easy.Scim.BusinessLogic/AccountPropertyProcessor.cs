@@ -4,6 +4,7 @@
     using Light.Easy.Scim.Domain.Classes;
     using Light.Easy.Scim.Domain.Classes.DTO.Own;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
+    using Light.Easy.Scim.Domain.DataAccess.Entities;
     using Light.Easy.Scim.Domain.Enumerations;
     using System;
     using System.Threading.Tasks;
@@ -15,9 +16,9 @@
         private readonly IAccountService accountService;
 
         private readonly string uId;
-        public UpdateAccountRequest Dto { get; }
+        public ScimAccount Dto { get; }
 
-        public AccountPropertyProcessor(IAccountService accountService, UpdateAccountRequest dto, string uId)
+        public AccountPropertyProcessor(IAccountService accountService, ScimAccount dto, string uId)
         {
             this.accountService = accountService;
             this.Dto = dto;
@@ -55,7 +56,7 @@
             propSetter.SetProperty(pv);
         }
 
-        public async Task<bool> ApplyAsync(AccountAlterationRequest alterationDto)
+        public async Task ApplyAsync(AccountAlterationRequest alterationDto)
         {
             var pv = PropertyValue.FromDto(alterationDto);
 
@@ -71,12 +72,10 @@
 
                 case AlterationTypes.Replace:
                     this.Replace(pv);
-                    return true;
+                    break;
 
                 default: throw new ArgumentException("Operation type not supported.");
             }
-
-            return false;
         }
     }
 }

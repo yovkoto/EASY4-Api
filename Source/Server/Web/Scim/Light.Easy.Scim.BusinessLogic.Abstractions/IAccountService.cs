@@ -3,6 +3,7 @@
     using Light.Easy.Scim.Domain.Classes.DTO.Own;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Requests;
     using Light.Easy.Scim.Domain.Classes.DTO.Own.Responses;
+    using Light.Easy.Scim.Domain.DataAccess.Entities;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -10,7 +11,7 @@
     {
         Task<List<GetAccountDto>> GetAllAccountsAsync();
 
-        Task<GetAccountDto> GetAccountByIdAsync(string uId);
+        Task<ScimAccount> GetAccountByIdAsync(string uId);
 
         Task<ScimServiceResponse> CreateAccountAsync(CreateAccountRequest dto);
 
