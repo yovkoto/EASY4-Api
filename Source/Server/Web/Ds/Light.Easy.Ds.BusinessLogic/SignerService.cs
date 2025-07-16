@@ -29,6 +29,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -58,6 +59,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using static Easy.Domain.Common.Constants;
     using Constants = Light.Easy.Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Light.Easy.Ds.Domain.Dtos.IdNow.DownloadSignedPdfResponse;
+    using Light.Easy.Domain.Shared.Zip;
 
     internal class SignerService : ISignerService, IDisposable
     {
@@ -534,21 +536,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 this.logger.Information($"Archive order idnow - {model.Order.Id}", SignerService.GetLogContext(model.Order.Id.ToString()));
 
-                var archive = this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
-                        new ApiRequest
-                        {
-                            Url = this.options.ArchiveUrl,
-                            Method = HttpMethod.Post,
-                            NoBrandRelatedRequest = true,
-                            SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
-                            Model = model,
-                            ModelReduced = model.CleanSessionFiles(),
-                            Headers = new Dictionary<string, string>
-                            {
-                                { HttpHeaders.UserAgent, General.EasyPortal },
-                                { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
-                            }
-                        }, kid);
+                var archive = this.ArchiveRemote(model.Order, model);
 
                 if (archive.Ok)
                 {
@@ -595,6 +583,95 @@ namespace Light.Easy.Ds.BusinessLogic
 
             return response;
         }
+
+        /// <summary>
+        /// Will trigger archive to be uploaded either to PARES for vf etc or gigabeam for DSL2.
+        /// </summary>
+        /// <param name="order"><see cref="OrderDTO"/>.</param>
+        /// <param name="model"><see cref="Archive"/>.</param>
+        /// <returns><see cref="IApiResponse{T}"/>.</returns>
+        /// <exception cref="EasyException">If wrong brand then <see cref="ErrorCodes.Container.Ds.WrongBrand"/> exception.</exception>
+        private IApiResponse<OrderDTO> ArchiveRemote(
+            OrderDTO order,
+            Domain.Model.Archive model)
+        {
+            if (order.BrandId == BrandKeys.Cable)
+            {
+                return this.ArchiveGigabeam(order, model);
+            }
+            else if(BrandKeys.Epos.Contains(order.BrandId))
+            {
+                return this.ArchivePares(order, model);
+            }
+
+            throw new EasyException(ErrorCodes.Container.Ds.WrongBrand);
+        }
+
+        private IApiResponse<OrderDTO> ArchiveGigabeam(OrderDTO order, Domain.Model.Archive model)
+        {
+            var sepa = model.SesssionFiles.Where(x => x.Type == EDocumentType.sepa).FirstOrDefault();
+
+            var storage = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.Storage).First();
+
+            IApiResponse<DummyStringDTO> res = null;
+
+            foreach (var f in model.SesssionFiles.Where(x => x.Type == EDocumentType.IdSignedContract || x.Type == EDocumentType.contractTv || x.Type == EDocumentType.sepa))
+            {
+                List<Light.Easy.Domain.Shared.Models.Document> docs = new List<Easy.Domain.Shared.Models.Document>()
+                {
+                    new Easy.Domain.Shared.Models.Document(){
+                        Content = f.BinaryData,
+                        Name = $"fhs-{order.Contract.ContractId}{Light.Easy.Domain.Common.Constants.FileExtension.DotPdf}"
+                    }
+                };
+
+                var post = new
+                {
+                    StorageDocumentType = (int)EStorageDocumentType.Share,
+                    ContainerName = $"{Constants.BlobContainerNames.VfSftp}{Defaults.DefaultKeyValueSeparator}{Constants.BlobContainerNames.OneDMS}",
+                    BlobName = $"fhs-{DateTime.Now.ToString(Defaults.GigabeamArchiveTimestamp)}{(f.Type == EDocumentType.contractTv ? "-tv" : string.Empty)}{Light.Easy.Domain.Common.Constants.FileExtension.DotZip}",
+                    ContentType = HttpContentType.ApplicationJson,
+                    DataX = ZipUtility.CreateZipFromBase64Pdfs(docs),
+                    RequiresLockedStorage = false,
+                    IsArchive = true
+                };
+
+                res = this.apiService.Run<ApiResponse<DummyStringDTO>, DummyStringDTO>(
+                    new ApiRequest
+                    {
+                        Url = NetPath.Combine(storage.Url, "document/upload"),
+                        Method = HttpMethod.Post,
+                        NoBrandRelatedRequest = true,
+                        SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                        Model = post,
+                        ModelReduced = model.CleanSessionFiles(),
+                        Headers = new Dictionary<string, string>
+                        {
+                            { HttpHeaders.UserAgent, General.EasyPortal },
+                            { HttpHeaders.Authorization, "Bearer " + SecurityHelper.CreateInstance().Auto(Light.Easy.Domain.Common.Constants.Users.UserSystem) },
+                            { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
+                        }
+                    }, Guid.NewGuid());
+            }
+
+            return new ApiResponse<OrderDTO>() { Data = order, Ok = res.Ok, Error = res.Error };
+        }
+
+        private IApiResponse<OrderDTO> ArchivePares(OrderDTO order, Domain.Model.Archive model) => this.apiService.Run<ApiResponse<OrderDTO>, OrderDTO>(
+            new ApiRequest
+            {
+                Url = this.options.ArchiveUrl,
+                Method = HttpMethod.Post,
+                NoBrandRelatedRequest = true,
+                SerializerSettings = JsonHelper.DefaultPreserveJsonProps,
+                Model = model,
+                ModelReduced = model.CleanSessionFiles(),
+                Headers = new Dictionary<string, string>
+                {
+                    { HttpHeaders.UserAgent, General.EasyPortal },
+                    { HttpHeaders.ContentType, HttpContentType.ApplicationJson }
+                }
+            }, Guid.NewGuid());
 
         /// <summary>
         /// Will deliver the last active entity.

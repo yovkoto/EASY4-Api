@@ -6,6 +6,8 @@
 
     public interface ICommonStorageService
     {
+        Task Share(string blobName, string containerName, byte[] bytes);
+
         Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg", IDictionary<string, string> tags = null);
 
         /// <summary>
