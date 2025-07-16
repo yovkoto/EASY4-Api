@@ -35,6 +35,8 @@
 
         public const string ParesSessionDate = "dd.MM.yyyy HH:mm:ss";
 
+        public const string GigabeamArchiveTimestamp = "yyyyMMdd_HHmmss";
+
         /// <summary>
         /// yyyyMMddHHmmss.
         /// </summary>
@@ -64,6 +66,8 @@
         public const string DefaultKeySeparator = "#";
 
         public const string DefaultSqlSeparator = ",";
+
+        public const string DefaultKeyValueSeparator = ":";
 
         public const string DefaultParentSeparator = ".";
 

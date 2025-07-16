@@ -14,4 +14,6 @@
 
         Task Delete(string blobName, string containerName);
     }
+
+    public interface IStorageArchiveService : IStorageService { }
 }
