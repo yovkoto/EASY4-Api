@@ -145,6 +145,10 @@
 
         public string BusinessUnitId { get; set; }
 
+        public Guid OrderId { get; set; }
+
+        public override CsTree ToSingle() => new CsTree() { Children = new List<CsTree>() { this } };
+
         public CsTree HasItem(string id, List<CsTree> items = null)
         {
             if (items == null)
