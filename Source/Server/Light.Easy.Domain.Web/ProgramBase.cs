@@ -46,12 +46,9 @@
 
         public static IHostBuilder CreateHostBuilder(string[] args)
         {
-            IWebHostBuilder webHostBuilder = null;
-
             var host = Host.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration((hostingContext, config) =>
                 {
-
                     var envName = hostingContext.HostingEnvironment.EnvironmentName;
 
                     if (hostingContext.HostingEnvironment.IsDevelopment())
@@ -103,15 +100,22 @@
 
                     var cfgBuilder = config.Build();
 
-                    var defAzureCredOpts = new DefaultAzureCredentialOptions();
+                    var hostingEnv = hostingContext.HostingEnvironment;
 
-                    //if (!hostingContext.HostingEnvironment.IsDevelopment())
-                    //{
-                    //    defAzureCredOpts.ManagedIdentityClientId = cfgBuilder["AzureADManagedIdentityClientId"];
-                    //}
-
-                    if (!hostingContext.HostingEnvironment.IsDevelopment() || true) // TODO remove
+                    if (hostingEnv.IsProduction())
                     {
+                        config.AddAzureKeyVault(
+                            new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
+                            new DefaultAzureCredential(new DefaultAzureCredentialOptions
+                            {
+                                ManagedIdentityClientId = cfgBuilder["KeyVault:AzureADManagedIdentityClientId"],
+                                ExcludeSharedTokenCacheCredential = true
+                            }));
+                    }
+                    else if (hostingEnv.IsStaging())
+                    {
+                        var defAzureCredOpts = new DefaultAzureCredentialOptions();
+
                         config.AddAzureKeyVault(
                              new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
                              new DefaultAzureCredential(defAzureCredOpts));

@@ -1,16 +1,18 @@
-﻿using Light.Easy.Domain.Common.Extensions;
-
-namespace Light.Easy.Core.Storage.Azure.BusinessLogic
+﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Threading.Tasks;
     using global::Azure.Identity;
+    using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
@@ -177,6 +179,13 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 
         private BlobServiceClient CreateBlobServiceClient()
         {
+            if (!ContainerContext.Current.Environment.IsStaging())
+            {
+                StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
+
+                return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+            }
+
             return new BlobServiceClient(new Uri($"https://{this.settings.AccountName}.blob.core.windows.net"), new DefaultAzureCredential(), new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }
 

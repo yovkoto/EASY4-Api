@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.IO.Api
 {
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Infrastructure;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models.Pdfs;
@@ -15,6 +16,7 @@ namespace Light.Easy.Web.IO.Api
     using Microsoft.AspNetCore.Http.Features;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
 
     public class Startup(IConfiguration configuration, IWebHostEnvironment env) : EasyStartupBase(configuration, env)
     {
@@ -27,20 +29,23 @@ namespace Light.Easy.Web.IO.Api
         {
             this.ConfigureServicesBase(services);
 
-            services.Configure<SmppSettings>(this.configuration.GetSection(nameof(SmppSettings)), (binder) =>
+            if (ContainerContext.Current.Environment.IsStaging())
             {
-                binder.BindNonPublicProperties = true;
-            });
+                services.Configure<SmppSettings>(this.configuration.GetSection(nameof(SmppSettings)), (binder) =>
+                {
+                    binder.BindNonPublicProperties = true;
+                });
 
-            ESmsServerType smsServerType = this.configuration.GetSection(nameof(SmppSettings)).GetValue<ESmsServerType>("ServerType");
+                ESmsServerType smsServerType = this.configuration.GetSection(nameof(SmppSettings)).GetValue<ESmsServerType>("ServerType");
 
-            if (smsServerType == ESmsServerType.VfSmsc)
-            {
-                services.AddSingleton<ISmsService, SmsService>();
-            }
-            else if (smsServerType == ESmsServerType.AwsSNS)
-            {
-                services.AddSingleton<ISmsService, SmsServiceAwsSns>();
+                if (smsServerType == ESmsServerType.VfSmsc)
+                {
+                    services.AddSingleton<ISmsService, SmsService>();
+                }
+                else if (smsServerType == ESmsServerType.AwsSNS)
+                {
+                    services.AddSingleton<ISmsService, SmsServiceAwsSns>();
+                }
             }
 
             services
