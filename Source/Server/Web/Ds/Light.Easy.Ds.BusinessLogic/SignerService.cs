@@ -59,6 +59,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using static Easy.Domain.Common.Constants;
     using Constants = Light.Easy.Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Light.Easy.Ds.Domain.Dtos.IdNow.DownloadSignedPdfResponse;
+    using Light.Easy.Domain.Shared.Zip;
 
     internal class SignerService : ISignerService, IDisposable
     {

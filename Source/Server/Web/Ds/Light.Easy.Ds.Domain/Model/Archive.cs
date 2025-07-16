@@ -134,9 +134,6 @@ namespace Light.Easy.Ds.Domain.Model
 
         public string FileName { get; set; }
 
-        [JsonIgnore]
-        public EDocumentType Type { get; set; }
-
         [LogReduce(LogLength = true)]
         public string BinaryData { get; set; }
     }

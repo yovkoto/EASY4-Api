@@ -49,7 +49,7 @@
 
             using var request = client.Create(new
             {
-                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.elearning,
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Elearning,
                 BlobName = name,
                 ContentType = HttpContentType.ApplicationCsv,
                 Data = data,
