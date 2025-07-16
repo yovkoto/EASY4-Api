@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
@@ -26,9 +29,6 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -180,14 +180,27 @@
                 {
                     this.logger.Information($"Signer OnFinal: {orderId} {@ref}", SignerService.GetLogContext(@ref));
 
-                    var a = await this.signerService.LoadArchive(Guid.Parse(@ref));
+                    var a = await this.signerService.LoadArchive(orderId);
 
                     if (a == null)
                     {
                         return BaseWrapperResponse.NotFound(ApiError.CreateInstance(ErrorCodes.Container.Ds.OnFinalOrderNotFound, $"Order not found {@ref}"));
                     }
 
-                    await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+                    // only if it's the active order
+                    if (a.IsActive == true)
+                    {
+                        await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
+                    }
+                    else
+                    {
+                        // the callback is for an order which is no more active => remove all on the remote side.
+                        await this.signerService.DeleteIdent(new CleanupModel()
+                        {
+                            OrderId = a.OrderId,
+                            RemoteOrderId = a.RemoteOrderId
+                        });
+                    }
 
                     return BaseWrapperResponse.Ok(new { OrderId = @ref });
                 },

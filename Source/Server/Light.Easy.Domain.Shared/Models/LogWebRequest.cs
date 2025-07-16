@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Shared.Interfaces;
     using System;
     using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Shared.Interfaces;

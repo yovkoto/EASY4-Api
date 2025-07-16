@@ -224,18 +224,33 @@ public static class ConfigurationBuilder
 
                             case "Ingress:Service_Name":
                                 msConfigInfo.IngressSettings.ServiceName = valueForContainerStr;
-                                break;                            
+                                break;
                             case "Ingress:Port_Type":
                                 msConfigInfo.IngressSettings.PortType = valueForContainerStr;
                                 break;
+                            case "Ingress:Hosts":
+                                msConfigInfo.IngressSettings.Hosts = SplitTrim(valueForContainerStr, [',']);
+                                break;
                             case "Ingress:Paths":
-                                msConfigInfo.IngressSettings.Paths = SplitTrim(valueForContainerStr, [',']); ;
+                                var perHostPaths = SplitTrim(valueForContainerStr, ['|']);
+
+                                var perHostPathsCount = perHostPaths.Length;
+
+                                msConfigInfo.IngressSettings.Paths = new string[perHostPathsCount][];
+
+                                for (var i = 0; i < perHostPathsCount; i++)
+                                {
+                                    var paths = SplitTrim(perHostPaths[i], [',']);
+
+                                    msConfigInfo.IngressSettings.Paths[i] = paths;
+                                }
                                 break;
                             case "Ingress:Path_Type":
                                 msConfigInfo.IngressSettings.PathType = valueForContainerStr;
                                 break;
-                            case "Ingress:Hosts":
-                                msConfigInfo.IngressSettings.Hosts = SplitTrim(valueForContainerStr, [',']);
+
+                            case "Ingress:Add_Localhost_To_CORS":
+                                msConfigInfo.IngressSettings.AddLocalhostToCORS = bool.Parse(valueForContainerStr);
                                 break;
 
                             case "Replicas":

@@ -4,6 +4,13 @@
 
 namespace Light.Easy.Ds.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Brand.Abstractions;
@@ -595,6 +602,13 @@ namespace Light.Easy.Ds.BusinessLogic
         /// <param name="orderId">The guid of the order being processed.</param>
         /// <returns><see cref="DigitalSignArchiveDTO"/>.</returns>
         public async Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId) => await this.repo.Last(orderId);
+
+        /// <summary>
+        /// Will deliver the DS entity by unique remoteid.
+        /// </summary>
+        /// <param name="remoteOrderId">The guid of the order being processed.</param>
+        /// <returns><see cref="DigitalSignArchiveDTO"/>.</returns>
+        public async Task<DigitalSignArchiveDTO> LoadArchive(string remoteOrderId) => await this.repo.GetByRemote(remoteOrderId);
 
         public async Task<IEnumerable<DocumentDTO>> TriggerDownload(Guid orderId, string idnowOrderId)
         {

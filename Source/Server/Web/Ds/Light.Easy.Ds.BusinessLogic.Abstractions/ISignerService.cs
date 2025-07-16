@@ -24,6 +24,8 @@
 
         Task<DigitalSignArchiveDTO> LoadArchive(Guid orderId);
 
+        Task<DigitalSignArchiveDTO> LoadArchive(string remoteOrderId);
+
         Task<DigitalSignArchiveDTO> Verify(VerifyModel model);
 
         Task<DigitalSignArchiveDTO> CancelOrder(CleanupModel model);
