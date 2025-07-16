@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
-    using Abstractions;
-    using Domain;
-    using Domain.Messaging;
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public class StorageServiceFactory(IStorageService storageService, IStorageLockedService storageLockedService)
         : IStorageServiceFactory

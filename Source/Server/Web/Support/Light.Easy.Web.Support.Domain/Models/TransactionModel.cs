@@ -195,6 +195,8 @@
 
         [JsonConverter(typeof(StringEnumConverter))]
         public ETmStatus? Status { get; set; }
+
+        public string FileSize { get; set; }
     }
 
     public enum ETmFileType

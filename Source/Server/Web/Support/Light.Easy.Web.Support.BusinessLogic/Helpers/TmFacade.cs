@@ -78,19 +78,10 @@
                 }
 
                 // Add orders to TM
-                // to do experiment: get processId from p.Id
-                // to do experiment: get creator from p.Creator
-                foreach (var order in processDto.Orders)
-                {
-                    //var processId = order.ProcessId.ToString();
-                    //var transaction = MappingProfile.MapperInstance.Map<Order, OrderDTO>(order);
-                    var processId = processDto.Id.ToString();
-                    var customer = processDto.Customer;
-                    var transaction = order;
-                    transaction.Customer = customer;
+                var processId = processDto.Id.ToString();
+                var transaction = processDto.Current;
 
-                    await this.tmServiceClient.AddNewTransaction(processId, transaction);
-                }
+                await this.tmServiceClient.AddNewTransaction(processId, transaction);
             });
         }
 
@@ -104,12 +95,9 @@
                 }
 
                 // Update orders in TM
-                foreach (var order in processDto.Orders)
-                {
-                    var processId = processDto.Id.ToString();
-                    var transaction = order;
-                    await this.tmServiceClient.UpdateExistingTransaction(processId, transaction);
-                }
+                var processId = processDto.Id.ToString();
+                var transaction = processDto.Current;
+                await this.tmServiceClient.UpdateExistingTransaction(processId, transaction);
             });
         }
 

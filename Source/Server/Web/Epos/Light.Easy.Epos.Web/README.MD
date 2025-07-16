@@ -6,4 +6,4 @@
  
 `dotnet build -c Debug Light.Easy.sln`
  
-`docker-compose -f docker-compose.local.yml -p easy4-dev up --build`
+`docker compose -f docker-compose.local.yml -p easy4-dev up --build`

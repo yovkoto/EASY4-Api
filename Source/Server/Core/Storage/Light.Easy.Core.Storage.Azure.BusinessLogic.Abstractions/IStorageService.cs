@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions
 {
-    using Domain;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain;
 
     public interface IStorageService
     {
