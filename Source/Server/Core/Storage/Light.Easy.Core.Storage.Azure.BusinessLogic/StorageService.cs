@@ -1,23 +1,25 @@
-﻿using Light.Easy.Domain.Common.Extensions;
-
-namespace Light.Easy.Core.Storage.Azure.BusinessLogic
+﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading.Tasks;
+    using global::Azure.Identity;
     using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading.Tasks;
 
     public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<IStorageService> logger)
         : IStorageService, ICommonStorageService
     {
-        protected readonly BlobStorageSettings settings = options.CurrentValue;
+        private BlobStorageSettings settings = options.CurrentValue;
 
         protected readonly ILogger logger = logger;
 
@@ -177,9 +179,14 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 
         private BlobServiceClient CreateBlobServiceClient()
         {
-            StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
+            if (!ContainerContext.Current.Environment.IsStaging())
+            {
+                StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
 
-            return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+                return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+            }
+
+            return new BlobServiceClient(new Uri($"https://{this.settings.AccountName}.blob.core.windows.net"), new DefaultAzureCredential(), new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }
 
         private async Task<List<BlobItem>> GetBlobsByPatternAsync(BlobContainerClient containerClient, string pattern)
