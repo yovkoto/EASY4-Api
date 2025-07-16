@@ -268,8 +268,46 @@
             {
                 var o = process.Orders[i];
 
+                // 2025-07-16 sm: special case of multisim+singletarif.
+                if (o.BrandId == BrandKeys.Vodafone && o.Selection.Children.Count == 1 && o.Config != null && o.Config.Count > 1)
+                {
+                    list.AddRange(o.Config.Select(x => new CsOrder()
+                    {
+                        Id = Guid.NewGuid(),
+                        BrandId = o.BrandId,
+                        ActivationType = o.ActivationType,
+                        RvnId = o.RvnId,
+                        Sim = new List<SimCardDTO>() { new SimCardDTO() { Serial = x.Sim } },
+                        Selection = o.Selection
+                    }).ToList());
+
+                    toremove.Add(o.Id);
+                }
+
+                // 2025-07-16 sm: special case of multisim+multitarif.
+                if (o.BrandId == BrandKeys.Vodafone && o.Selection.Children.Count > 1 && o.Config != null && o.Config.Count > 1)
+                {
+                    var all = o.Config.Select(x => new CsOrder()
+                    {
+                        Id = Guid.NewGuid(),
+                        BrandId = o.BrandId,
+                        ActivationType = o.ActivationType,
+                        RvnId = o.RvnId,
+                        Sim = new List<SimCardDTO>() { new SimCardDTO() { Serial = x.Sim } },
+                        Selection = o.Selection.Children.Where(y => y.OrderId == x.OrderId).First().ToSingle()
+                    }).ToList();
+
+                    list.AddRange(all);
+
+                    // remove current since can be multiple
+                    toremove.Add(o.Id);
+
+                    // remove other orders which are part of the basket but are grouped in the current config.
+                    toremove.AddRange(all.Where(x => !toremove.Contains(x.Id)).Select(x => x.Id).ToList());
+                }
+
                 // 2024-12-09 sm: LDEV-1614
-                if (o.BrandId == BrandKeys.Cable || o.BrandId == BrandKeys.Vodafone || o.BrandId == BrandKeys.VodafoneBusiness)
+                if (!toremove.Contains(o.Id) && (o.BrandId == BrandKeys.Cable || o.BrandId == BrandKeys.Vodafone || o.BrandId == BrandKeys.VodafoneBusiness))
                 {
                     if (o.Selection.Children.Count > 1)
                     {
@@ -293,22 +331,6 @@
 
                         o.Selection.Children = o.Selection.Children.Take(1).ToList();
                     }
-                }
-
-                // 2025-07-16 sm: special case of multisim+singletarif.
-                if (o.BrandId == BrandKeys.Vodafone && o.Selection.Children.Count == 1 && o.Config != null && o.Config.Count > 1)
-                {
-                    list.AddRange(o.Config.Select(x => new CsOrder()
-                    {
-                        Id = Guid.NewGuid(),
-                        BrandId = o.BrandId,
-                        ActivationType = o.ActivationType,
-                        RvnId = o.RvnId,
-                        Sim = new List<SimCardDTO>() { new SimCardDTO() { Serial = x.Sim } },
-                        Selection = o.Selection
-                    }).ToList());
-
-                    toremove.Add(o.Id);
                 }
             }
 
