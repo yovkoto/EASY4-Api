@@ -1,21 +1,24 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading.Tasks;
     using global::Azure.Identity;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Domain.Common.Context;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading.Tasks;
 
     public class StorageLockedService(IOptionsMonitor<BlobLockedStorageSettings> options, ILogger<StorageLockedService> logger)
         : StorageService(options, logger), IStorageService, ICommonStorageService, IStorageLockedService
     {
         private readonly string accountName = options.CurrentValue.AccountName;
+        private readonly string sasToken = options.CurrentValue.SasToken;
 
         public override async Task<bool> Save(
             string blobName,
@@ -65,7 +68,9 @@
             string containerName,
             string pattern)
         {
-            var blobClient = this.CreateBlobContainerClient(containerName);
+            var blobClient = ContainerContext.Current.IsStagingEnvironment
+                ? this.CreateBlobContainerClient(containerName)
+                : this.CreateBlobContainerClient(containerName, blobName);
 
             // Fetch blobs matching the pattern
             List<string> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
@@ -78,7 +83,19 @@
 
         private Task<BlobClient> CreateBlobClient(string containerName, string blobName)
         {
-            var blobClient = this.CreateBlobContainerClient(containerName).GetBlobClient(blobName);
+            BlobClient blobClient;
+
+            if (!ContainerContext.Current.IsStagingEnvironment)
+            {
+                Uri blobUri = new($"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}");
+
+                blobClient = new(blobUri);
+            }
+            else
+            {
+                blobClient = this.CreateBlobContainerClient(containerName).GetBlobClient(blobName);
+            }
+
             return Task.FromResult(blobClient);
         }
 
@@ -87,6 +104,13 @@
             BlobServiceClient blobServiceClient = this.CreateBlobServiceClient();
 
             return blobServiceClient.GetBlobContainerClient(containerName);
+        }
+
+        private BlobContainerClient CreateBlobContainerClient(string containerName, string blobName)
+        {
+            var connection = $"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}";
+
+            return new BlobContainerClient(connection, containerName);
         }
 
         private BlobServiceClient CreateBlobServiceClient()

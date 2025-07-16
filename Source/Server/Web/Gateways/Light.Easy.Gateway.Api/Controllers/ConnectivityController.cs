@@ -9,6 +9,7 @@
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
@@ -27,6 +28,7 @@
         private readonly ICache cache;
         private readonly BookingDbContext db;
         private readonly IBus bus;
+        private readonly SecretClient client;
 
         public ConnectivityController(IConfiguration configuration, IHostEnvironment hostEnvironment, IMongoService mongoService, ICache cache, BookingDbContext db, IBus bus)
         {
@@ -37,9 +39,16 @@
             this.cache = cache;
             this.db = db;
             this.bus = bus;
+
+            if (!ContainerContext.Current.IsStagingEnvironment)
+            {
+                string keyVaultName = Environment.GetEnvironmentVariable("KEY_VAULT_NAME");
+                var kvUri = "https://" + keyVaultName + ".vault.azure.net";
+                var client = new SecretClient(new Uri(kvUri), new DefaultAzureCredential());
+                this.client = client;
+            }
         }
 
-        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Get()
         {
@@ -107,19 +116,22 @@
 
             try
             {
-                var kvUri = $"https://{this.configuration.GetValue<string>("KeyVault:Name")}.vault.azure.net/";
+                if (!ContainerContext.Current.IsStagingEnvironment)
+                {
+                    await this.client.SetSecretAsync(new KeyVaultSecret(key, key));
+                    await this.client.StartDeleteSecretAsync(key);
+                }
+                else
+                {
+                    var kvUri = $"https://{this.configuration.GetValue<string>("KeyVault:Name")}.vault.azure.net/";
 
-                var defAzureCredOpts = new DefaultAzureCredentialOptions();
+                    var defAzureCredOpts = new DefaultAzureCredentialOptions();
 
-                //if (!this.hostEnvironment.IsDevelopment())
-                //{
-                //    defAzureCredOpts.ManagedIdentityClientId = this.configuration.GetValue<string>("AzureADManagedIdentityClientId");
-                //}
+                    var client = new SecretClient(new Uri(kvUri), new DefaultAzureCredential(defAzureCredOpts));
 
-                var client = new SecretClient(new Uri(kvUri), new DefaultAzureCredential(defAzureCredOpts));
-
-                await client.SetSecretAsync(new KeyVaultSecret(key, key));
-                await client.StartDeleteSecretAsync(key);
+                    await client.SetSecretAsync(new KeyVaultSecret(key, key));
+                    await client.StartDeleteSecretAsync(key);
+                }
 
                 keyvCon = true;
             }
@@ -127,6 +139,11 @@
             {
                 keyvCon = false;
                 errorsSb.AppendLine(ex.ToString());
+            }
+
+            if (!ContainerContext.Current.IsStagingEnvironment)
+            {
+                return this.Ok(new { mongoCon, redisCon, sqlCon, sbCon, keyvCon });
             }
 
             try

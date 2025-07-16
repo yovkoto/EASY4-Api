@@ -29,7 +29,7 @@ namespace Light.Easy.Web.IO.Api
         {
             this.ConfigureServicesBase(services);
 
-            if (ContainerContext.Current.Environment.IsStaging())
+            if (ContainerContext.Current.IsStagingEnvironment)
             {
                 services.Configure<SmppSettings>(this.configuration.GetSection(nameof(SmppSettings)), (binder) =>
                 {
