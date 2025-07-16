@@ -179,7 +179,7 @@
 
         private BlobServiceClient CreateBlobServiceClient()
         {
-            if (!ContainerContext.Current.Environment.IsStaging())
+            if (!ContainerContext.Current.IsStagingEnvironment)
             {
                 StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
 

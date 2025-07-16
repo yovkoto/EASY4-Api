@@ -68,7 +68,7 @@
             string containerName,
             string pattern)
         {
-            var blobClient = ContainerContext.Current.Environment.IsStaging()
+            var blobClient = ContainerContext.Current.IsStagingEnvironment
                 ? this.CreateBlobContainerClient(containerName)
                 : this.CreateBlobContainerClient(containerName, blobName);
 
@@ -85,7 +85,7 @@
         {
             BlobClient blobClient;
 
-            if (!ContainerContext.Current.Environment.IsStaging())
+            if (!ContainerContext.Current.IsStagingEnvironment)
             {
                 Uri blobUri = new($"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}");
 

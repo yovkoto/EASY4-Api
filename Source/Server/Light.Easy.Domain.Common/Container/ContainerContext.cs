@@ -20,6 +20,8 @@
 
         public IHostEnvironment Environment { get; set; }
 
+        public bool IsStagingEnvironment => this.Environment.IsStaging();
+
         /// <summary>
         /// Deliversz all available endpoints part of the current container.
         /// </summary>
