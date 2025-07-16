@@ -191,7 +191,12 @@
 
             var process = context.Model as CsProcess;
 
-            // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
+            // 2025-07-16 sm: proper orders should have the appropriate activationType.
+            // process.Orders = process.Orders.Where(x => x.ActivationType != EActivationType.undefined).ToList();
+
+            // 2021-12-22 sm: split cable orders in separate items so tehy appear on separate CS
+            // 2024-12-09 sm: vf added.
+            // 2025-07-16 sm: split config.
             this.SplitOrders(ref process);
 
             // 2022-04-04 sm do some magic to cable Tv orders if necessarry
@@ -255,6 +260,10 @@
 
         private void SplitOrders(ref CsProcess process)
         {
+            List<Guid> toremove = new List<Guid>();
+
+            List<CsOrder> list = new List<CsOrder>();
+
             for (int i = 0; i < process.Orders.Count; i++)
             {
                 var o = process.Orders[i];
@@ -285,6 +294,32 @@
                         o.Selection.Children = o.Selection.Children.Take(1).ToList();
                     }
                 }
+
+                // 2025-07-16 sm: special case of multisim+singletarif.
+                if (o.BrandId == BrandKeys.Vodafone && o.Selection.Children.Count == 1 && o.Config != null && o.Config.Count > 1)
+                {
+                    list.AddRange(o.Config.Select(x => new CsOrder()
+                    {
+                        Id = Guid.NewGuid(),
+                        BrandId = o.BrandId,
+                        ActivationType = o.ActivationType,
+                        RvnId = o.RvnId,
+                        Sim = new List<SimCardDTO>() { new SimCardDTO() { Serial = x.Sim } },
+                        Selection = o.Selection
+                    }).ToList());
+
+                    toremove.Add(o.Id);
+                }
+            }
+
+            if (toremove.Count > 0)
+            {
+                process.Orders = process.Orders.Where(x => !toremove.Contains(x.Id)).ToList();
+            }
+
+            if (list.Count > 0)
+            {
+                process.Orders.AddRange(list);
             }
         }
 
