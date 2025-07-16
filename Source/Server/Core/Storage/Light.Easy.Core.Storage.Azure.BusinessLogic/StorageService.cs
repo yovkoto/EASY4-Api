@@ -17,7 +17,7 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
     public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<IStorageService> logger)
         : IStorageService, ICommonStorageService
     {
-        protected readonly BlobStorageSettings settings = options.CurrentValue;
+        private BlobStorageSettings settings = options.CurrentValue;
 
         protected readonly ILogger logger = logger;
 

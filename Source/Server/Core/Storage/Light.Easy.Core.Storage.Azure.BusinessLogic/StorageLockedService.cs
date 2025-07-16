@@ -1,22 +1,21 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Threading.Tasks;
+    using global::Azure.Identity;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading.Tasks;
 
-    public class StorageLockedService(IOptionsMonitor<BlobLockedStorageSettings> options, ILogger<IStorageService> logger)
+    public class StorageLockedService(IOptionsMonitor<BlobLockedStorageSettings> options, ILogger<StorageLockedService> logger)
         : StorageService(options, logger), IStorageService, ICommonStorageService, IStorageLockedService
     {
         private readonly string accountName = options.CurrentValue.AccountName;
-
-        private readonly string sasToken = options.CurrentValue.SasToken;
 
         public override async Task<bool> Save(
             string blobName,
@@ -66,7 +65,7 @@
             string containerName,
             string pattern)
         {
-            var blobClient = this.CreateBlobContainerClient(containerName, blobName);
+            var blobClient = this.CreateBlobContainerClient(containerName);
 
             // Fetch blobs matching the pattern
             List<string> matchingBlobs = await this.GetBlobsByPatternAsync(blobClient, pattern);
@@ -79,18 +78,20 @@
 
         private Task<BlobClient> CreateBlobClient(string containerName, string blobName)
         {
-            Uri blobUri = new ($"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}");
-
-            BlobClient blobClient = new (blobUri);
-
+            var blobClient = this.CreateBlobContainerClient(containerName).GetBlobClient(blobName);
             return Task.FromResult(blobClient);
         }
 
-        private BlobContainerClient CreateBlobContainerClient(string containerName, string blobName)
+        private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
-            var connection = $"https://{this.accountName}.blob.core.windows.net/{containerName}/{blobName}{this.sasToken}";
+            BlobServiceClient blobServiceClient = this.CreateBlobServiceClient();
 
-            return new BlobContainerClient(connection, containerName);
+            return blobServiceClient.GetBlobContainerClient(containerName);
+        }
+
+        private BlobServiceClient CreateBlobServiceClient()
+        {
+            return new BlobServiceClient(new Uri($"https://{this.accountName}.blob.core.windows.net"), new DefaultAzureCredential(), new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }
 
         private async Task<List<string>> GetBlobsByPatternAsync(BlobContainerClient containerClient, string pattern)
