@@ -15,7 +15,7 @@
         private Dictionary<string, string> WindowToConnectionIds = new Dictionary<string, string>();
         private Dictionary<string, string> ConnectionToWindowIds = new Dictionary<string, string>();
 
-        private Dictionary<string, OutgoingMessageState> Communication { get; set; }
+        private Dictionary<string, OutgoingMessageState> Communication = new Dictionary<string, OutgoingMessageState>();
         private List<object> Nacks = new List<object>();
 
         private object nacksLockObject = new object();
