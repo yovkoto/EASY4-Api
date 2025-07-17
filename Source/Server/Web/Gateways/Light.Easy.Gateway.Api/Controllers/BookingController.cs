@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain.Filter;
@@ -21,8 +23,6 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using System;
-    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
 
     [Route("[controller]")]

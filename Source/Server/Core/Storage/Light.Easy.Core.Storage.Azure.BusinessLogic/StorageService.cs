@@ -1,23 +1,36 @@
-﻿using Light.Easy.Domain.Common.Extensions;
-
-namespace Light.Easy.Core.Storage.Azure.BusinessLogic
+﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading.Tasks;
+    using global::Azure.Identity;
     using global::Azure.Storage;
     using global::Azure.Storage.Blobs;
     using global::Azure.Storage.Blobs.Models;
+    using global::Azure.Storage.Files.Shares;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.Extensions.Hosting;
+    using Light.Easy.Domain.Common;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Security.Cryptography.X509Certificates;
     using System.Threading.Tasks;
+
+    public class StorageArchiveService(IOptionsMonitor<BlobStorageArchiveSettings> options, ILogger<IStorageService> logger) : StorageService(options, logger), IStorageArchiveService
+    {
+    }
 
     public class StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<IStorageService> logger)
         : IStorageService, ICommonStorageService
     {
-        protected readonly BlobStorageSettings settings = options.CurrentValue;
+        private BlobStorageSettings settings = options.CurrentValue;
 
         protected readonly ILogger logger = logger;
 
@@ -92,6 +105,38 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
             await res.Value.Content.CopyToAsync(mem);
 
             return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);
+        }
+
+        public async Task Share(
+            string name,
+            string container,
+            byte[] bytes)
+        {
+            string connectionString = $"DefaultEndpointsProtocol=https;AccountName={this.settings.BlobName};AccountKey={this.settings.BlobKey};EndpointSuffix=core.windows.net";
+
+            var target = container.Split(Defaults.DefaultKeyValueSeparator);
+
+            // Create the ShareClient
+            ShareClient share = new ShareClient(connectionString, target[0]);
+
+            // Get root or subdirectory
+            ShareDirectoryClient directory = string.IsNullOrEmpty(target[1])
+                ? share.GetRootDirectoryClient()
+                : share.GetDirectoryClient(target[1]);
+
+            // Ensure the directory exists (optional)
+            await directory.CreateIfNotExistsAsync();
+
+            // Get reference to the file
+            ShareFileClient file = directory.GetFileClient(name);
+
+            // Create the file on Azure File Share
+            await file.CreateAsync(bytes.Length);
+
+            // Upload content
+            using var stream = new MemoryStream(bytes);
+
+            await file.UploadAsync(stream);
         }
 
         public virtual async Task<bool> Save(
@@ -177,9 +222,14 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic
 
         private BlobServiceClient CreateBlobServiceClient()
         {
-            StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
+            if (!ContainerContext.Current.IsStagingEnvironment)
+            {
+                StorageSharedKeyCredential credential = new(this.settings.BlobName, this.settings.BlobKey);
 
-            return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+                return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+            }
+
+            return new BlobServiceClient(new Uri($"https://{this.settings.AccountName}.blob.core.windows.net"), new DefaultAzureCredential(), new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }
 
         private async Task<List<BlobItem>> GetBlobsByPatternAsync(BlobContainerClient containerClient, string pattern)

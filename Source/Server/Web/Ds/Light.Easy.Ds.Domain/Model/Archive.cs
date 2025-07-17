@@ -4,6 +4,7 @@ namespace Light.Easy.Ds.Domain.Model
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Shared.Error;
