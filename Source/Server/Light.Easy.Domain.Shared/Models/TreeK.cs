@@ -52,6 +52,10 @@
             return null;
         }
 
+        public virtual Tree ToSingle(Tree item) => new Tree() { Children = new List<Tree>() { item } };
+
+        public virtual Tree ToSingle() => new Tree() { Children = new List<Tree>() { this } };
+
         public bool HasChild(string id)
         {
             if (this.Children == null)
