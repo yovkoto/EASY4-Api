@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions
 {
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public interface IStorageServiceFactory
     {

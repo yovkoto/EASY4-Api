@@ -14,7 +14,7 @@ data:
     az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 5" -r $ACR_REGISTRY /dev/null
 
     # Clean SSO
-    curl --silent "https://easy4-sso.tradelight.net/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=daily" > /dev/null 2>&1
+    curl --silent "https://easy4stage-sso.vf-easy.de/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=daily" > /dev/null 2>&1
 
     # Clean sql server tables
     pip install mssql-cli
@@ -22,7 +22,7 @@ data:
     command -v python3 && python3 -m mssqlcli.main "$@" -i /scripts/cleanup.sql
 
     # Pcat Export invoke
-    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjZTU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMDpfOTEzZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.tradelight.net/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
+    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic XzIzOWU3MmExOWU2NGQ3NDA4YjhmZTNhODA1MGU3YzRhNGU2MzMyMDY2MTpfYzEwYTZhMmEwYjc2ODA4YTY3MWZkOTliMzc2YWU0NmI3OTVkMzUxMTQ4" --data "grant_type=client_credentials&scope=vodafone" https://easy4stage-sso.vf-easy.de/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
     echo $token
     curl -i -X GET "https://easy4stage-ms.tradelight.net/osf/PcatEx/Process?correlationId=e4-cron&originator=easyportal&osfChannel=retail" -H  "accept: */*" -H  "Authorization: Bearer $token"
 

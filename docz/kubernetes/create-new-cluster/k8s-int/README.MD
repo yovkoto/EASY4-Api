@@ -101,6 +101,24 @@
     --pod-subnet-id /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/k8s-int/providers/Microsoft.Network/virtualNetworks/k8s-int-vnet/subnets/epos-int-subnet
     ```
 
+     3.7 Add io user mode node pool:
+    
+    ```
+    az aks nodepool add `
+    --resource-group k8s-int `
+    --cluster-name k8s-int `
+    --name ionodepool `
+    --mode User `
+    --max-pods 110 `
+    --labels 'node=io' `
+    --node-taints "node=io:NoExecute" `
+    --node-count 1 `
+    --os-type Linux `
+    --node-vm-size Standard_B2ms `
+    --vnet-subnet-id /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/k8s-int/providers/Microsoft.Network/virtualNetworks/k8s-int-vnet/subnets/vpn-sms-sub `
+    --pod-subnet-id /subscriptions/1f0830d8-c45b-4cca-94e2-ca5206a140b8/resourceGroups/k8s-int/providers/Microsoft.Network/virtualNetworks/k8s-int-vnet/subnets/k8s-int-pod-subnet
+    ```
+
 4. Connect to the kubernetes cluster:
 
     `az aks get-credentials --resource-group k8s-int --name k8s-int`

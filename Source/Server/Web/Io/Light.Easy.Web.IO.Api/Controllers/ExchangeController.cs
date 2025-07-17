@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
+    using System.Text;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web.Mvc;
@@ -8,13 +10,11 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using System.Text;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
     [AllowAnonymous]
-    [Route("[controller]/[action]")]
+    [Route("[controller]")]
     public class ExchangeController : EasyBaseController
     {
         private readonly IBus bus;
@@ -26,7 +26,7 @@
             this.exchangeService = exchangeService;
         }
 
-        [HttpPost]
+        [HttpPost("[action]")]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
@@ -39,7 +39,7 @@
             return this.Ok();
         }
 
-        [HttpGet("{email}")]
+        [HttpGet("[action]/{email}")]
         public async Task<IActionResult> EmailValidation(string email)
         {
             var data = await this.exchangeService.EmailValidator(email);

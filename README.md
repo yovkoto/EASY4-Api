@@ -24,9 +24,9 @@ commit in dev branch
 
     Set your env variables in .env file.
 
-    Configure to replace the env variables referenced in docker-compose and generate new file with all replaced variables.
+    Configure to replace the env variables referenced in docker compose and generate new file with all replaced variables.
 
-    ```docker-compose -f docker-compose.yml -p easy4-dev config > docker-compose-minukube.yml```
+    ```docker compose -f docker-compose.yml -p easy4-dev config > docker-compose-minukube.yml```
 
     Generate k8s config file used for deployment to minikube or k8s.
 
@@ -36,7 +36,7 @@ commit in dev branch
 
     ```dotnet build -c Release Light.Easy.sln```
 
-    ```docker-compose -f docker-compose-minukube.yml -p easy4-dev build```
+    ```docker compose -f docker-compose-minukube.yml -p easy4-dev build```
 
 3. Deploy to kubernetes (creates / updates services)
 
