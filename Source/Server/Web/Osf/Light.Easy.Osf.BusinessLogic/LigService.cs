@@ -550,7 +550,7 @@
             {
                 customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.CableCS);
             }
-            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano || order.BrandId == BrandKeys.Dsl2)
             {
                 customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.FixedNetCS);
             }
@@ -772,7 +772,14 @@
 
             SendDocumentResponse1 res = null;
 
-            res = await task;
+            try
+            {
+                res = await task;
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException(ErrorCodes.Container.Osf.RemoteCsFailed, ex);
+            }
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
@@ -1031,7 +1038,7 @@
             {
                 type = EContractSummaryCustomerType.VKD;
             }
-            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano)
+            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano || brandId == BrandKeys.Dsl2)
             {
                 type = EContractSummaryCustomerType.CCB;
             }
