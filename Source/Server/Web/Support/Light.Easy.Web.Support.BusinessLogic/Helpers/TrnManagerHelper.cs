@@ -96,7 +96,6 @@
                             ConfirmId = string.Empty,
                             Type = (ETmFileType?)document.Type,
                             Status = (ETmStatus?)document.State,
-                            FileSize = document.Metadata.FileSizeInBytes.ToString()
                         };
 
                         transaction.Files.Add(model);
