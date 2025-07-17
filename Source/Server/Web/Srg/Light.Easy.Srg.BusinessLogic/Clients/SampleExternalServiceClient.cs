@@ -9,9 +9,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Srg.BusinessLogic.Abstractions;
-    using Light.Easy.Srg.Domain.Classes.DTO.External.Requests;
-    using Light.Easy.Srg.Domain.Classes.DTO.External.Responses;
-    using Light.Easy.Srg.Domain.Classes.DTO.External.Responses.ValidateOrderConstraints;
     using Light.Easy.Store.Web;
     using MassTransit;
     using Microsoft.Extensions.Logging;
@@ -37,19 +34,6 @@
             journalService = new JournalBusService(this.bus);
         }
 
-        public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)
-        {
-            var response = await brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
-
-            return response.Data;
-        }
-
-        public async Task<ValidateOrderConstraintsReponseRaw> ValidateOrderConstraintsAsync(OperationContext operation)
-        {
-            var response = await brandApiService.RunAsync<ValidateOrderConstraintsExternalResponse, ValidateOrderConstraintsReponseRaw>(this.PrepareRequest(new ValidateOrderConstraintsApiRequest(operation)));
-
-            return response.Data;
-        }
 
         // maybe we will have
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotImplementedException();

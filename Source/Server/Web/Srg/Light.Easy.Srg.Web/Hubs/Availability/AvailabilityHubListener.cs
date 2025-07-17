@@ -1,5 +1,5 @@
 ﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Srg.Domain.Classes.DTO.External.Requests;
+using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
 using Light.Easy.Srg.Web.Hubs.Base;
 using Sentry;
 using System.IO;
@@ -9,16 +9,22 @@ namespace Light.Easy.Srg.Web.Hubs.Availability
 {
     public class AvailabilityHubListener : HubListenerBase
     {
-        public async Task ProcessRequest(SRGDispatcherRequest request)
+        public async Task ProcessRequest(IncomingMessage request)
         {
             var requestType = request.Type;
+
+            var commChainId = request.CommunicationChainId;
+
+            var connectionId = base.Context.ConnectionId;
+            var windowId = base.Sender.GetWindowId(connectionId);
 
             switch (requestType)
             {
                 case ERequestType.checkAvailability:
                     var str = await File.ReadAllTextAsync(Path.Combine("Static", "BFJ.json"));
+                    
 
-                    await HubProvider.AvailabillitySender.SendMessage(request.ConnectionId, requestType, str);
+                    await HubProvider.AvailabillitySender.SendMessage(windowId, commChainId, requestType, str);
                     break;
 
 

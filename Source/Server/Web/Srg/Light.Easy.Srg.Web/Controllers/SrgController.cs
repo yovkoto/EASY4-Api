@@ -100,13 +100,9 @@ namespace Light.Easy.Srg.Web.Controllers
         }
 
         [HttpGet]
-        public object GetHubConnections()
+        public object GetStatus()
         {
-            var result = new
-            {
-                Availability = HubProvider.AvailabillitySender.Connections,
-                Gosho = HubProvider.GoshoSender.Connections
-            };
+            var result = HubProvider.AvailabillitySender.State();
 
             return result;
         }
