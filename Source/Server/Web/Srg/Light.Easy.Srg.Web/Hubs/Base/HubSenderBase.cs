@@ -1,25 +1,26 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using System.Collections.Generic;
-
-namespace Light.Easy.Srg.Web.Hubs.Base
+﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Srg.Domain.Classes.DTO;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
+    using Microsoft.AspNetCore.SignalR;
+    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+
     public class HubSenderBase<THub> : IHubSender
         where THub : Hub
     {
-        private object lockObject = new object();
+        private Dictionary<string, string> WindowToConnectionIds = new Dictionary<string, string>();
+        private Dictionary<string, string> ConnectionToWindowIds = new Dictionary<string, string>();
 
-        private Dictionary<string, ConnectionInfo> connections { get; } = new Dictionary<string, ConnectionInfo>();
+        private Dictionary<string, OutgoingMessageState> Communication { get; set; }
+        private List<object> Nacks = new List<object>();
 
-        public Dictionary<string, ConnectionInfo> Connections
-        {
-            get
-            {
-                lock (lockObject)
-                {
-                    return connections;
-                }
-            }
-        }
+        private object nacksLockObject = new object();
+        private object communicationLockObject = new object();
+        private object connectionLockObject = new object();
 
         public IHubContext<THub> HubContext { get; }
 
@@ -28,21 +29,161 @@ namespace Light.Easy.Srg.Web.Hubs.Base
             HubContext = hubContext;
         }
 
-        public void OnConnect(string connectionId, ConnectionInfo dto)
+
+        private void SetConnection(string windowId, string connectionId)
         {
-            lock (lockObject)
+            lock (connectionLockObject)
             {
-                connections.Add(connectionId, dto);
+                WindowToConnectionIds[windowId] = connectionId;
+                ConnectionToWindowIds[connectionId] = windowId;
             }
+        }
+
+        private void RemoveConnection(string connectionId)
+        {
+            lock (connectionLockObject)
+            {
+                if (ConnectionToWindowIds.ContainsKey(connectionId))
+                {
+                    var windowId = ConnectionToWindowIds[connectionId];
+                    ConnectionToWindowIds.Remove(connectionId);
+                }
+            }
+        }
+
+        private void MutateCommunication(CommunicationIdentifier commId, Action mutator)
+        {
+            lock (communicationLockObject)
+            {
+                mutator();
+            }
+        }
+
+#pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
+        private async Task EnqueueCommunication(CommunicationIdentifier commId, Action sendAction)
+#pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
+        {
+            this.MutateCommunication(commId, () =>
+            {
+                var comm = new OutgoingMessageState()
+                {
+                    SendAction = sendAction
+                };
+
+                sendAction();
+            });
+        }
+
+        public void OnConnect(string connectionId)
+        {
+            // Do nothing - we need the client to identify itself.
         }
 
         public void OnDisconnect(string connectionId)
         {
-            lock (lockObject)
+            this.RemoveConnection(connectionId);
+        }
+
+        public void Identify(string windowId, string connectionId)
+        {
+            this.SetConnection(windowId, connectionId);
+        }
+
+        public string GetConnectionId(string windowId)
+        {
+            lock (connectionLockObject)
             {
-                if (connections.ContainsKey(connectionId))
+                return WindowToConnectionIds[windowId];
+            }
+        }
+
+        public string GetWindowId(string connectionId)
+        {
+            lock (connectionLockObject)
+            {
+                return ConnectionToWindowIds[connectionId];
+            }
+        }
+
+        public async Task SendMessageAsync(CommunicationIdentifier commId, string clientMethodName, OutgoingMessage message)
+        {
+            var connectionId = this.GetConnectionId(commId.WindowId);
+
+            await EnqueueCommunication(
+                                        commId,
+                                        async () => { await HubContext.Clients.Client(connectionId).SendAsync(clientMethodName, message); }
+                                       );
+        }
+
+        public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
+        {
+            var connectionId = this.GetConnectionId(commId.WindowId);
+
+            await EnqueueCommunication(
+                                        commId,
+                                        async () => { await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message); }
+                                      );
+        }
+
+        public void HandleAckReceived(CommunicationIdentifier commId)
+        {
+            MutateCommunication(commId, () =>
+            {
+                var key = commId.UniqueKey;
+
+                if (this.Communication.ContainsKey(key))
                 {
-                    connections.Remove(connectionId);
+                    var comm = this.Communication[key];
+
+                    comm.HasAckReceived = true;
+                }
+            });
+        }
+
+        public void HandleAckSuccess(CommunicationIdentifier commId)
+        {
+            MutateCommunication(commId, () =>
+            {
+                var key = commId.UniqueKey;
+
+                if (this.Communication.ContainsKey(key))
+                {
+                    this.Communication.Remove(key);
+                }
+            });
+        }
+
+        public void HandleNackFailure(CommunicationIdentifier commId, object failureInfo)
+        {
+            MutateCommunication(commId, () =>
+            {
+                var key = commId.UniqueKey;
+
+                if (this.Communication.ContainsKey(key))
+                {
+                    this.Communication.Remove(key);
+                }
+            });
+
+            //TODO: Log the NACK
+            lock (nacksLockObject)
+            {
+                this.Nacks.Add(failureInfo);
+            }
+        }
+
+        public object State()
+        {
+            lock (nacksLockObject)
+            {
+                lock (connectionLockObject)
+                {
+                    return JsonConvert.SerializeObject(
+                        new
+                        {
+                            Connections = this.ConnectionToWindowIds,
+                            NACKS = this.Nacks
+                        });
                 }
             }
         }

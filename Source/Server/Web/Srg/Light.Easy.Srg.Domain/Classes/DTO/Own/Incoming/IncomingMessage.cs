@@ -1,0 +1,11 @@
+﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming
+{
+    using Light.Easy.Domain.Common.Enums;
+
+    public class IncomingMessage
+    {
+        public string CommunicationChainId { get; set; }
+        public ERequestType Type { get; set; }
+        public object Payload { get; set; }
+    }
+}
