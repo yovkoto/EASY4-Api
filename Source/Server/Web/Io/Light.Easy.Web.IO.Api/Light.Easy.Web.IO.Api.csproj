@@ -2,17 +2,22 @@
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <UserSecretsId>io</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
+    <ProjectReference
+      Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
-    <ProjectReference Include="..\Light.Easy.Web.IO.Abstractions\Light.Easy.Web.IO.Abstractions.csproj" />
-    <ProjectReference Include="..\Light.Easy.Web.IO.BusinessLogic\Light.Easy.Web.IO.BusinessLogic.csproj" />
+    <ProjectReference
+      Include="..\Light.Easy.Web.IO.Abstractions\Light.Easy.Web.IO.Abstractions.csproj" />
+    <ProjectReference
+      Include="..\Light.Easy.Web.IO.BusinessLogic\Light.Easy.Web.IO.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.IO.DataAccess\Light.Easy.Web.IO.DataAccess.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="JamaaSMPP" Version="1.10.0" />
     <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

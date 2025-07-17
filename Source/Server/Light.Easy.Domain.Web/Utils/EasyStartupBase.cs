@@ -1,6 +1,16 @@
 ﻿namespace Light.Easy.Domain.Web
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Net.Security;
+    using System.Reflection;
+    using System.Security.Cryptography.X509Certificates;
+    using System.Threading.Tasks;
     using Azure.Identity;
+    using Azure.Storage.Blobs;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Abstractions;
@@ -49,15 +59,6 @@
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Net.Security;
-    using System.Reflection;
-    using System.Security.Cryptography.X509Certificates;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyStartupBase
@@ -439,7 +440,13 @@
                 }
                 else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
                 {
-                    messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
+                    if (this.env.IsStaging())
+                    {
+                        BlobServiceClient client = new BlobServiceClient(new Uri($"https://{ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString}.blob.core.windows.net"), new DefaultAzureCredential());
+                    }
+
+                    string containerName = ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName;
+                    messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, containerName);
                 }
 
                 services.AddSingleton(messageDataRepository);
@@ -503,8 +510,15 @@
                     {
                         conf.TransportType = Azure.Messaging.ServiceBus.ServiceBusTransportType.AmqpWebSockets;
 
-                        // conf.TokenCredential = new ManagedIdentityCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, new TokenCredentialOptions() { AuthorityHost = new Uri($"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}") });
-                        conf.TokenCredential = new ClientSecretCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret);
+                        if (!this.env.IsStaging())
+                        {
+                            conf.TokenCredential = new ClientSecretCredential(ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId, ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret);
+                        }
+                        else
+                        {
+                            var defAzureCredOpts = new DefaultAzureCredentialOptions();
+                            conf.TokenCredential = new DefaultAzureCredential(defAzureCredOpts);
+                        }
                     });
 
                     // asb.UseHealthCheck(context);
@@ -522,7 +536,14 @@
 
         private void AddCache(IServiceCollection services)
         {
-            Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey} ({Environment.MachineName})");
+            if (!this.env.IsStaging())
+            {
+                Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey} ({Environment.MachineName})");
+            }
+            else
+            {
+                Log.Logger.Information($"Configure cache for: {ContainerContext.Current.Configuration.AppKey} {ContainerContext.Current.Configuration.Global.Cache.Connection.Url} ({Environment.MachineName})");
+            }
 
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
@@ -624,7 +645,7 @@
 
                 var config = section.Get<EasyConfiguration>();
 
-                ContainerContext.Current = new ContainerContext(config);
+                ContainerContext.Current = new ContainerContext(config, env);
 
                 var cfg = JsonConvert.SerializeObject(ContainerContext.Current);
 

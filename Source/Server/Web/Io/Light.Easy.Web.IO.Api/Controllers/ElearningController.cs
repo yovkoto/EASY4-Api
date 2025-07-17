@@ -1,5 +1,9 @@
 ﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
@@ -9,15 +13,11 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]
     [AllowAnonymous]
-    [Route("[controller]/[action]")]
+    [Route("[controller]")]
     public class ElearningController : EasyBaseController
     {
         private readonly IBus bus;
@@ -27,7 +27,7 @@
             this.bus = bus;
         }
 
-        [HttpPost]
+        [HttpPost("[action]")]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
