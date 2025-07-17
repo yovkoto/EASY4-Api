@@ -9,7 +9,7 @@ namespace Light.Easy.Srg.Web.Hubs.Availability
 {
     public class AvailabilityHubListener : HubListenerBase
     {
-        public async Task ProcessRequest(IncomingMessage request)
+        public async Task ProcessMessage(IncomingMessage request)
         {
             var requestType = request.Type;
 
