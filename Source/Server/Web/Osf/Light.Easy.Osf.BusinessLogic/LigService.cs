@@ -772,7 +772,14 @@
 
             SendDocumentResponse1 res = null;
 
-            res = await task;
+            try
+            {
+                res = await task;
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException(ErrorCodes.Container.Osf.RemoteCsFailed, ex);
+            }
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
@@ -1031,7 +1038,7 @@
             {
                 type = EContractSummaryCustomerType.VKD;
             }
-            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano)
+            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano || brandId == BrandKeys.Dsl2)
             {
                 type = EContractSummaryCustomerType.CCB;
             }
