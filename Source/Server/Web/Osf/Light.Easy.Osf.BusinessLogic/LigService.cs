@@ -550,7 +550,7 @@
             {
                 customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.CableCS);
             }
-            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano || order.BrandId == BrandKeys.Dsl2)
             {
                 customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.FixedNetCS);
             }
