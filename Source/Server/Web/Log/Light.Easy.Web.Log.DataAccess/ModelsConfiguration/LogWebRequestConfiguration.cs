@@ -13,6 +13,7 @@
             builder.HasKey(x => x.Id);
             builder.Property(x => x.RequestHeaders).HasMaxLength(8000);
             builder.Property(x => x.Container).HasMaxLength(150);
+            builder.Ignore(x => x.LogContext);
         }
     }
 }
