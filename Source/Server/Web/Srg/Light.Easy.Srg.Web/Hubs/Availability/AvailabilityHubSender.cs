@@ -1,14 +1,17 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
-using Light.Easy.Srg.Web.Hubs.Base;
-using Microsoft.AspNetCore.SignalR;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Srg.Web.Hubs.Availability
+﻿namespace Light.Easy.Srg.Web.Hubs.Availability
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
+    using Light.Easy.Srg.Web.Hubs.Base;
+    using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
+
     public class AvailabilityHubSender : HubSenderBase<AvailabilityHubListener>
     {
-        public AvailabilityHubSender(IHubContext<AvailabilityHubListener> hubContext) : base(hubContext)
+        public override string Name => "Availability";
+
+        public AvailabilityHubSender(IHubContext<AvailabilityHubListener> hubContext, ILogger<AvailabilityHubSender> logger) : base(hubContext, logger)
         { }
 
         public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, object payload)
