@@ -1,15 +1,17 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
+
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
     using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public class HubSenderBase<THub> : IHubSender
+    public abstract class HubSenderBase<THub> : IHubSender
         where THub : Hub
     {
         private Dictionary<string, string> WindowToConnectionIds = new Dictionary<string, string>();
@@ -22,11 +24,16 @@
         private object communicationLockObject = new object();
         private object connectionLockObject = new object();
 
+        private readonly ILogger<HubSenderBase<THub>> logger;
+
         public IHubContext<THub> HubContext { get; }
 
-        public HubSenderBase(IHubContext<THub> hubContext)
+        public abstract string Name { get; }
+
+        public HubSenderBase(IHubContext<THub> hubContext, ILogger<HubSenderBase<THub>> logger)
         {
             HubContext = hubContext;
+            this.logger = logger;
         }
 
 
@@ -86,6 +93,8 @@
 
         public void Identify(string windowId, string connectionId)
         {
+            this.logger.LogInformation($" {windowId} identified itself as {connectionId}.");
+
             this.SetConnection(windowId, connectionId);
         }
 
@@ -137,6 +146,8 @@
 
                     comm.HasAckReceived = true;
                 }
+
+                commId.LogInformation(logger, "ACK1 (Received) from client.");
             });
         }
 
@@ -150,6 +161,8 @@
                 {
                     this.Communication.Remove(key);
                 }
+
+                commId.LogInformation(logger, "ACK2 (Success) from client.");
             });
         }
 
@@ -163,9 +176,10 @@
                 {
                     this.Communication.Remove(key);
                 }
+
+                commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(failureInfo)}");
             });
 
-            //TODO: Log the NACK
             lock (nacksLockObject)
             {
                 this.Nacks.Add(failureInfo);
