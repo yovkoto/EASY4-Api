@@ -215,6 +215,8 @@
                     public const string RvnIdMissing = "7x0600037-400";
 
                     public const string OsfContractSummaryConfirmationNotAllowedOnStage = "7x0600038-403";
+
+                    public const string RemoteCsFailed = "7x0600038-400";
                 }
 
                 public static class Ds
