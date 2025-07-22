@@ -2,11 +2,13 @@ namespace Light.Easy.Ds.Api
 {
     using Easy.Domain.Shared.Infrastructure;
     using Easy.Domain.Shared.Interfaces;
-    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Shared.Models.Pdfs;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Ds.Api.Messaging.Sagas;
     using Light.Easy.Ds.BusinessLogic;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
@@ -17,9 +19,6 @@ namespace Light.Easy.Ds.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
-    using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Domain.Shared.Models.Pdfs;
-    using Light.Easy.Booking.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {

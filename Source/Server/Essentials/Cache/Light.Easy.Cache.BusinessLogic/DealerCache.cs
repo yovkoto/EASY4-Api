@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Cache.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
@@ -14,7 +9,11 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
     using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Threading.Tasks;
 
     public class DealerCache : IDealerCache
     {

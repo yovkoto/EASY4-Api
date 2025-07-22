@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

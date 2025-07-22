@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Attributes;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class Evn : BaseEntity<int>
     {

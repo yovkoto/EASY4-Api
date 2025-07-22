@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Security
 {
     using System.Collections.Generic;
-    using System.Runtime.Serialization;
     using System.Security.Claims;
     using System.Security.Principal;
 

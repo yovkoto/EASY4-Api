@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.Lead.Request.External
 {
-    using System;
     using Newtonsoft.Json;
+    using System;
 
     public class UpdateLeadExternalRequest
     {

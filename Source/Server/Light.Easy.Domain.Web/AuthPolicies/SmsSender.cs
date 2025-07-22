@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.AuthPolicies
 {
-    using System.Threading.Tasks;
     using Microsoft.AspNetCore.Authorization;
+    using System.Threading.Tasks;
 
     public class SmsSenderAuthorizationHandler : AuthorizationHandler<SmsSenderRequirement>
     {

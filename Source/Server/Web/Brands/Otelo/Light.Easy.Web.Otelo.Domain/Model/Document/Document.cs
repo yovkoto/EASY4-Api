@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Document
 {
-    using System.Collections.Generic;
     using Light.Easy.Brand.Domain;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
@@ -10,6 +9,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public class Document : DocumentDownload

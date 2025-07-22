@@ -1,8 +1,7 @@
 namespace Light.Easy.Osf.Domain.ContractSummaryModels
 {
-    using System;
-
     using Newtonsoft.Json;
+    using System;
 
     public class OsfPropertyMapModel
     {

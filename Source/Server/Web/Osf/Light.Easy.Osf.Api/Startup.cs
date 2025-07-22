@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api
 {
-    using System.Net.Http;
-    using System.Net.Security;
-    using System.Security.Cryptography.X509Certificates;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.BusinessLogic;
@@ -25,6 +22,7 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using System.Net.Http;
 
     public class Startup : EasyStartupBase
     {

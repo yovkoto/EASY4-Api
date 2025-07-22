@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Storage.Web.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
@@ -14,6 +13,7 @@
     using Light.Easy.Domain.Web.Attributes;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class DocumentController(
@@ -53,13 +53,20 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Upload(IBlobFileUploadRequest model)
+        public async Task<IActionResult> Upload(BlobFileUploadDto model)
         {
-            logger.LogInformation($"Try to upload {model.BlobName}/{model.Data.ToString().Length} -> {model.ContainerName} ");
+            logger.LogInformation($"Try to upload {model.BlobName}/{model.DataX.ToString().Length} -> {model.ContainerName} ");
 
             var service = await storageServiceFactory.GetStorageService(model);
 
-            await service.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
+            if (model.StorageDocumentType == EStorageDocumentType.Share)
+            {
+                await service.Share(model.BlobName, model.ContainerName, model.DataX);
+            }
+            else
+            {
+                await service.Save(model.BlobName, model.ContainerName, await model.Data.Value, model.ContentType, model.Tags);
+            }
 
             return this.Ok(new { Id = model.BlobName });
         }

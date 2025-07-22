@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Gateway.Domain.Address.Messages
 {
+    using Light.Easy.Domain.Shared.Models;
     using System;
     using System.Collections.Generic;
-    using Light.Easy.Domain.Shared.Models;
 
     public class ValidateAddressesRequest : PersonOtelo
     {

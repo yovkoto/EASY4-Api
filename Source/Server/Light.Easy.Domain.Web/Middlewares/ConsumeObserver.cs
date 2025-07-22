@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Web.Middlewares
 {
-    using System;
-    using System.Threading.Tasks;
     using MassTransit;
     using Serilog;
+    using System;
+    using System.Threading.Tasks;
 
     public class ConsumeObserver : IConsumeObserver
     {

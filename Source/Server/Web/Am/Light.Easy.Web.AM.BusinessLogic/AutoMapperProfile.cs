@@ -1,22 +1,21 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using AutoMapper;
     using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Domain;
-    using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.AM.Domain;
+    using Light.Easy.Web.AM.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Web.AM.Domain.DTO;
-    using Light.Easy.Domain.Data;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {

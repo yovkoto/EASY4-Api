@@ -1,0 +1,225 @@
+﻿<#@ template debug="true" hostspecific="false" language="C#" #>
+<#@ assembly name="System.Core" #>
+<#@ assembly name="System.Runtime" #>
+<#@ import namespace="System" #>
+<#@ import namespace="System.Text" #>
+<#@ import namespace="System.IO" #>
+<#@ import namespace="System.Linq" #>
+<#@ import namespace="System.Collections.Generic" #>
+<#@ import namespace="System.Threading.Tasks" #>
+<#@ output extension=".output.txt" #>
+
+
+<#@ include file="Code/Internals.cs" once="true" #>
+
+<#@ include file="Code/Enumerations/EasyEnvironments.cs" once="true" #>
+<#@ include file="Code/Enumerations/ConfigurationTypes.cs" once="true" #>
+
+
+<#@ include file="Code/ConfigurationBuilding/MicroserviceConfigurationRow.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/EnvironmentConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/ParsedPerEnvronmentConfiguration.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/PerEnvironmentConfigurationRow.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/ConfigurationInfo.cs" once="true" #>
+<#@ include file="Code/ConfigurationBuilding/ConfigurationBuilder.cs" once="true" #>
+
+<#@ include file="Code/MicroserviceConfigurationInfos/ReadinessProbeSettings.cs" once="true" #>
+<#@ include file="Code/MicroserviceConfigurationInfos/IngressSettings.cs" once="true" #>
+<#@ include file="Code/MicroserviceConfigurationInfos/MicroserviceConfigurationInfo.cs" once="true" #>
+
+
+<#@ include file="Code/TemplateRunners/TemplateProcessor.cs" once="true" #>
+<#@ include file="Code/TemplateRunners/TemplateRunnerBase.cs" once="true" #>
+
+<#@ include file="Code/TemplateRunners/ContainerDeploymentYAMLRunner.cs" once="true" #>
+<#@ include file="Code/TemplateRunners/DockerComposeYAMLRunner.cs" once="true" #>
+<#@ include file="Code/TemplateRunners/IngressDeploymentYAMLRunner.cs" once="true" #>
+<#@ include file="Code/TemplateRunners/ContainersConfigSectionJSONRunner.cs" once="true" #>
+
+
+T4 loaded.
+<# var microserviceDefinition = @"
+#This is TAB-delimited.
+#To execute the template, SAVE the .tt file in Visual Studio.
+#Container	|			| Environments		|	API
+#Name		| Port		| (Comma-separated;	|
+#			|			| INT,STG,PROD		|
+#			|			|  or just ALL).	|
+
+epm				5001		ALL					Epm/Light.Easy.Web.EPM.Api	
+store			5002		ALL					Store/Light.Easy.Web.Store	
+otelo			5003		ALL					Brands/Otelo/Light.Easy.Web.Otelo
+#vf				5004		ALL					Brands/Light.Easy.Web.Vf
+gateway			5005		ALL					Gateways/Light.Easy.Gateway.Api
+osf				5006		ALL					Osf/Light.Easy.Osf.Api
+log				5007		ALL					Log/Light.Easy.Web.Log
+cable			5008		ALL					Brands/Cable/Light.Easy.Cable.Web
+am				5009		ALL					Am/Light.Easy.Web.AM.Api
+storage			5010		ALL					Storage/Light.Easy.Storage.Web
+
+epos			5012		ALL					Epos/Light.Easy.Epos.Web
+
+cron			5015		ALL					Cron/Light.Easy.Web.Cron.Api
+ds				5016		ALL					Ds/Light.Easy.Ds.Api
+io				5017		ALL					Io/Light.Easy.Web.IO.Api
+fibre			5018		ALL					Brands/Fibre/Light.Easy.Fibre.Web
+support			5019		ALL					Support/Light.Easy.Web.Support.Api
+scim			5020		ALL					Scim/Light.Easy.Scim.Web
+
+srg				5021		ALL					Srg/Light.Easy.Srg.Web
+
+testerMvc		6000		ALL					No project.
+tm-service		8080		ALL					No project. This is the Kotlin Java service.
+
+
+easy3local		NONE		ALL					Containers reference for the E3 RAPI.
+
+grafana			80			ALL					No project.
+kibana			5601		ALL					No project.
+
+sso				NONE		PROD				SSO.
+cv				NONE		ALL					Customer service.
+bo				NONE		ALL					Back office.
+base			NONE		ALL					Temo
+";
+
+#><# var environmentsDefinition = @"
+#Again, TAB-delimited
+
+# NONE = Ignore the environment.
+
+#Env	|	Deployment	|								|												|											|
+#		|	YAML files  |								|												|											|
+#		|	destination |	Docker compose config		|	Ingress deployment config					|	Containers section config				|
+
+LOCAL		NONE			NONE							NONE											Web\Shared\Containers.Development.json
+INT			k8s-test		docker-compose.test.yml			k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.Test.json
+STG			k8s-stage		docker-compose.stage.yml		k8s-stage\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.Staging.json
+PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\ingress-deployment.yaml				Web\Shared\Containers.Production.json
+
+";		
+#>
+
+<# var perEnvironmentContainerDefinition = @"
+#Again, TAB-delimited
+
+#							|Environments		|												|			|					|							|								|									|					|					|		|					|					|			|												|			|					|										|									|				|							|								|							|										|
+# Parameter					|(Comma-separated,	|												|			|					|							|								|									|					|					|		|					|					|			|												|			|					|										|									|				|							|								|							|										|
+#							|or ALL)			|												|			|					|							|								|									|					|					|		|					|					|			|												|			|					|										|									|				|							|								|							|										|
+#							|					|												|			|					|							|								|									|					|					|		|					|					|			|												|			|					|										|									|				|							|								|							|										|
+Container_Values								|	Default										|		am	|	base			|		bo					|			cable				|	cron							|	cv				|	ds				|	epm	|		epos		|		gateway		|	log		|						osf						|	otelo	|		sso			|				storage					|	store							|	tm-service	|		kibana				|	grafana						|	testerMvc				|	easy3local							|
+
+
+Configuration_Types					ALL				ALL													*		Ingress					Ingress					*								Docker,Deployment,Containers		Ingress				*					*		*						*					*		*												*			Ingress					Docker,Deployment,Containers		Docker,Deployment,Containers		Ingress				Ingress					Ingress							Containers					Containers
+																												 						 																							 																																								 																																																	
+Ingress:Service_Name				ALL				easy4-[[[CONTAINER NAME]]]							*		temo-web				bo-service				*								*									cus-service			*					*		*						*					*		*												*			*						*									*									tm-service			kibana-logging			grafana-logging					*							*
+Ingress:Service_Name				PROD			easy4-[[[CONTAINER NAME]]]							*		temo-web				bo-service				*								*									cus-service			*					*		*						*					*		*												*			*						*									*									tm-service			kibana-logging			prometheus-grafana				*							*
+
+Ingress:Port_Type					ALL				Name:web											*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					Number					Number							*							*				
+
+Ingress:Hosts						INT				easy4-ms.tradelight.net								*		base.tradelight.net		bo3.tradelight.net		*								*									cv.tradelight.net	*					*		*						*					*		easy4-ms.tradelight.net,osf.tradelight.net		*			*						*									*									*					*						*								*							*
+Ingress:Hosts						STG				easy4stage-ms.vf-easy.de							*		basestage.vf-easy.de	bo-stage.vf-easy.de		*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
+Ingress:Hosts						PROD			Per container:[[[CONTAINER NAME]]].vf-easy.de		*		*						bo.vf-easy.de			*								*									*					sign.vf-easy.de		*		*						gate.vf-easy.de		*		*												*			easy4-sso.vf-easy.de	*									*									tm.vf-easy.de		kibana.vf-easy.de		grafana.vf-easy.de				*							*
+
+Ingress:Paths						ALL				/[[[CONTAINER NAME]]]/(.*)							*		/(.*)					/(.*)					*								/(.*)								/(.*)				*					*		*						/gate/(.*)			*		/osf/(.*)|/(.*)									*			/						*									*									/tm/(.*)			/kibana/(.*),/kibana	/grafana/(.*),/grafana			*							*
+Ingress:Paths						STG				/[[[CONTAINER NAME]]]/(.*)							*		/(.*)					/(.*)					*								/(.*)								/cus/(.*)			*					*		*						/gate/(.*)			*		*												*			/						*									*									/tm/(.*)			/kibana/(.*),/kibana	/grafana/(.*),/grafana			*							*
+Ingress:Paths						PROD			/													*		/						/						*								/(.*)								/					*					*		*						*					*		*												*			*						*									*									/					*						*								*							*
+
+Ingress:Path_Type					ALL				Prefix												*		*						*						ImplementationSpecific			*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
+Ingress:Path_Type					PROD			Prefix												*		*						*						Prefix							*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
+	
+Ingress:Add_Localhost_To_CORS		ALL				true												*		false					false					*								*									false				*					*		*						*					*		*												*			false					*									*									false				false					false							false						*									
+
+Container:URL						LOCAL			http://localhost:[[[PORT]]]							*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							https://api-local.tradelight.net/																												 						 																							 																																						 																																											
+Container:URL						INT				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://easy3.tradelight.net/r/e4/
+Container:URL						STG				http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://stage.vf-easy.de/r/e4/
+Container:URL						PROD			http://easy4-[[[CONTAINER NAME]]]:[[[PORT]]]		*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								http://localhost:6000		https://api.vf-easy.de/r/e4
+																												 						 																							 																																								 																																																		
+Replicas							INT				1													*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*									
+Replicas							STG				1													*		*						*						*								*									*					*					*		2						*					*		*												*			*						*									*									*					*						*								*							*									
+Replicas							PROD			1													3		*						*						2								1									*					2					2		6						3					2		2												2			*						2									1									*					*						*								*							*									
+																												 						 																							 																																								 																						 						
+Memory_Mi							INT,STG			150													150		*						*						180								*									*					*					150		*						120					200		450												200			*						*									*									*					*						*								*							*
+Memory_Mi							PROD			200													*		*						*						*								*									*					*					*		*						*					*		450												*			*						*									*									*					*						*								*							*
+Data_Mount_Path						ALL				[[[CONTAINER NAME]]]								*		*						*						*								*									*					*					*		epos/$(POD_NAME)		gate				*		*												*			*						*									*									*					*						*								*							*
+																												 						 																							 																																								 																																																
+Readiness_Probe:Failure_Threshold	ALL				2													*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
+Readiness_Probe:Timeout_Seconds		ALL				1													*		*						*						*								*									*					*					*		*						*					*		*												*			*						*									*									*					*						*								*							*
+";
+#>
+
+<# var dataSourceConfiguration = @"
+#Again, TAB-delimited
+
+#					|	Used by containers
+# DB Contexts		|	(comma-delimited)
+
+BookingDbContext		store, otelo 
+EpmDbContext			epm
+LogDbContext			log
+AmDbContext				am
+
+Blob storage			storage, store, otelo
+";#>
+
+Building configuration.
+
+<#
+
+var config = ConfigurationBuilder.BuildConfiguration(
+														microserviceDefinition, 
+														environmentsDefinition,
+														perEnvironmentContainerDefinition,
+														dataSourceConfiguration
+													);
+
+#>
+Configuration built.
+
+Configuration is:
+<#
+	foreach(var cfg in config.MicroservicesConfigurationRows)
+	{
+		WriteLine($"{cfg.ApiProject}--->{cfg.ContainerName}--->{cfg.Port}--->{string.Join(",",cfg.Environments)}");
+	}
+#>
+
+=======================================================================================
+WILL APPLY CONFIGURATIONS
+
+<#
+foreach(var envConfig in config.EnvironmentsConfiguration)
+{
+	WriteLine($"FOR {envConfig.Environment} ENVIRONMENT:");
+	WriteLine("=======================================================================================");
+	foreach(var cfg in envConfig.MicroservicesConfiguration)
+	{
+		WriteLine($"{cfg.ApiProject}->{cfg.ContainerName}->{cfg.Port}");
+	}
+	WriteLine($"END OF {envConfig.Environment} ENVIRONMENT");
+	WriteLine("=======================================================================================");
+	WriteLine("");
+}
+
+#>
+
+Container Deployment YAML...
+
+<#
+foreach(var envConfig in config.EnvironmentsConfiguration)
+{
+	var cdyRunner = new ContainerDeploymentYAMLRunner(envConfig);
+	cdyRunner.Run();
+
+	var dcyRunner = new DockerComposeYAMLRunner(envConfig);
+	dcyRunner.Run();
+
+	var idyRunner = new IngressDeploymentYAMLRunner(envConfig);
+	idyRunner.Run();
+
+	var ccsjRunner = new ContainersConfigSectionJSONRunner(envConfig);
+	ccsjRunner.Run();
+}
+#>
+
+DONE.

@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Shop.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Shop.Abstractions;
@@ -10,6 +7,9 @@
     using Light.Easy.Shop.Domain;
     using Light.Easy.Shop.Domain.DTO;
     using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ProductService : IProductService

@@ -22,7 +22,9 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using static Light.Easy.Domain.Common.Constants;
+    using System;
+    using System.Net.Http;
+    using System.Text;
 
     public interface IExpiredSign
     {

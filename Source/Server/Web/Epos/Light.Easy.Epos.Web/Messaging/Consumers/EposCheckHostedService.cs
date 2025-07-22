@@ -1,23 +1,16 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Net.Http;
-    using System.Text;
-    using System.Threading;
-    using System.Threading.Tasks;
-    using System.Xml.Linq;
     using Light.Easy.Epos.BusinessLogic;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain;
-    using Light.Easy.Essentials.Epos.BusinessLogic.Extensions;
-    using Light.Easy.Essentials.Epos.Domain.Web;
     using MassTransit;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
+    using System;
+    using System.IO;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     public class EposCheckHostedService : IHostedService
     {

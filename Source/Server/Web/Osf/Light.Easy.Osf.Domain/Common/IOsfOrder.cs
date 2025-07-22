@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Osf.Domain.Common
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using System;
+    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EOsfContainerType

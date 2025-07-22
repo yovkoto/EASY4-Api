@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Mnp
 {
-    using System;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Newtonsoft.Json;
+    using System;
 
     public class MnpInfo : IContainsError
     {

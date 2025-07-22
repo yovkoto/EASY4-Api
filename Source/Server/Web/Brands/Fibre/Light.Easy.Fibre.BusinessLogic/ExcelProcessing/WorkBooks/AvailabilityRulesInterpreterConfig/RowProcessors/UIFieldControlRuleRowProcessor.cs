@@ -53,8 +53,8 @@
 
             // TODO: Refactor once FieldConnection/VisibilityModifiers are reconciled into a coherent structure.
             if (
-                    !string.IsNullOrWhiteSpace(visibilityModifiersProcessor.CellText) 
-                    && fieldConnection == null 
+                    !string.IsNullOrWhiteSpace(visibilityModifiersProcessor.CellText)
+                    && fieldConnection == null
                     && visibilityModifiers == null
                 )
             {

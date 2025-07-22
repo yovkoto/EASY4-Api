@@ -4,6 +4,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
@@ -292,7 +293,7 @@
                 {
                     var a = await this.signerService.Archive(this.CreateModel(id, backup));
 
-                    return BaseWrapperResponse.Ok(new { OrderId = id, Creator = a.Creator, SessionId = a.ArchiveSessionId});
+                    return BaseWrapperResponse.Ok(new { OrderId = id, Creator = a.Creator, SessionId = a.ArchiveSessionId });
                 },
                 new OperationContext() { Principal = EasyPrincipal.FromContext(this.HttpContext) },
                 null);

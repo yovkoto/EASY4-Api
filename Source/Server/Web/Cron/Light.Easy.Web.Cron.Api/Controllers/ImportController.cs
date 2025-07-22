@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Cron.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]

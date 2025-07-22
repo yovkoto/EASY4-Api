@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Domain.Address.Messages
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     ///// <summary>
     ///// this model will be used in SAGA getavailability when a certain MS has a response for the SAGA.
     ///// </summary>

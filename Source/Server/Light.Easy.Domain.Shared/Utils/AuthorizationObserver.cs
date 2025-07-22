@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Shared
 {
+    using Microsoft.AspNetCore.Mvc;
+    using Newtonsoft.Json.Linq;
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
     using System.Linq;
     using System.Reflection;
-    using Microsoft.AspNetCore.Mvc;
-    using Newtonsoft.Json.Linq;
 
     public class AuthorizationObserver
     {

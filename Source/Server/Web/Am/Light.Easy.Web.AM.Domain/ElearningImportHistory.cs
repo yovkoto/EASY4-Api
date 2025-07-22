@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.Domain
 {
-    using System;
     using Light.Easy.Domain.Data.Base;
 
     public enum ElearningImportHistoryStatus

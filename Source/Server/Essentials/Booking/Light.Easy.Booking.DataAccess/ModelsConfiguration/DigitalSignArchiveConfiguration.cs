@@ -2,7 +2,6 @@
 {
     using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore;
-    using Microsoft.EntityFrameworkCore.Metadata;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
     public class DigitalSignArchiveConfiguration : IEntityTypeConfiguration<DigitalSignArchive>

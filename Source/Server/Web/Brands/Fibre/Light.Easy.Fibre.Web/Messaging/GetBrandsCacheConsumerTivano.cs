@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Fibre.Web.Messaging
 {
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.EPM.Domain;
     using MassTransit;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class GetBrandsCacheConsumerTivanoDefinition : BaseConsumerDefinition<GetBrandsCacheConsumerTivano>
     {

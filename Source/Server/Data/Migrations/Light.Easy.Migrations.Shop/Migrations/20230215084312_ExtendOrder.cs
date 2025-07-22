@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Migrations.Shop.Migrations
 {
-    using System;
     using Microsoft.EntityFrameworkCore.Migrations;
+    using System;
 
     public partial class ExtendOrder : Migration
     {

@@ -12,4 +12,6 @@
     }
 
     public class BlobLockedStorageSettings : BlobStorageSettings { }
+
+    public class BlobStorageArchiveSettings : BlobStorageSettings { }
 }

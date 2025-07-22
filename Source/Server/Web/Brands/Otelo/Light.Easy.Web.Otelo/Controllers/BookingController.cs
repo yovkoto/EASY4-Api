@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
@@ -13,6 +12,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

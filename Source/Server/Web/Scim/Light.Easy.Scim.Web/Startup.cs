@@ -3,6 +3,7 @@ using Light.Easy.Domain.Web;
 using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Scim.BusinessLogic;
 using Light.Easy.Scim.BusinessLogic.Abstractions;
+using Light.Easy.Scim.Web.ExceptionHandlers;
 using Light.Easy.Web.Scim.DataAccess;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -39,12 +40,16 @@ public class Startup : EasyStartupBase
 
         services.AddScoped<IAccountService, AccountService>()
             .AddSqlServerDb<ScimDbContext, ScimDbContext>();
-        
+
         services.AddAuthentication(x =>
         {
             x.AddScheme<BasicAuthenticationHandler>("Basic", null);
             x.DefaultAuthenticateScheme = "Basic";
             x.DefaultChallengeScheme = "Basic";
         });
+
+        services.AddExceptionHandler<NotFoundHandler>();
+        services.AddExceptionHandler<DuplicateHandler>();
+        services.AddExceptionHandler<GenericHandler>();
     }
 }

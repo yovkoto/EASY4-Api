@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
@@ -15,6 +11,10 @@
     using MassTransit;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// Author: sm.

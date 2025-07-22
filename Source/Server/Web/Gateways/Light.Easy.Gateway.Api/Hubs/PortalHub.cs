@@ -1,11 +1,10 @@
 ﻿namespace Light.Easy.Gateway.Api.Hubs
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
 
     [Authorize]
     public class PortalHub : BaseHub<PortalHub>

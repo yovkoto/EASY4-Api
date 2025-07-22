@@ -1,15 +1,11 @@
 ﻿namespace Light.Easy.Domain.Web.Utils
 {
+    using Light.Easy.Domain.Common.Configuration;
+    using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
-    using System;
-    using System.Linq;
     using System.Collections.Generic;
-    using System.Text;
-    using Light.Easy.Domain.Common.Configuration;
-    using Sentry;
-    using Microsoft.Extensions.Hosting;
-    using Microsoft.AspNetCore.Builder;
+    using System.Linq;
 
     public static class ToolsConfiguration
     {

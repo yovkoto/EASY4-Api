@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System.IO;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.PcatEx;
     using Microsoft.AspNetCore.Mvc;
+    using System.IO;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     public class PcatExController : ApiController

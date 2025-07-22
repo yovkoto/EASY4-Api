@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain.Models
 {
-    using System.ComponentModel.DataAnnotations;
     using Light.Easy.Domain.Common.Interfaces;
+    using System.ComponentModel.DataAnnotations;
 
     public class MonitoringModel : IAutoValidate
     {

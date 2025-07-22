@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Migrations.Am.Migrations
 {
-    using System;
     using Microsoft.EntityFrameworkCore.Migrations;
+    using System;
 
     public partial class AddedNewDatePropToPortalAccess : Migration
     {

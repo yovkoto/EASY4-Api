@@ -3,10 +3,6 @@
     using Light.Easy.Domain.Common.Context;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-    using System.Threading.Tasks;
 
     public class RequestConsumerBase<T>
         where T : class

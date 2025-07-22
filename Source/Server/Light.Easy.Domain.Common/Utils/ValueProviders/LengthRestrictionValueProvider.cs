@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Common.Utils.ValueProviders
 {
-    using System.Reflection;
     using Light.Easy.Domain.Common.Attributes;
     using Newtonsoft.Json.Serialization;
+    using System.Reflection;
 
     public class LengthRestrictionValueProvider : IValueProvider
     {

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Filter
 {
     using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Web.AM.Domain.Enums;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.AM.Domain.Enums;
     using System;
 
     public class LinqGroupFilterModel : ILinqFilterResponseModel

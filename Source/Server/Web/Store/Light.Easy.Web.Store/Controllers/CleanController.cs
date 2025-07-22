@@ -1,10 +1,10 @@
 namespace Light.Easy.Web.Store.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Messaging.CacheClean;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     public class CleanController : EasyBaseController
     {

@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.ContractSummary.Domain
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CsProcess : ProcessDTO
@@ -144,6 +144,10 @@
         public string OsfKey { get; set; }
 
         public string BusinessUnitId { get; set; }
+
+        public Guid OrderId { get; set; }
+
+        public override CsTree ToSingle() => new CsTree() { Children = new List<CsTree>() { this } };
 
         public CsTree HasItem(string id, List<CsTree> items = null)
         {

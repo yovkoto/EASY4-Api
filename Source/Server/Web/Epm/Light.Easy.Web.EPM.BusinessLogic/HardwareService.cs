@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public class HardwareService : IHardwareService
     {

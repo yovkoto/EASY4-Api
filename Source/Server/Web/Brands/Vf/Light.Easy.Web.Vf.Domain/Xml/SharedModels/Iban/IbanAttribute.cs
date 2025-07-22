@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.Iban
 {
     using IbanNet;
+    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-
-    using System;
 
     /// <summary>
 	/// When applied to a <see cref="string" /> property or parameter, validates that a valid IBAN is provided.

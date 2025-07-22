@@ -1,26 +1,15 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Gateway.Domain.Response;
+    using Light.Easy.Gateway.Api.Hubs;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Configuration;
-    using Newtonsoft.Json.Linq;
     using Microsoft.Extensions.DependencyInjection;
     using System;
-    using System.Linq;
-    using System.Net.Http;
     using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Roles;
-    using Microsoft.AspNetCore.SignalR;
-    using Light.Easy.Gateway.Api.Hubs;
 
     [ApiController]
     [Route("internal/[controller]")]
@@ -50,8 +39,8 @@
 
                 foreach (var h in hh)
                 {
-                    if(h is PortalHub)
-                        await ((PortalHub) h).SendMessageToSpecificUser(model.Username, model.WindowId, "{\"ok\": true}" , "sendAvailabilityResponse");
+                    if (h is PortalHub)
+                        await ((PortalHub)h).SendMessageToSpecificUser(model.Username, model.WindowId, "{\"ok\": true}", "sendAvailabilityResponse");
                 }
             }
 

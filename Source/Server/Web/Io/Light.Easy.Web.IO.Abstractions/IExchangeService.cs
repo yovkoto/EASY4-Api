@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.IO.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Web.IO.Domain.Models;
+    using System.Threading.Tasks;
 
     public interface IExchangeService
     {

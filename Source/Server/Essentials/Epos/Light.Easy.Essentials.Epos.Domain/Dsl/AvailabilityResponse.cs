@@ -1,13 +1,12 @@
 ﻿namespace Light.Easy.Essentials.Epos.Domain.Dsl
 {
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text.RegularExpressions;
     using System.Xml.Serialization;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Essentials.Epos.Domain.Dsl;
-    using Light.Easy.Essentials.Epos.Domain.Shared;
 
     [Serializable]
     [XmlRoot(ElementName = "responses")]

@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Filter
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
 
     public class UserFilterCriteria : FilterCriteriaPagination
     {

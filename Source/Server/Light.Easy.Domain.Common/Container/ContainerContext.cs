@@ -6,29 +6,44 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Error;
-    using Microsoft.Extensions.Logging;
-    using Serilog;
+    using Microsoft.Extensions.Hosting;
     using static Light.Easy.Domain.Common.Constants;
     using ILogger = Serilog.ILogger;
 
     public class ContainerContext
     {
-        [Obsolete("Use the other ctor", true)]
-        public ContainerContext()
-        {
-            // fix for An error occurred while trying to create a DataContractSerializer for the type '"Light.Easy.Domain.Common.Context.ContainerContext"
-        }
-
         public ILogger Logger { get; set; }
 
         public EasyConfiguration Configuration { get; private set; }
 
         public static ContainerContext Current { get; set; }
 
+        public IHostEnvironment Environment { get; set; }
+
+        public bool IsStagingEnvironment => this.Environment.IsStaging();
+
         /// <summary>
         /// Deliversz all available endpoints part of the current container.
         /// </summary>
         private IEnumerable<MessageEndpoint> Endpoints => this.Configuration.Messaging.Endpoints.Where(x => x.Container == this.Configuration.AppKey).ToList();
+
+
+        [Obsolete("Use the other ctor", true)]
+        public ContainerContext()
+        {
+            // fix for An error occurred while trying to create a DataContractSerializer for the type '"Light.Easy.Domain.Common.Context.ContainerContext"
+        }
+
+        public ContainerContext(EasyConfiguration config)
+        {
+            this.Configuration = config;
+        }
+
+        public ContainerContext(EasyConfiguration config, IHostEnvironment environment)
+            : this(config)
+        {
+            this.Environment = environment;
+        }
 
         public MessageEndpoint FindEndpoint(string id)
         {
@@ -59,11 +74,6 @@
             (this.Errors ??= new List<EasyException>()).Add(error);
 
         public void ResetErrors() => this.Errors = new List<EasyException>();
-
-        public ContainerContext(EasyConfiguration config)
-        {
-            this.Configuration = config;
-        }
 
         public EasyContainer GetContainer(string key)
         {

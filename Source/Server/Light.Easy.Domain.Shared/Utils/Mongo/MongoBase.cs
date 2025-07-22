@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using System;
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Attributes;
+    using System;
 
     public class MongoBase : IMongoBase
     {

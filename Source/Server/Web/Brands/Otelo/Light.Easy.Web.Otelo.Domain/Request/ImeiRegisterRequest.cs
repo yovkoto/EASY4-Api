@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using System.Collections.Generic;
-    using System.Net.Http;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Net.Http;
 
     public class ImeiRegisterRequest : OteloBaseRequest
     {

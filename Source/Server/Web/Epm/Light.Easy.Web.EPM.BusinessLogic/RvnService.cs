@@ -1,14 +1,12 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Data;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.Abstractions;
     using Light.Easy.Web.EPM.Domain;
-    using Microsoft.EntityFrameworkCore;
     using MongoDB.Driver;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class RvnService : IRvnService
     {

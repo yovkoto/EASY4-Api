@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Storage.Web.Messaging
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common.Log;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public class BlobFileUploadRequestConsumer(
         IStorageServiceFactory storageServiceFactory,

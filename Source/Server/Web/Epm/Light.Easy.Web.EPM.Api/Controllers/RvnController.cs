@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
     public class RvnController : EasyBaseController

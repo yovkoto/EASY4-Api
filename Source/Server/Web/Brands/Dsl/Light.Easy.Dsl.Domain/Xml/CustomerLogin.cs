@@ -4,7 +4,6 @@
     using Light.Easy.Essentials.Epos.Domain.Shared;
     using System;
     using System.Collections.Generic;
-    using System.Threading.Tasks;
     using System.Xml.Serialization;
 
     [Serializable]

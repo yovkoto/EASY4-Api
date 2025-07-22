@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic.Models
 {
-    using System.Collections.Generic;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public class SaveUserToAMrequest : ApiRequest
     {

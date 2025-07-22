@@ -1,17 +1,5 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Security.Cryptography.X509Certificates;
-    using System.ServiceModel;
-    using System.ServiceModel.Channels;
-    using System.Text;
-    using System.Threading.Tasks;
-    using System.Xml;
-    using System.Xml.Serialization;
-    using System.Xml.XPath;
     using AutoMapper;
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
@@ -40,6 +28,18 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using Serilog;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Security.Cryptography.X509Certificates;
+    using System.ServiceModel;
+    using System.ServiceModel.Channels;
+    using System.Text;
+    using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
+    using System.Xml.XPath;
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EContractSummaryUseCase
@@ -550,7 +550,7 @@
             {
                 customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.CableCS);
             }
-            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano)
+            else if (order.BrandId == BrandKeys.Dsl || order.BrandId == BrandKeys.Tivano || order.BrandId == BrandKeys.Dsl2)
             {
                 customerId = this.GetDummyCustomerNumber(EContractSummaryUseCase.FixedNetCS);
             }
@@ -772,7 +772,14 @@
 
             SendDocumentResponse1 res = null;
 
-            res = await task;
+            try
+            {
+                res = await task;
+            }
+            catch (Exception ex)
+            {
+                throw new EasyException(ErrorCodes.Container.Osf.RemoteCsFailed, ex);
+            }
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
@@ -1031,7 +1038,7 @@
             {
                 type = EContractSummaryCustomerType.VKD;
             }
-            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano)
+            else if (brandId == BrandKeys.Dsl || brandId == BrandKeys.Tivano || brandId == BrandKeys.Dsl2)
             {
                 type = EContractSummaryCustomerType.CCB;
             }
