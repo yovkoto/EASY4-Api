@@ -1,13 +1,13 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Domain.Common.Context;
-using Light.Easy.Srg.Web.Hubs;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Threading.Tasks;
-using IO = System.IO;
-
-namespace Light.Easy.Srg.Web.Controllers
+﻿namespace Light.Easy.Srg.Web.Controllers
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Srg.Web.Hubs;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
+    using IO = System.IO;
+
     [ApiController]
     [Route("[controller]")]
     public class SrgController : Controller
@@ -92,17 +92,14 @@ namespace Light.Easy.Srg.Web.Controllers
             return result;
         }
 
-        [HttpPost]
-        [Route("/SendGosho")]
-        public async void SendMessageToGosho(string message)
-        {
-            await HubProvider.GoshoSender.SendMessage("Admin to Gosho Hub!!!", message);
-        }
-
         [HttpGet]
         public object GetStatus()
         {
-            var result = HubProvider.AvailabillitySender.State();
+            var result = new
+            {
+                AvlState = HubProvider.AvailabillitySender.State(),
+                SRBState = HubProvider.SRBSender.State()
+            };
 
             return result;
         }

@@ -81,11 +81,6 @@
             });
         }
 
-        public void OnConnect(string connectionId)
-        {
-            // Do nothing - we need the client to identify itself.
-        }
-
         public void OnDisconnect(string connectionId)
         {
             this.RemoveConnection(connectionId);
@@ -93,7 +88,7 @@
 
         public void Identify(string windowId, string connectionId)
         {
-            this.logger.LogInformation($" {windowId} identified itself as {connectionId}.");
+            this.logger.LogInformation($"{windowId} identified itself as {connectionId}.");
 
             this.SetConnection(windowId, connectionId);
         }
@@ -184,6 +179,19 @@
             {
                 this.Nacks.Add(failureInfo);
             }
+        }
+
+        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, object payload)
+        {
+            var connectionId = this.GetConnectionId(windowId);
+
+            var message = new OutgoingMessage()
+            {
+                CommunicationChainId = communicationChainId,
+                Payload = payload
+            };
+
+            await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message);
         }
 
         public object State()

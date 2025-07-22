@@ -3,23 +3,28 @@
     using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.Threading.Tasks;
 
     public abstract class HubListenerBase : Hub
     {
         protected readonly IHubSender Sender;
+        protected readonly ILogger<HubListenerBase> logger;
 
-        public HubListenerBase()
+        public HubListenerBase(ILogger<HubListenerBase> logger)
         {
             Sender = HubProvider.GetSender(GetType());
+            this.logger = logger;
         }
+
+        public abstract Task ProcessMessage(IncomingMessage request);
 
         public override Task OnConnectedAsync()
         {
             var connId = Context.ConnectionId;
 
-            Sender.OnConnect(connId);
+            this.logger.LogInformation($"Connection established by {connId}");
 
             return base.OnConnectedAsync();
         }
@@ -27,6 +32,8 @@
         public override Task OnDisconnectedAsync(Exception exception)
         {
             var connId = Context.ConnectionId;
+
+            this.logger.LogError(exception, "Disconnect with exception occured");
 
             Sender.OnDisconnect(connId);
 
