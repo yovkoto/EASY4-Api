@@ -1,15 +1,12 @@
-﻿using Light.Easy.Srg.Domain.Classes.DTO;
-using System.Collections.Generic;
-
-namespace Light.Easy.Srg.Web.Hubs.Base
+﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
+    using Light.Easy.Srg.Domain.Classes.DTO;
+
     public interface IHubSender
     {
         string GetConnectionId(string windowId);
 
         string GetWindowId(string connectionId);
-
-        void OnConnect(string connectionId);
 
         void OnDisconnect(string connectionId);
 
