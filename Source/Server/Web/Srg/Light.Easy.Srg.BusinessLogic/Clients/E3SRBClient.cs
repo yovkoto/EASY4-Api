@@ -30,8 +30,8 @@
         {
             try
             {
-                var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Easy3);
-                var url = NetPath.Combine(container.Url, "e4/srb/srb");
+                var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Easy3Local);
+                var url = NetPath.Combine(container.Url, "srb/srb");
 
                 this.logger.LogInformation($"Will relay to E3 {url} : \r\n {message}");
 
