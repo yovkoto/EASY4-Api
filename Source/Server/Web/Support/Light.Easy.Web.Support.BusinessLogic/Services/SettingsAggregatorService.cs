@@ -1,10 +1,12 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Services
 {
     using System;
+    using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Json;
+    using System.Threading;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.GlobalConfigSettings;
@@ -95,31 +97,42 @@
                 client.DefaultRequestHeaders.Authorization =
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", this.AuthToken.Replace("Bearer ", string.Empty));
             }
+            else
+            {
+                this._logger.LogError("Authorization token is missing or empty. Cannot proceed with the request.");
+                throw new UnauthorizedAccessException("Missing or invalid authorization token.");
+            }
 
-            var results = new Dictionary<string, AppSettingsDTO>();
+            var results = new ConcurrentDictionary<string, AppSettingsDTO>();
+            var semaphore = new SemaphoreSlim(5); // 5 calls max
+
             var tasks = containers
                 .Where(c => !string.IsNullOrWhiteSpace(c.Url))
                 .Select(async container =>
                 {
+                    await semaphore.WaitAsync();
                     try
                     {
                         var dto = await client.GetFromJsonAsync<AppSettingsDTO>($"{container.Url!.TrimEnd('/')}/api/Settings/all");
                         if (dto != null)
                         {
-                            lock (results)
-                            {
-                                results[container.Key ?? container.Url!] = dto;
-                            }
+                            results[container.Key ?? container.Url!] = dto;
                         }
                     }
                     catch (Exception ex)
                     {
                         this._logger.LogWarning(ex, $"Failed to fetch settings from {container.Url}");
                     }
+                    finally
+                    {
+                        semaphore.Release();
+                    }
                 });
+
             await Task.WhenAll(tasks);
-            return results;
+            return results.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
         }
+
 
         private List<string>? ParseListFromQuery(string? input)
         {
