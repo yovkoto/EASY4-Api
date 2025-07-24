@@ -18,7 +18,7 @@
             this.logger = logger;
         }
 
-        public abstract Task ProcessMessage(IncomingMessage request);
+        public abstract Task ProcessMessage(IncomingMessage message);
 
         public override Task OnConnectedAsync()
         {
@@ -47,9 +47,9 @@
             return base.OnDisconnectedAsync(exception);
         }
 
-        public void Identify(string windowId, string authToken)
+        public void Identify(IdenitifiactionRequest idenitifiactionRequest)
         {
-            Sender.Identify(windowId, this.Context.ConnectionId, authToken);
+            Sender.Identify(idenitifiactionRequest.WindowId, this.Context.ConnectionId, idenitifiactionRequest.Token);
         }
 
         public void AckReceived(string communicationChainId)
