@@ -30,15 +30,16 @@
         {
             try
             {
-                this.logger.LogInformation($"Will relay to E3: \r\n {message}");
-
                 var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Easy3);
+                var url = NetPath.Combine(container.Url, "e4/srb/srb");
+
+                this.logger.LogInformation($"Will relay to E3 {url} : \r\n {message}");
 
                 await Task.Run(() =>
                 {
                     var res = NetHelper.Run(new NetRequest()
                     {
-                        Url = NetPath.Combine(container.Url, "e4/journal/notify"),
+                        Url = url,
                         Method = System.Net.Http.HttpMethod.Post,
                         Data = message,
                         Headers = new Dictionary<string, string>()
