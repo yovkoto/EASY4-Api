@@ -16,6 +16,7 @@
     {
         private Dictionary<string, string> WindowToConnectionIds = new Dictionary<string, string>();
         private Dictionary<string, string> ConnectionToWindowIds = new Dictionary<string, string>();
+        private Dictionary<string, string> WindowIdsToTokens = new Dictionary<string, string>();
 
         private Dictionary<string, OutgoingMessageState> Communication = new Dictionary<string, OutgoingMessageState>();
         private List<object> Nacks = new List<object>();
@@ -36,13 +37,13 @@
             this.logger = logger;
         }
 
-
-        private void SetConnection(string windowId, string connectionId)
+        private void SetConnection(string windowId, string connectionId, string token)
         {
             lock (connectionLockObject)
             {
                 WindowToConnectionIds[windowId] = connectionId;
                 ConnectionToWindowIds[connectionId] = windowId;
+                WindowIdsToTokens[windowId] = token;
             }
         }
 
@@ -86,11 +87,11 @@
             this.RemoveConnection(connectionId);
         }
 
-        public void Identify(string windowId, string connectionId)
+        public void Identify(string windowId, string connectionId, string token)
         {
             this.logger.LogInformation($"{windowId} identified itself as {connectionId}.");
 
-            this.SetConnection(windowId, connectionId);
+            this.SetConnection(windowId, connectionId, token);
         }
 
         public string GetConnectionId(string windowId)
@@ -106,6 +107,14 @@
             lock (connectionLockObject)
             {
                 return ConnectionToWindowIds[connectionId];
+            }
+        }
+
+        public string GetToken(string windowId)
+        {
+            lock (connectionLockObject)
+            {
+                return WindowIdsToTokens[windowId];
             }
         }
 

@@ -47,9 +47,9 @@
             return base.OnDisconnectedAsync(exception);
         }
 
-        public void Identify(string windowId)
+        public void Identify(string windowId, string authToken)
         {
-            Sender.Identify(windowId, this.Context.ConnectionId);
+            Sender.Identify(windowId, this.Context.ConnectionId, authToken);
         }
 
         public void AckReceived(string communicationChainId)

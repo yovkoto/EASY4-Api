@@ -15,18 +15,15 @@
 
     public class E3SRBClient : BaseClient, IE3SRBClient
     {
-        private readonly IHttpContextAccessor httpContextAccessor;
         private readonly ILogger logger;
 
-        private string AuthToken => EasyPrincipal.GetTokenValueFromContextAccessor(this.httpContextAccessor);
 
         public E3SRBClient(IHttpContextAccessor httpContextAccessor, ILogger<E3SRBClient> logger)
         {
-            this.httpContextAccessor = httpContextAccessor;
             this.logger = logger;
         }
 
-        public async Task Relay(SRBSignalRMessage message)
+        public async Task Relay(SRBSignalRMessage message, string authToken)
         {
             try
             {
@@ -43,9 +40,9 @@
                         Method = System.Net.Http.HttpMethod.Post,
                         Data = message,
                         Headers = new Dictionary<string, string>()
-                    {
-                        { Constants.Security.Authorization, this.AuthToken }
-                    }
+                        {
+                            { Constants.Security.Authorization, authToken }
+                        }
                     });
                 });
             }

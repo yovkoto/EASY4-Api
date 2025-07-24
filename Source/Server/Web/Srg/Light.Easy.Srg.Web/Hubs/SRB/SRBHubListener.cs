@@ -1,14 +1,11 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.SRB
 {
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.BusinessLogic.Abstractions;
     using Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
-    using Light.Easy.Srg.Web.Hubs;
     using Light.Easy.Srg.Web.Hubs.Base;
     using Microsoft.Extensions.Logging;
     using System;
-    using System.IO;
     using System.Threading.Tasks;
 
     public class SRBHubListener : HubListenerBase
@@ -48,7 +45,9 @@
                                                                     connectionId: connectionId
                                                                     );
 
-            await e3SRBClient.Relay(srbMessage);
+            var token = base.Sender.GetToken(senderWindowId);
+
+            await e3SRBClient.Relay(srbMessage, token);
         }
     }
 }
