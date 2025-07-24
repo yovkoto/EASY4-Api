@@ -383,6 +383,7 @@
                 {
                     new NBAAccount
                     {
+                        //AccountID = "108559607",
                         AccountID = model.CustomerId.Substring(3),
                         SI = "MobileBAN",
                     },
@@ -393,6 +394,8 @@
                 Channel = channel,
                 Direction = "Inbound"
             };
+
+            this.logger.LogInformation($"gp temp -> modelNba = {JsonConvert.SerializeObject(modelNBA)}");
 
             var serializerSettings = new JsonSerializerSettings
             {
