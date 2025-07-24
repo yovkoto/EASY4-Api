@@ -8,9 +8,11 @@
 
         string GetWindowId(string connectionId);
 
+        string GetToken(string windowId);
+
         void OnDisconnect(string connectionId);
 
-        void Identify(string windowId, string connectionId);
+        void Identify(string windowId, string connectionId, string token);
 
         void HandleAckReceived(CommunicationIdentifier commId);
 
