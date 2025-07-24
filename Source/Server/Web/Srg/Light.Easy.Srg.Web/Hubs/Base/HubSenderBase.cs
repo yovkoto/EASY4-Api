@@ -24,7 +24,7 @@
         private object communicationLockObject = new object();
         private object connectionLockObject = new object();
 
-        private readonly ILogger<HubSenderBase<THub>> logger;
+        protected readonly ILogger<HubSenderBase<THub>> logger;
 
         public IHubContext<THub> HubContext { get; }
 

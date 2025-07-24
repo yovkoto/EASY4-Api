@@ -1,17 +1,24 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.SRB
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Srg.BusinessLogic.Abstractions;
+    using Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
     using Light.Easy.Srg.Web.Hubs.Base;
     using Microsoft.Extensions.Logging;
+    using System;
     using System.IO;
     using System.Threading.Tasks;
 
     public class SRBHubListener : HubListenerBase
     {
-        public SRBHubListener(ILogger<SRBHubListener> logger) : base(logger)
-        { }
+        private readonly IE3SRBClient e3SRBClient;
+
+        public SRBHubListener(IE3SRBClient e3SRBClient, ILogger<SRBHubListener> logger) : base(logger)
+        {
+            this.e3SRBClient = e3SRBClient;
+        }
 
         public override async Task ProcessMessage(IncomingMessage request)
         {
@@ -20,22 +27,28 @@
             var commChainId = request.CommunicationChainId;
 
             var connectionId = Context.ConnectionId;
-            var windowId = Sender.GetWindowId(connectionId);
 
-            switch (requestType)
+            Guid windowId;
+
+            //The assumption is that we'll be moving away from a simple GUID to a more secure key.
+            //But E3 wants a guid
+            //So, we'll just send an empty one.
+            var senderWindowId = Sender.GetWindowId(connectionId);
+            if (!Guid.TryParse(senderWindowId, out windowId))
             {
-                case ERequestType.checkAvailability:
-                    var str = await File.ReadAllTextAsync(Path.Combine("Static", "BFJ.json"));
-
-
-                    await HubProvider.AvailabillitySender.SendMessage(windowId, commChainId, requestType, str);
-                    break;
-
-
-                default:
-                    break;
+                windowId = Guid.Empty;
             }
 
+            var chainId = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}".Replace("-","");
+
+            var srbMessage = SRBSignalRMessage.FromIncomingMessage( 
+                                                                    request,
+                                                                    srbChainId: chainId,
+                                                                    windowId: windowId,
+                                                                    connectionId: connectionId
+                                                                    );
+
+            await e3SRBClient.Relay(srbMessage);
         }
     }
 }

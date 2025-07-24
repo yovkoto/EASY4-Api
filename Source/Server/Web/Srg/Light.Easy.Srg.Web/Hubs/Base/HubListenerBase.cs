@@ -33,7 +33,14 @@
         {
             var connId = Context.ConnectionId;
 
-            this.logger.LogError(exception, "Disconnect with exception occured");
+            if (exception != null)
+            {
+                this.logger.LogError(exception, $"{connId} Disconnect with exception occured");
+            }
+            else
+            {
+                this.logger.LogInformation($"{connId} disconnected.");
+            }
 
             Sender.OnDisconnect(connId);
 

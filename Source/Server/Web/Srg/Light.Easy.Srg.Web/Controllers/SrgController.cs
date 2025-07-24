@@ -2,6 +2,7 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -102,6 +103,12 @@
             };
 
             return result;
+        }
+
+        [HttpPost]
+        public async Task SRBAsync(SRBPushModel pushModel)
+        {
+            await HubProvider.SRBSender.RelayAsync(pushModel);
         }
     }
 }
