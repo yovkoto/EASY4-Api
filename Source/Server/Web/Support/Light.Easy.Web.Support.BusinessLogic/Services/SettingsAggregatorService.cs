@@ -6,6 +6,7 @@
     using System.Net.Http;
     using System.Net.Http.Json;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.GlobalConfigSettings;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.Domain.Models.SettingsAggregation;
@@ -21,6 +22,8 @@
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<SettingsAggregatorService> _logger;
         private readonly IHttpContextAccessor _httpContextAccessor;
+
+        private string AuthToken => EasyPrincipal.GetTokenValueFromContextAccessor(this._httpContextAccessor);
 
         public SettingsAggregatorService(IConfiguration configuration, IHttpClientFactory httpClientFactory, ILogger<SettingsAggregatorService> logger, IHttpContextAccessor httpContextAccessor)
         {
@@ -87,11 +90,10 @@
         {
             var client = this._httpClientFactory.CreateClient();
 
-            var token = this._httpContextAccessor.HttpContext?.Request.Headers["Authorization"].ToString();
-            if (!string.IsNullOrWhiteSpace(token))
+            if (!string.IsNullOrWhiteSpace(this.AuthToken))
             {
                 client.DefaultRequestHeaders.Authorization =
-                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token.Replace("Bearer ", string.Empty));
+                    new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", this.AuthToken.Replace("Bearer ", string.Empty));
             }
 
             var results = new Dictionary<string, AppSettingsDTO>();
