@@ -17,11 +17,11 @@
             this.e3SRBClient = e3SRBClient;
         }
 
-        public override async Task ProcessMessage(IncomingMessage request)
+        public override async Task ProcessMessage(IncomingMessage message)
         {
-            var requestType = request.Type;
+            var requestType = message.Type;
 
-            var commChainId = request.CommunicationChainId;
+            var commChainId = message.CommunicationChainId;
 
             var connectionId = Context.ConnectionId;
 
@@ -39,7 +39,7 @@
             var chainId = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}".Replace("-","");
 
             var srbMessage = SRBSignalRMessage.FromIncomingMessage( 
-                                                                    request,
+                                                                    message,
                                                                     srbChainId: chainId,
                                                                     windowId: windowId,
                                                                     connectionId: connectionId
