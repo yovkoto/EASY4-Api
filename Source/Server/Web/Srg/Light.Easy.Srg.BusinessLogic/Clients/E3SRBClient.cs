@@ -41,7 +41,7 @@
                         Data = message,
                         Headers = new Dictionary<string, string>()
                         {
-                            { Constants.Security.Authorization, authToken }
+                            { Constants.Security.Authorization, $"Bearer {authToken}" }
                         }
                     });
                 });
