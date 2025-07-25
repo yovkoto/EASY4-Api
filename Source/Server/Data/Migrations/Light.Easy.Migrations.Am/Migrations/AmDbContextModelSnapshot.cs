@@ -17,7 +17,7 @@ namespace Light.Easy.Migrations.Am.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.5")
+                .HasAnnotation("ProductVersion", "9.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -571,9 +571,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("FreeTextCMallowed")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("KabelOrderState")
-                        .HasColumnType("bit");
-
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
@@ -826,6 +823,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("DaysTillUserBlocked")
+                        .HasColumnType("int");
 
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");

@@ -66,6 +66,8 @@
 
         public DateTime? UnlockDate { get; set; }
 
+        public int? DaysTillUserBlocked { get; set; }
+
         public bool? IsSuperuser { get; set; }
 
         /// <summary>
