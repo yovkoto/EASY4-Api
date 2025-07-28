@@ -2,7 +2,6 @@
 {
     using Easy.Domain.Abstractions;
     using Easy.Domain.Common.Enums;
-    using Gateway.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Gateway.Domain.Email;
     using MassTransit;

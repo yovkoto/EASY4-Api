@@ -1,0 +1,76 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationBuilder.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationRow.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\ParsedPerEnvronmentConfiguration.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentConfigurationRow.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationDefinitionBuilder.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\ConfigurationsInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\Enumerations\ConfigurationTypes.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\Enumerations\EasyEnvironments.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\EnvironmentConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\Environments.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\Internals.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\MicroServiceConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\IngressSettings.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\MicroserviceConfigurationInfo.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\ReadinessProbeSettings.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateProcessor.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\ContainersConfigSectionJSONRunner.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\DockerComposeYAMLRunner.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\IngressDeploymentYAMLRunner.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\TemplateProcessor.cs" />
+    <Compile Remove="MicroserviceConfiguration\Code\TemplateRunners\TemplateRunnerBase.cs" />
+    <Compile Remove="MicroserviceConfiguration\TemplateProcessor.cs" />
+    <Compile Remove="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationBuilder.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationBuilder.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\EnvironmentConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\MicroserviceConfigurationRow.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\ParsedPerEnvronmentConfiguration.cs" />
+    <None Include="MicroserviceConfiguration\Code\ConfigurationBuilding\PerEnvironmentConfigurationRow.cs" />
+    <None Include="MicroserviceConfiguration\Code\Enumerations\ConfigurationTypes.cs" />
+    <None Include="MicroserviceConfiguration\Code\Enumerations\EasyEnvironments.cs" />
+    <None Include="MicroserviceConfiguration\Code\Internals.cs" />
+    <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\IngressSettings.cs" />
+    <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\MicroserviceConfigurationInfo.cs" />
+    <None Include="MicroserviceConfiguration\Code\MicroserviceConfigurationInfos\ReadinessProbeSettings.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainersConfigSectionJSONRunner.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\IngressDeploymentYAMLRunner.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\DockerComposeYAMLRunner.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\ContainerDeploymentYAMLRunner.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\TemplateProcessor.cs" />
+    <None Include="MicroserviceConfiguration\Code\TemplateRunners\TemplateRunnerBase.cs" />
+    <None Include="MicroserviceConfiguration\MicroserviceConfigurationGenerator.output.txt">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>MicroserviceConfigurationGenerator.tt</DependentUpon>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="MicroserviceConfiguration\MicroserviceConfigurationGenerator.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <LastGenOutput>MicroserviceConfigurationGenerator.output.txt</LastGenOutput>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
+  </ItemGroup>
+
+</Project>

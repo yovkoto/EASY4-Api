@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Booking.DataAccess.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Booking.Domain.Filter;
     using Light.Easy.Domain.Common.Interfaces;
@@ -12,6 +9,9 @@
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Models.DTO.Booking;
     using OfficeOpenXml;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// intrface to describe all booking processes
@@ -24,7 +24,7 @@
 
         Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id);
 
-        Task<OrderDTO> AddDocumentsToOrderAsync(OperationContext context);
+        Task<OrderDocumentsDTO> AddDocumentsToOrderAsync(OperationContext context);
 
         Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder document);
 

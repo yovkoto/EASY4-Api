@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Common.Extensions
 {
-    using System.Linq;
-    using System.Reflection;
     using Light.Easy.Domain.Common.Utils.ValueProviders;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Serialization;
+    using System.Linq;
+    using System.Reflection;
 
     public class JsonHelper
     {

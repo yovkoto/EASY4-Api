@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Common.Utils.Password.Policy
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
+    using System.Collections.Generic;
 
     public interface IPasswordPolicy
     {

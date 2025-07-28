@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Storage.Web.Messaging
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class BlobFileDeleteConsumer : IConsumer<IBlobFileDeleteRequest>
     {

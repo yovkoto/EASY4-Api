@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Messaging.Services
 {
+    using Light.Easy.Domain.Messaging.Models;
     using System;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Messaging.Models;
 
     public interface IAvailabilityService
     {

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Web.Middlewares
 {
-    using System.Threading.Tasks;
     using Microsoft.AspNetCore.Http;
     using Serilog.Context;
+    using System.Threading.Tasks;
 
     public class EnrichSerilogMiddleware
     {

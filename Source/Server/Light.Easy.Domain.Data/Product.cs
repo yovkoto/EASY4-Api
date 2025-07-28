@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
 
     public class Product : BaseEntityNameKeyActive<int>
     {

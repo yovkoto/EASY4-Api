@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic
 {
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using MassTransit;
+    using System.Threading.Tasks;
 
     public class ContractManagerService : IContractManager
     {

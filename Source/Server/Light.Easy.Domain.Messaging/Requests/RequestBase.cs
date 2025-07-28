@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Messaging.Requests
 {
-    using System;
     using Light.Easy.Domain.Security;
+    using System;
 
     public interface IRequestBase
     {

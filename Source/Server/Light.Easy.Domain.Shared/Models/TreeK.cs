@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Shared.Models.Base;
     using System.Collections.Generic;
     using System.Linq;
-    using Light.Easy.Domain.Shared.Models.Base;
 
     public class Tree : BaseModel<string>
     {
@@ -51,6 +51,10 @@
 
             return null;
         }
+
+        public virtual Tree ToSingle(Tree item) => new Tree() { Children = new List<Tree>() { item } };
+
+        public virtual Tree ToSingle() => new Tree() { Children = new List<Tree>() { this } };
 
         public bool HasChild(string id)
         {

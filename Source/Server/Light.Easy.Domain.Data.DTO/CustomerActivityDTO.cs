@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Enums;
     using System;
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Enums;
 
     public class CustomerActivityDTO : CustomerNba
     {

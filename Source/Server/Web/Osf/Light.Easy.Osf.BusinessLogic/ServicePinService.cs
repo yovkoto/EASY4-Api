@@ -1,27 +1,19 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Fraud.Abstractions;
     using Light.Easy.Fraud.Domain.Model;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.ServicePin;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Text;
     using System.Threading.Tasks;
 
     public class ServicePinService : IServicePinService

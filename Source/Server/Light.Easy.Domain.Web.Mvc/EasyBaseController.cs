@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc
 {
-    using System.IO;
-    using System.Text;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Web.Mvc.Extensions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
+    using System.IO;
+    using System.Text;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [ApiController]

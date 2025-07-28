@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers.Internal
 {
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web.Mvc;
@@ -10,6 +9,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("internal/[controller]")]

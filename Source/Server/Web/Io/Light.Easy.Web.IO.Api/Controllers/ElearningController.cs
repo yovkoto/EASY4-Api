@@ -9,7 +9,6 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.IO.Domain.DTO;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
@@ -18,7 +17,7 @@
 
     [ApiController]
     [AllowAnonymous]
-    [Route("[controller]/[action]")]
+    [Route("[controller]")]
     public class ElearningController : EasyBaseController
     {
         private readonly IBus bus;
@@ -28,7 +27,7 @@
             this.bus = bus;
         }
 
-        [HttpPost]
+        [HttpPost("[action]")]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
@@ -47,7 +46,7 @@
 
             using var request = client.Create(new
             {
-                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.elearning,
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.Elearning,
                 BlobName = name,
                 ContentType = HttpContentType.ApplicationCsv,
                 Data = data,

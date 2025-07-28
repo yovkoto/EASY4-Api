@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Domain.Common.Enums
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
-
     public enum EConfigRules
     {
         Undefined = 0,
@@ -49,6 +43,12 @@
         /// <summary>
         /// If set the allowed to can use stage environment for some voids only
         /// </summary>
-        StagingAllowed = 512
+        StagingAllowed = 512,
+
+        /// <summary>
+        /// If set skip mtan validation
+        /// </summary>]
+        SkipMtan = 1024
+
     }
 }

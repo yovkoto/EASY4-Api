@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.EPM.DataAccess.Abstractions
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
 
     public interface IBrandRepository : IReadWriteRepository<Brand>
     {

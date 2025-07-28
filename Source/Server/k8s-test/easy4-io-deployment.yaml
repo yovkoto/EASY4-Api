@@ -1,3 +1,15 @@
+# THIS YAML FILE IS AUTOMATICALLY GENERATED. 
+# ANY CHANGES TO IT WILL BE LOST ON NEXT GENERATION RUN.
+# EDITS MUST BE MADE TO THE T4 TEMPLATE FILE:
+#
+# Automatization/MicroserviceConfiguration/MicroserviceConfigurationGenerator.tt.
+#
+# GENERAL CHANGES MUST BE MADE TO TEMPLATE FILES LOCATED AT:
+#
+# Automatization/MicroserviceConfiguration/Templates.
+#
+# SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.
+
 apiVersion: v1
 kind: Service
 metadata:
@@ -7,8 +19,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5017
-    name: web
+    - port: 5017
+      name: web
   selector:
     app: easy4-io
 ---
@@ -28,25 +40,30 @@ spec:
         app: easy4-io # has to match .spec.selector.matchLabels
     spec:
       containers:
-      - env:
-        - name: TZ
-          value: Europe/Berlin
-        - name: ASPNETCORE_ENVIRONMENT
-          value: Test
-        - name: ASPNETCORE_URLS
-          value: http://+:5017
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Test
+            - name: ASPNETCORE_URLS
+              value: http://+:5017
 
-        image: lightds.azurecr.io/easy4-io
-        imagePullPolicy: Always
-        # livenessProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5017
-        #     failureThreshold: 3
-        #     periodSeconds: 10
-        #     timeoutSeconds: 1
-        #     initialDelaySeconds: 60
-        readinessProbe:
+          image: lightds.azurecr.io/easy4-io:latest
+          imagePullPolicy: Always
+          # securityContext:
+          #   privileged: true
+          #   capabilities:
+          #     add:
+          #       - NET_ADMIN
+          # livenessProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5017
+          #     failureThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          readinessProbe:
             httpGet:
               path: /health
               port: 5017
@@ -55,31 +72,59 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
             initialDelaySeconds: 2
-        # startupProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5017
-        #     failureThreshold: 30
-        #     periodSeconds: 10
-        #     timeoutSeconds: 1
-        #     initialDelaySeconds: 60
-        volumeMounts:
+          # startupProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5017
+          #     failureThreshold: 30
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
               subPath: io
-        name: easy4-io
-        ports:
-        - containerPort: 5017
-          name: web
-        resources:
-          requests:
-            memory: "150Mi"
+            # - name: static-data
+            #   mountPath: /etc/swanctl/swanctl.conf
+            #   subPath: io/vpn/swanctl.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /etc/strongswan.conf
+            #   subPath: io/vpn/strongswan.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /etc/strongswan.d/charon/charon.conf
+            #   subPath: io/vpn/charon.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /etc/strongswan.d/charon-systemd/logger.conf
+            #   subPath: io/vpn/logger.conf
+            #   readOnly: true
+            # - name: static-data
+            #   mountPath: /entrypoint.sh
+            #   subPath: io/vpn/entrypoint.sh
+            #   readOnly: true
+          name: easy4-io
+          ports:
+            - containerPort: 5017
+              name: web
+          resources:
+            requests:
+              memory: "150Mi"
       restartPolicy: Always
+      hostNetwork: false
+      # tolerations: # <--- Add tolerations here, directly under spec.template.spec
+      #   - key: "node"
+      #     operator: "Equal"
+      #     value: "io"
+      #     effect: "NoExecute"
+      # nodeSelector:
+      #   node: "io"
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""

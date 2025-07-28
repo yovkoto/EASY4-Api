@@ -1,3 +1,14 @@
+# THIS YAML FILE IS AUTOMATICALLY GENERATED. 
+# ANY CHANGES TO IT WILL BE LOST ON NEXT GENERATION RUN.
+# EDITS MUST BE MADE TO THE T4 TEMPLATE FILE:
+#
+# Automatization/MicroserviceConfiguration/MicroserviceConfigurationGenerator.tt.
+#
+# GENERAL CHANGES MUST BE MADE TO TEMPLATE FILES LOCATED AT:
+#
+# Automatization/MicroserviceConfiguration/Templates.
+#
+# SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.
 apiVersion: v1
 kind: Service
 metadata:
@@ -35,18 +46,8 @@ spec:
               value: Production
             - name: ASPNETCORE_URLS
               value: http://+:5016
-
           image: lightdsprod.azurecr.io/easy4-ds:latest
           imagePullPolicy: Always
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 5016
-            successThreshold: 1
-            failureThreshold: 2
-            periodSeconds: 5
-            timeoutSeconds: 1
-            initialDelaySeconds: 6
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared
@@ -60,7 +61,7 @@ spec:
               name: web
           resources:
             requests:
-              memory: "150Mi"
+              memory: "200Mi"
       restartPolicy: Always
       volumes:
         - name: static-data

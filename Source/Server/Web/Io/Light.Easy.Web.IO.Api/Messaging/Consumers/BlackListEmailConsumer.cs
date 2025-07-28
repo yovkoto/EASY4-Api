@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Web.IO.Api.Messaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using Light.Easy.Web.IO.Abstractions;
     using Light.Easy.Web.IO.Domain.Models;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
 
     public class GetEmailBlackListDefinition : BaseConsumerDefinition<BlackListEmailConsumer>
     {

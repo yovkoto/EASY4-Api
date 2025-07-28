@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class MnpProviders
     {

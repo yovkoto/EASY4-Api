@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic.Abstractions
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using Light.Easy.Epos.Domain.Model;
-
     //public interface IEposLoadService
     //{
     //    Task<KeyValuePair<string, EposClientData>> GetEposClientData(string key);

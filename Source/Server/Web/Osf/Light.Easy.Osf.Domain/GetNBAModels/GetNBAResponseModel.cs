@@ -1,10 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Osf.Domain.GetNBAModels;
-    using MongoDB.Bson.Serialization.Attributes;
-    using MongoDB.Bson;
     using MongoDB.Driver;
     using System.Collections.Generic;
 

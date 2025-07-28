@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Web.Log.Abstractions;
@@ -9,6 +7,8 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System;
+    using System.Threading.Tasks;
 
     public class MonitoringConsumer : IConsumer<MonitoringModel>
     {

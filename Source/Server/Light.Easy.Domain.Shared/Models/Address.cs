@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
 
     public class Address : BaseModel<string>, IHasBrand, IHasAddress
     {

@@ -1,12 +1,7 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
@@ -14,6 +9,10 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.EPM.Domain;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ContainerCache : ICacheable

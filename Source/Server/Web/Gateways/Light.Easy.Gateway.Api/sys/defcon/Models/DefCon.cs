@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.sys.defcon.Models
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Models;
+    using System.Collections.Generic;
 
     public class DefCon : ContainsErrorBase
     {

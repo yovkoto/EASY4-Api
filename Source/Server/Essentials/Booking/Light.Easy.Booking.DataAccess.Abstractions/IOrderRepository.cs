@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Booking.DataAccess.Abstractions
 {
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.DataAccess.Abstractions;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Booking.Domain;
-    using Light.Easy.Domain.DataAccess.Abstractions;
 
     public interface IOrderRepository : IReadWriteRepository<Order>
     {

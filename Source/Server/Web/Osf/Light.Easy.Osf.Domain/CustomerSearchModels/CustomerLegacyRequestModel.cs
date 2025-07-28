@@ -1,13 +1,12 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
+    using Light.Easy.Osf.Domain.Base;
+    using Light.Easy.Osf.Domain.Common.Enums;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
-    using Light.Easy.Osf.Domain.Base;
-    using Light.Easy.Osf.Domain.Common.Enums;
-    using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Microsoft.AspNetCore.Mvc.ModelBinding;
 
     public class CustomerLegacyRequestModel : BaseOsfRequestModel, IValidatableObject
     {

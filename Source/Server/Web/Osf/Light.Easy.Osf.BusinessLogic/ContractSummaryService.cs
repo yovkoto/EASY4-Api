@@ -1,15 +1,5 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Globalization;
-    using System.IO;
-    using System.Linq;
-    using System.Reflection;
-    using System.Text;
-    using System.Threading.Tasks;
-    using System.Xml;
-    using System.Xml.Serialization;
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -38,6 +28,16 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Globalization;
+    using System.IO;
+    using System.Linq;
+    using System.Reflection;
+    using System.Text;
+    using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ContractSummaryService : IContractSummaryService
@@ -95,7 +95,7 @@
 
             ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryRequestModel>(csEntity.Request).ToContractSummaryModel();
 
-            res.communicationConfiguration.archiv = true; 
+            res.communicationConfiguration.archiv = true;
 
             res.communicationConfiguration.kommunikationDurchfuehren = false;
 
@@ -147,7 +147,7 @@
                 }
             }
 
-            
+
 
             /*
              * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored
@@ -191,7 +191,12 @@
 
             var process = context.Model as CsProcess;
 
-            // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
+            // 2025-07-16 sm: proper orders should have the appropriate activationType.
+            // process.Orders = process.Orders.Where(x => x.ActivationType != EActivationType.undefined).ToList();
+
+            // 2021-12-22 sm: split cable orders in separate items so tehy appear on separate CS
+            // 2024-12-09 sm: vf added.
+            // 2025-07-16 sm: split config.
             this.SplitOrders(ref process);
 
             // 2022-04-04 sm do some magic to cable Tv orders if necessarry
@@ -255,12 +260,54 @@
 
         private void SplitOrders(ref CsProcess process)
         {
+            List<Guid> toremove = new List<Guid>();
+
+            List<CsOrder> list = new List<CsOrder>();
+
             for (int i = 0; i < process.Orders.Count; i++)
             {
                 var o = process.Orders[i];
 
+                // 2025-07-16 sm: special case of multisim+singletarif.
+                if (o.BrandId == BrandKeys.Vodafone && o.Selection.Children.Count == 1 && o.Config != null && o.Config.Count > 1)
+                {
+                    list.AddRange(o.Config.Select(x => new CsOrder()
+                    {
+                        Id = Guid.NewGuid(),
+                        BrandId = o.BrandId,
+                        ActivationType = o.ActivationType,
+                        RvnId = o.RvnId,
+                        Sim = new List<SimCardDTO>() { new SimCardDTO() { Serial = x.Sim } },
+                        Selection = o.Selection
+                    }).ToList());
+
+                    toremove.Add(o.Id);
+                }
+
+                // 2025-07-16 sm: special case of multisim+multitarif.
+                if (o.BrandId == BrandKeys.Vodafone && o.Selection.Children.Count > 1 && o.Config != null && o.Config.Count > 1)
+                {
+                    var all = o.Config.Select(x => new CsOrder()
+                    {
+                        Id = Guid.NewGuid(),
+                        BrandId = o.BrandId,
+                        ActivationType = o.ActivationType,
+                        RvnId = o.RvnId,
+                        Sim = new List<SimCardDTO>() { new SimCardDTO() { Serial = x.Sim } },
+                        Selection = o.Selection.Children.Where(y => y.OrderId == x.OrderId).First().ToSingle()
+                    }).ToList();
+
+                    list.AddRange(all);
+
+                    // remove current since can be multiple
+                    toremove.Add(o.Id);
+
+                    // remove other orders which are part of the basket but are grouped in the current config.
+                    toremove.AddRange(all.Where(x => !toremove.Contains(x.Id)).Select(x => x.Id).ToList());
+                }
+
                 // 2024-12-09 sm: LDEV-1614
-                if (o.BrandId == BrandKeys.Cable || o.BrandId == BrandKeys.Vodafone || o.BrandId == BrandKeys.VodafoneBusiness)
+                if (!toremove.Contains(o.Id) && (o.BrandId == BrandKeys.Cable || o.BrandId == BrandKeys.Vodafone || o.BrandId == BrandKeys.VodafoneBusiness))
                 {
                     if (o.Selection.Children.Count > 1)
                     {
@@ -285,6 +332,16 @@
                         o.Selection.Children = o.Selection.Children.Take(1).ToList();
                     }
                 }
+            }
+
+            if (toremove.Count > 0)
+            {
+                process.Orders = process.Orders.Where(x => !toremove.Contains(x.Id)).ToList();
+            }
+
+            if (list.Count > 0)
+            {
+                process.Orders.AddRange(list);
             }
         }
 
@@ -2343,7 +2400,7 @@
                                         MonthlyPriceIncTax = -discount
                                     }
                                    },
-                                   SkipFurtherPriceing = true
+                                    SkipFurtherPriceing = true
                                 },
                                 Prices = new PriceArray(rt, -discount)
                             });

@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Services.Mapping;
@@ -23,6 +18,11 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class LeadService : ILeadService
@@ -65,7 +65,7 @@
                 current.MonthlyRate = request.ProductInterests[i].MonthlyRate;
                 current.ProvisionEnd = request.ProductInterests[i].ProvisionEnd;
                 current.SalesChannel = request.ProductInterests[i].SalesChannel;
-                
+
                 net.Data = JsonConvert.SerializeObject(current);
 
                 var responseObject = await this.ExecuteRequest<CreateLeadResponseObject>(net, ErrorCodes.Container.Osf.CreateLeadRequestError);

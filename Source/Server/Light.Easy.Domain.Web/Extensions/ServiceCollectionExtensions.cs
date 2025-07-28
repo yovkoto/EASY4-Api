@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Web.Extensions
 {
-    using System.Reflection;
     using Light.Easy.Domain.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.DependencyInjection;
+    using System.Reflection;
 
     public static class ServiceCollectionExtensions
     {

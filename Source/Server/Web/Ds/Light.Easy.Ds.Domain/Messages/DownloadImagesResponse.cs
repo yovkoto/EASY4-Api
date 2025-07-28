@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Ds.Domain.Messages
 {
-    using System.Collections.Generic;
     using Light.Easy.Ds.Domain.Dtos.IdNow;
+    using System.Collections.Generic;
 
     public class DownloadImagesResponse
     {

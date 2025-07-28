@@ -1,18 +1,16 @@
 ﻿namespace Light.Easy.Booking.DataAccess
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Error;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class DigitalSignArchiveRepository : EntityFrameworkReadWriteRepository<DigitalSignArchive, DbContext>, IDigitalSignArchiveRepository
     {
@@ -30,7 +28,7 @@
             string idnowOrderId,
             Action<DigitalSignArchive> apply)
         {
-            var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByOrder(orderId);
+            var d = idnowOrderId.IsNullOrEmpty() ? await this.GetActiveByOrder(orderId) : await this.GetByRemote(idnowOrderId);
 
             apply?.Invoke(d);
 
@@ -74,7 +72,19 @@
 
         public async Task<DigitalSignArchiveDTO> Load(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetByOrder(orderId));
 
+
         public async Task<DigitalSignArchiveDTO> Last(Guid orderId) => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(await this.GetActiveByOrder(orderId));
+
+        public async Task<DigitalSignArchive> GetByRemote(string remoteOrderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+                .Where(x => x.RemoteOrderId == remoteOrderId)
+                .OrderByDescending(x => x.CreateDate)
+                .FirstOrDefaultAsync();
+
+        public async Task<IList<DigitalSignArchiveDTO>> GetOpen(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+                .Where(x => x.OrderId == orderId && x.CancelDate == null)
+                .OrderByDescending(x => x.CreateDate)
+                .Select(x => MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(x))
+                .ToListAsync();
 
         public async Task<DigitalSignArchive> GetActiveByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
                 .Where(x => x.OrderId == orderId && x.IsActive == true)
@@ -86,6 +96,10 @@
         private async Task<DigitalSignArchive> GetByOrder(Guid orderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
                 .Where(x => x.OrderId == orderId)
                 .FirstOrDefaultAsync();
+
+        private async Task<DigitalSignArchive> GetByRemoteInner(string remoteOrderId) => await (this.dbContext as BookingDbContext).DigitalSignArchives
+            .Where(x => x.RemoteOrderId == remoteOrderId)
+            .FirstOrDefaultAsync();
 
         private async Task<DigitalSignArchive> Create(DigitalSignArchiveDTO archive)
         {

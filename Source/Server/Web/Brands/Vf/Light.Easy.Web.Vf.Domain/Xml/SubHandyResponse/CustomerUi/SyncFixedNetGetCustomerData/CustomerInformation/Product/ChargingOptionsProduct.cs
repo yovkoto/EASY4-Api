@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.SyncFixedNetGetCustomerData.CustomerInformation.Product
 {
+    using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
-    using System;
 
     [Serializable]
     public class ChargingOptionsProduct

@@ -14,7 +14,7 @@
 
     [ApiController]
     [AllowAnonymous]
-    [Route("[controller]/[action]")]
+    [Route("[controller]")]
     public class ExchangeController : EasyBaseController
     {
         private readonly IBus bus;
@@ -26,7 +26,7 @@
             this.exchangeService = exchangeService;
         }
 
-        [HttpPost]
+        [HttpPost("[action]")]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
@@ -39,7 +39,7 @@
             return this.Ok();
         }
 
-        [HttpGet("{email}")]
+        [HttpGet("[action]/{email}")]
         public async Task<IActionResult> EmailValidation(string email)
         {
             var data = await this.exchangeService.EmailValidator(email);

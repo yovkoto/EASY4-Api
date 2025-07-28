@@ -1,13 +1,13 @@
 namespace Light.Easy.Web.Otelo.Messaging
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Messaging.CacheClean;
     using Light.Easy.Domain.Shared.Messaging.Consumers;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class OteloCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {

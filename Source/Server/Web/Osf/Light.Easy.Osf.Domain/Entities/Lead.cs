@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Osf.Domain.Entities
 {
-    using System;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
+    using System;
 
     public class Lead : BaseEntityCreatedChanged<Guid>
     {

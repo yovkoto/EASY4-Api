@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Ds.Api.Messaging.Consumers
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Ds.Api.Messaging.Sagas;
     using Light.Easy.Ds.Domain.Messages;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class DownloadSignedPdfActivity : IStateMachineActivity<SignState, IDownloadSignedPdfRequest>
     {

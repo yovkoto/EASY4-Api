@@ -1,14 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Net.Http;
-    using System.Net.Http.Headers;
-    using System.Text;
-    using System.Threading;
-    using System.Threading.Tasks;
-    using System.Xml;
-    using System.Xml.Serialization;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Vodafone;
@@ -21,6 +12,15 @@
     using Light.Easy.Web.Vf.Domain.Xml.Subhandy;
     using Light.Easy.Web.Vf.Domain.Xml.SyncRetrieveGroupInformation;
     using MassTransit;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Net.Http;
+    using System.Net.Http.Headers;
+    using System.Text;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     public class GetLoginDataConsumerDefinition : BaseConsumerDefinition<LoginDataConsumer>

@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Web.Am.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Utils;
@@ -13,6 +9,10 @@
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.AM.Domain.Models;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
 
     public interface IAccountService : IReadWriteService<AccountDTO>
     {

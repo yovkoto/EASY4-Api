@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Migrations.Io.Migrations
 {
-    using System;
     using Microsoft.EntityFrameworkCore.Migrations;
+    using System;
 
     public partial class baseChanged : Migration
     {

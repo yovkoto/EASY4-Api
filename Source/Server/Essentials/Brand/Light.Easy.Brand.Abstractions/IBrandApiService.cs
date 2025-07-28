@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Brand.Abstractions
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Security;
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Net;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Security;
 
     public interface IBrandApiService
     {

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using System.Collections.Generic;
 
     public class Carrier
     {

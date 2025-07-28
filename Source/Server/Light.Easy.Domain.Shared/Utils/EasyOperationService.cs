@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils.Mongo;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
 
     public class EasyOperationService : IDisposable
     {

@@ -5,7 +5,7 @@
 
     public static class LeadUtils
     {
-        public static List<string> Fields = new ()
+        public static List<string> Fields = new()
                     {
                         "Id",
                         "Status",
@@ -45,7 +45,7 @@
                         "Close_Date__c"
                     };
 
-        public static List<string> Statuses = new ()
+        public static List<string> Statuses = new()
         {
             "New",
             "Working",

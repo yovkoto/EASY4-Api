@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Osf.Domain.Common.Filters
 {
-    using System;
-    using System.Linq;
-    using System.Net;
     using Light.Easy.Domain.Common.Models;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
+    using System;
+    using System.Linq;
+    using System.Net;
 
     public class ValidateModelAttribute : ActionFilterAttribute
     {

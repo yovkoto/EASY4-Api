@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Filter
 {
-    using System;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using System;
 
     public class LinqPortalAccessFilterModel : ILinqFilterResponseModel
     {

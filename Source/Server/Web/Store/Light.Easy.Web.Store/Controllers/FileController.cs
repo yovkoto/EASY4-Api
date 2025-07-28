@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Store.Controllers
 {
-    using System.IO;
-    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using System.IO;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]

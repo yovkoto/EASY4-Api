@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Migrations.Executor
 {
-    using System.IO;
     using Light.Easy.Web.Scim.DataAccess;
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
+    using System.IO;
 
     internal class ScimContextFactory : IDesignTimeDbContextFactory<ScimDbContext>
     {

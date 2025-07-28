@@ -1,5 +1,10 @@
 ﻿namespace Light.Easy.Domain.Common.Utils
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Log;
+    using Light.Easy.Domain.Shared.Error;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -9,10 +14,7 @@
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Shared.Error;
-    using Newtonsoft.Json;
+
     using static Light.Easy.Domain.Common.Constants;
 
     public static class NetHelper
@@ -345,6 +347,8 @@
         public Dictionary<string, string> Headers { get; set; }
 
         public NetCredentials Credentials { get; set; }
+
+        public LogContextBase LogContext { get; set; }
 
         public bool ReturnStream { get; set; }
 

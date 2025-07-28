@@ -1,13 +1,5 @@
 ﻿namespace Light.Easy.Domain.Common.Utils
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Net.Http;
-    using System.Text;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Error;
-
     //public static class DsCallbackHandlerService
     //{
     //    private static Dictionary<Guid, string> callbackUrls = [];

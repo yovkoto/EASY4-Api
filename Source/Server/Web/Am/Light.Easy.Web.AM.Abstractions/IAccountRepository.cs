@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Web.Am.Abstractions
 {
-    using System.Collections.Generic;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
+    using System.Collections.Generic;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
 
     public interface IAccountRepository : IReadWriteRepository<Account>
     {

@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Common.Utils.Password.Policy
 {
+    using Light.Easy.Domain.Common.Enums;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text.RegularExpressions;
-    using Light.Easy.Domain.Common.Enums;
 
     public class PasswordPolicy : IPasswordPolicy
     {

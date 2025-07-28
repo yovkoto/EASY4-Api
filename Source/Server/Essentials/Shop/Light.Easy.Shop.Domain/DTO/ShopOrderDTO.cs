@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Shop.Domain.DTO
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
+    using System;
+    using System.Collections.Generic;
 
     public class ShopOrderDTO : BaseModelSessionContext<int>, IContainsError, IHasVoid
     {

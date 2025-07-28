@@ -6,7 +6,7 @@
 
     [Serializable]
     [XmlRoot(ElementName = "requests")]
-    
+
     public class CustomerLoginRequest : DslEposModel
     {
         public CustomerLoginRequest()

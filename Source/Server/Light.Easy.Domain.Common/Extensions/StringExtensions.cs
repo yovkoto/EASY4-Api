@@ -3,12 +3,9 @@
     using System;
     using System.Collections;
     using System.Collections.Generic;
-    using System.IO;
     using System.Linq;
     using System.Linq.Expressions;
     using System.Reflection;
-    using System.Runtime.Serialization;
-    using System.Runtime.Serialization.Formatters.Binary;
     using System.Text;
     using System.Text.RegularExpressions;
     using Newtonsoft.Json;
@@ -28,7 +25,7 @@
         {
             string regexPattern = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*") + "$";
 
-            return Regex.IsMatch(value, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return Regex.IsMatch(value, regexPattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase, TimeSpan.FromSeconds(10));
         }
 
 
@@ -291,6 +288,21 @@
         {
             var cache = JsonConvert.SerializeObject(input);
             return JsonConvert.DeserializeObject(cache, target);
+        }
+
+        public static Dictionary<string, object?> ToDictionaryOfProps(this object source)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
+            return source
+                .GetType()
+                .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+                .Where(prop => prop.CanRead)
+                .ToDictionary(
+                    prop => prop.Name,
+                    prop => prop.GetValue(source, null)
+                );
         }
 
         /// <summary>

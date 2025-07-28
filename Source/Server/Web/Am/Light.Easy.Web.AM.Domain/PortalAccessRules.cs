@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.Domain
 {
-    using System;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Web.AM.Domain.Enums;
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class PortalAccessRules : BaseEntityChanged<int>
     {

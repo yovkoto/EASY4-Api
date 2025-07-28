@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Osf.Domain.DocumentModels
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Osf.Domain.Common;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Xml.Serialization;
 
     public class OsfOrder
     {

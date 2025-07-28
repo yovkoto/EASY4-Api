@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class CustomerDTO : Person
     {

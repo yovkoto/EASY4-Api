@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
@@ -14,6 +12,8 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Model;
     using MassTransit;
+    using System;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BaseService

@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.ComponentModel.DataAnnotations.Schema;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
@@ -14,6 +9,11 @@
     using Light.Easy.Domain.Shared.Models.Selections;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDocumentsDTO : BaseModelContext<Guid>, IContainsError
@@ -32,19 +32,20 @@
                 return null;
             }
 
-            bool isopt = false;
-            if (this.Documents != null)
-            {
-                var d = this.Documents.Where(x => x.Type == EDocumentType.IdSignedContract).First();
+            //bool isopt = false;
+            //if (this.Documents != null)
+            //{
+            //    var d = this.Documents.Where(x => x.Type == EDocumentType.IdSignedContract).First();
 
-                if (d.Name.Split("-").Count() > 6)
-                {
-                    isopt = true;
-                }
-            }
+            //    if (d.Name.Split("-").Count() > 6)
+            //    {
+            //        isopt = true;
+            //    }
+            //}
 
             // if the idnowid is given the take only this files in consideration.
-            var t = filter.IsNullOrEmpty() || !isopt ? this.Documents : this.Documents.Where(x => x.Name.ToLower().Contains(filter.ToLower())).ToList();
+            //var t = filter.IsNullOrEmpty() || !isopt ? this.Documents : this.Documents.Where(x => x.Name.ToLower().Contains(filter.ToLower())).ToList();
+            var t = this.Documents.Where(x => x.Name.ToLower().Contains(filter.ToLower())).ToList();
 
             return t.GroupBy(x => x.Type)
                 .ToDictionary(x => x.Key, x => x.OrderByDescending(y => y.Created).First())

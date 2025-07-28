@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using System.Threading.Tasks;
     using Light.Easy.Osf.Domain.SessionModels;
+    using System.Threading.Tasks;
 
     public interface ISessionService
     {

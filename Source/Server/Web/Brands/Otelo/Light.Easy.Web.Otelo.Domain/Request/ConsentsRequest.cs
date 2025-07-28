@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using System.Collections.Generic;
     using System.Net;
     using System.Net.Http;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models;
 
     public class ConsentsRequest : OteloBaseRequest
     {

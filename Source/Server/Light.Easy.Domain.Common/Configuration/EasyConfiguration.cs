@@ -19,6 +19,8 @@
 
             public SrgConfiguration SRG { get; set; }
 
+            public bool HasOwnExceptionHandling { get; set; }
+
             public List<EasyConnection> Interfaces { get; set; }
         }
 

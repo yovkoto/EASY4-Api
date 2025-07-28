@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
-    using System;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using MassTransit;
+    using System;
 
     public class GetSupportTypesState : SagaStateMachineInstance, ISagaVersion
     {

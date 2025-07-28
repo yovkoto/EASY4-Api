@@ -9,7 +9,7 @@
 
         public const int RowTitleCellIndex = 0;
 
-        private static readonly Regex excessIntervalsPruneRegex = new Regex(@" {2,}", RegexOptions.Compiled);
+        private static readonly Regex excessIntervalsPruneRegex = new Regex(@" {2,}", RegexOptions.Compiled, TimeSpan.FromSeconds(10));
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static string Normalize(string rawValue)

@@ -1,10 +1,6 @@
 ﻿namespace Light.Easy.Ds.Api.Controllers
 {
-    using System;
-    using System.Threading.Tasks;
-    using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Ds.BusinessLogic.Abstractions;
@@ -12,6 +8,8 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]

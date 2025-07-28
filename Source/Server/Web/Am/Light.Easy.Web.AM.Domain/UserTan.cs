@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using System;
-    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class UserTan : BaseEntityCreated<int>
     {

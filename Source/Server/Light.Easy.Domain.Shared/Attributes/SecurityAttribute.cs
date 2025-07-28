@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Domain.Security
 {
-    using System;
-    using System.Linq;
-    using System.Net;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
+    using System;
+    using System.Linq;
+    using System.Net;
     using static Light.Easy.Domain.Common.Constants;
 
     public class SecurityAttribute : TypeFilterAttribute

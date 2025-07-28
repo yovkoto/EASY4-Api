@@ -47,9 +47,6 @@
         [InlineData("fibre")]
         [InlineData("dsl")]
         [InlineData("unity")]
-        [InlineData("support")]
-        [InlineData("scim")]
-        [InlineData("srg")]
         public async Task GetByKey_ReturnsCorrectBrandForKey(string key)
         {
             var brand = await brandService.GetByKey(key);

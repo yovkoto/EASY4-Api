@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Migrations.Osf.Migrations
 {
-    using System;
     using Microsoft.EntityFrameworkCore.Migrations;
+    using System;
 
     public partial class createContractSummaryTbl : Migration
     {

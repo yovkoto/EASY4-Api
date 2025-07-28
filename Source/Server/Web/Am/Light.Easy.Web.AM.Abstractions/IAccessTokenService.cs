@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
+    using System;
+    using System.Threading.Tasks;
 
     public interface IAccessTokenService : IReadWriteService<AccessTokenDTO>
     {

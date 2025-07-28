@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Fibre.Domain.Classes.DTO.External.Responses
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Xml.Serialization;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Fibre.Domain.Enumerations;
+    using System;
+    using System.Collections.Generic;
+    using System.Xml.Serialization;
 
     public class AvailabilityProductsResponse :
         TivanoBrandServiceClientBaseResponse,

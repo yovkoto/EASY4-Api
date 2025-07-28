@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.EPM.Domain
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
 
     public class HardwareEPM : BaseEpmFeeModel, IWithDynamicProperties
     {

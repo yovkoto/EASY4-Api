@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Common.Interfaces
 {
-    using System;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Error;
+    using System;
 
     public interface IHasOsfKey
     {

@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Messaging.Abstractions
 {
-    using System;
     using Light.Easy.Domain.Shared.Models;
+    using System;
 
     public interface IAddDocumentToOrder
     {

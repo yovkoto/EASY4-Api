@@ -1,21 +1,12 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic
 {
-    using System;
-    using System.Collections.Concurrent;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Net.Http;
-    using System.Runtime.CompilerServices;
-    using System.Text;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Log;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
@@ -27,6 +18,16 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
+    using System;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net;
+    using System.Net.Http;
+    using System.Runtime.CompilerServices;
+    using System.Text;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     /// <summary>
@@ -148,6 +149,8 @@
             {
                 log.Request = JsonConvert.SerializeObject(request.ModelReduced);
             }
+
+            log.LogContext = new Easy.Domain.Common.Log.LogContextBase(Constants.LogEvents.BrandApi, ContainerContext.Current.Configuration.AppKey);
 
             this.bus.Publish(log.MeasureAndTruncateObject(), x =>
             {
@@ -292,7 +295,14 @@
 
                 result.Raw = log.Response;
 
-                this.logger.LogDebug(JsonConvert.SerializeObject(result));
+                if (log.LogContext != null)
+                {
+                    this.logger.Information(JsonConvert.SerializeObject(result), log.LogContext);
+                }
+                else
+                {
+                    this.logger.LogInformation(JsonConvert.SerializeObject(result));
+                }
             }
             catch (Exception ex)
             {

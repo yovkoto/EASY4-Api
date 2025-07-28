@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Am.Domain.Filter
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class AccountFilterCriteria : FilterCriteriaPagination
     {

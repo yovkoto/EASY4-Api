@@ -1,11 +1,11 @@
 namespace Light.Easy.Booking.DataAccess
 {
-    using System;
-    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Threading.Tasks;
 
     public class CustomerRepository : EntityFrameworkReadWriteRepository<Customer, DbContext>, ICustomerRepository
     {

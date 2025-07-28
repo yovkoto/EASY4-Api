@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -13,6 +10,9 @@
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
     public class LegacyController : EasyBaseController

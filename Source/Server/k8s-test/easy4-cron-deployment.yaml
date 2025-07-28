@@ -1,3 +1,14 @@
+# THIS YAML FILE IS AUTOMATICALLY GENERATED. 
+# ANY CHANGES TO IT WILL BE LOST ON NEXT GENERATION RUN.
+# EDITS MUST BE MADE TO THE T4 TEMPLATE FILE:
+#
+# Automatization/MicroserviceConfiguration/MicroserviceConfigurationGenerator.tt.
+#
+# GENERAL CHANGES MUST BE MADE TO TEMPLATE FILES LOCATED AT:
+#
+# Automatization/MicroserviceConfiguration/Templates.
+#
+# SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.
 apiVersion: v1
 kind: Service
 metadata:
@@ -7,8 +18,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5015
-    name: web
+    - port: 5015
+      name: web
   selector:
     app: easy4-cron
 ---
@@ -28,25 +39,25 @@ spec:
         app: easy4-cron # has to match .spec.selector.matchLabels
     spec:
       containers:
-      - env:
-        - name: TZ
-          value: Europe/Berlin
-        - name: ASPNETCORE_ENVIRONMENT
-          value: Test
-        - name: ASPNETCORE_URLS
-          value: http://+:5015
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Test
+            - name: ASPNETCORE_URLS
+              value: http://+:5015
 
-        image: lightds.azurecr.io/easy4-cron
-        imagePullPolicy: Always
-        # livenessProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5015
-        #     failureThreshold: 3
-        #     periodSeconds: 10
-        #     timeoutSeconds: 1
-        #     initialDelaySeconds: 60
-        readinessProbe:
+          image: lightds.azurecr.io/easy4-cron:latest
+          imagePullPolicy: Always
+          # livenessProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5015
+          #     failureThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          readinessProbe:
             httpGet:
               path: /health
               port: 5015
@@ -55,31 +66,31 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 1
             initialDelaySeconds: 2
-        # startupProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5015
-        #     failureThreshold: 30
-        #     periodSeconds: 10
-        #     timeoutSeconds: 1
-        #     initialDelaySeconds: 60
-        volumeMounts:
+          # startupProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5015
+          #     failureThreshold: 30
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
               subPath: cron
-        name: easy4-cron
-        ports:
-        - containerPort: 5015
-          name: web
-        resources:
-          requests:
-            memory: "150Mi"
+          name: easy4-cron
+          ports:
+            - containerPort: 5015
+              name: web
+          resources:
+            requests:
+              memory: "150Mi"
       restartPolicy: Always
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""

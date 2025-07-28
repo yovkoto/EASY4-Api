@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc.Extensions
 {
+    using Microsoft.AspNetCore.Http;
     using System.IO;
     using System.Threading.Tasks;
-    using Microsoft.AspNetCore.Http;
 
     public static class WebExtensions
     {

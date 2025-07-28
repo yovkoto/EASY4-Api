@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
-    using System.Collections.Generic;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Web.Attributes;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public enum EFlat
     {

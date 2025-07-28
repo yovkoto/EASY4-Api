@@ -1,17 +1,14 @@
 ﻿namespace Light.Easy.Ds.Domain.Messages
 {
-    using System;
-    using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations;
-    using System.Runtime.CompilerServices;
-    using System.Threading;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Ds.Domain.Settings;
     using MassTransit;
-    using Microsoft.Extensions.Options;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
     using static Light.Easy.Domain.Common.Constants;
 
     public class SignStartRequestMessage : IAutoValidate

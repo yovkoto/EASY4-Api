@@ -30,16 +30,16 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
         public string MIDDLE_NAME { get; set; }
 
         [MaxLength(80)]
-        public string JOB_TITLE { get; set; } //FUNCTION
+        public string JOB_TITLE { get; set; }
 
         [MaxLength(255)]
         public string USER_TYPE { get; set; }
 
-        [Required]
-        [MaxLength(25)]
-        public string STATUS { get; set; }
+        public bool? ACTIVE { get; set; } // Nullable, optional boolean
 
         public bool? LOCKED { get; set; }  // Nullable, optional boolean
+
+        public bool? DELETED { get; set; } // Soft deletion, if neededed
 
         public string PASSWORD { get; set; }
 

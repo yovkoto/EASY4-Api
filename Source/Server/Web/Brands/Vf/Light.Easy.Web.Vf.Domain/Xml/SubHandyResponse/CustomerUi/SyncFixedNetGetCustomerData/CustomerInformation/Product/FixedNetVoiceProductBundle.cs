@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SubHandyResponse.CustomerUi.SyncFixedNetGetCustomerData.CustomerInformation.Product
 {
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer;
-    using System.Xml.Serialization;
     using System;
+    using System.Xml.Serialization;
 
     [Serializable()]
     public class FixedNetVoiceProductBundle

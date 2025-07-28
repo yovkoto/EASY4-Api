@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
     using Easy.Domain.Common.Enums;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common;
@@ -16,13 +14,15 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]

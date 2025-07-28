@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
     using System.Collections.Generic;

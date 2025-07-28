@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Log.DataAccess.ModelsConfiguration
 {
     using Light.Easy.Web.Log.Domain;
-    using Light.Easy.Web.Log.Domain.Models;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

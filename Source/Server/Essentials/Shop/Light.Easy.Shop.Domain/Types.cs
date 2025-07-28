@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Shop.Domain
 {
-    using System.Collections.Generic;
     using Light.Easy.Domain.Data.Base;
+    using System.Collections.Generic;
 
     public class Types
     {

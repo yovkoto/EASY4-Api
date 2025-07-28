@@ -1,14 +1,7 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic
 {
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
-    using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Cron.BusinessLogic.Models;
@@ -17,11 +10,17 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using Email = Bridge.Domain.Model.Email;
 

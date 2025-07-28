@@ -1,14 +1,13 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class OptionRepository : BaseKeyableActiveRedisReadWriteRepo<Option, string, DbContext>, IOptionRepository
     {

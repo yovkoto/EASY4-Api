@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.Vf.Domain.Xml.SharedModels.ActivationCustomer
 {
-    using System.ComponentModel.DataAnnotations;
     using IbanNet;
     using Light.Easy.Web.Vf.Domain.Xml.SharedModels.Iban;
+    using System.ComponentModel.DataAnnotations;
 
     public class PaymentBase
     {

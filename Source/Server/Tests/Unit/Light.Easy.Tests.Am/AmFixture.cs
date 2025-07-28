@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Tests.Am
 {
     using AutoMapper;
-    using Azure.Core;
     using Azure.Identity;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Common.Configuration;
@@ -11,12 +10,10 @@
     using Light.Easy.Domain.Web.Utils.NameFormatters;
     using Light.Easy.Web.Am.DataAccess;
     using MassTransit;
-    using MassTransit.AzureServiceBusTransport.Configuration;
     using MassTransit.AzureStorage.MessageData;
     using MassTransit.Definition;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Identity.Client;
     using System;
     using System.Reflection;
     using Xunit;

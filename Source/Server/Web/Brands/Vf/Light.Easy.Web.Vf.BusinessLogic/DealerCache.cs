@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
@@ -12,6 +9,9 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Vf.Domain.Model;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class DealerCache : ICacheable
     {
