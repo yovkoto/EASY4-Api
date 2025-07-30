@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Web.Support.Api.Controllers.Internal.Tm
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
@@ -7,12 +10,8 @@
     using Light.Easy.Web.Support.Domain.Config;
     using Light.Easy.Web.Support.Domain.Filter;
     using Light.Easy.Web.Support.Domain.Models;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     public class DataController : BaseInternalController
     {
@@ -50,7 +49,6 @@
                 null);
 
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IActionResult> GetTransactionById(string orderId) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
@@ -61,7 +59,6 @@
                 null);
 
         [HttpPut]
-        [AllowAnonymous]
         public async Task<IActionResult> UpdateExistingTransaction(string processId, OrderDTO order) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
@@ -72,7 +69,6 @@
                 null);
 
         [HttpDelete]
-        [AllowAnonymous]
         public async Task<IActionResult> DeleteTransactionById(string orderId) =>
            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                async () =>
@@ -83,7 +79,6 @@
                null);
 
         [HttpPut]
-        [AllowAnonymous]
         public async Task<IActionResult> AddTransactionFile(string orderId, FileModel file) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
@@ -94,7 +89,6 @@
                 null);
 
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> AddNewTransaction(string processId, OrderDTO order) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
@@ -105,7 +99,6 @@
                 null);
 
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IActionResult> GetTransactionHistory(string orderId) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
@@ -116,7 +109,6 @@
                 null);
 
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> AddTransactionHistory(Guid orderId, TransactionHistoryModel transactionHistory) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
@@ -127,7 +119,6 @@
                 null);
 
         [HttpDelete]
-        [AllowAnonymous]
         public async Task<IActionResult> DeleteTransactionFileById(string orderId, string fileId) =>
            await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                async () =>
@@ -138,7 +129,6 @@
                null);
 
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> SearchTransactions(TransactionsFilterModel filter) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
@@ -149,7 +139,6 @@
                 null);
 
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> AddTransactionList(string processId, List<OrderDTO> orders) =>
             await EasyWrapper<BaseWrapperResponse>.RunAutoAsync(
                 async () =>
