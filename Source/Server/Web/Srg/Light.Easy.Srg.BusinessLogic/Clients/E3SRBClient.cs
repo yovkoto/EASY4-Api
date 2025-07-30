@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Srg.BusinessLogic.Abstractions;
     using Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing;
     using Microsoft.AspNetCore.Http;
@@ -23,7 +22,7 @@
             this.logger = logger;
         }
 
-        public async Task Relay(SRBSignalRMessage message, string authToken)
+        public async Task Relay(SRBSignalRMessage message)
         {
             try
             {
@@ -31,6 +30,10 @@
                 var url = NetPath.Combine(container.Url, "srb/srb");
 
                 this.logger.LogInformation($"Will relay to E3 {url} : \r\n {JsonConvert.SerializeObject(message)}");
+
+                var tokenHeader = $"Bearer {message.Token}";
+
+                this.logger.LogInformation($"Token: {tokenHeader}");
 
                 await Task.Run(() =>
                 {
@@ -41,7 +44,7 @@
                         Data = message,
                         Headers = new Dictionary<string, string>()
                         {
-                            { Constants.Security.Authorization, $"Bearer {authToken}" }
+                            { Constants.Security.Authorization,  tokenHeader}
                         }
                     });
                 });

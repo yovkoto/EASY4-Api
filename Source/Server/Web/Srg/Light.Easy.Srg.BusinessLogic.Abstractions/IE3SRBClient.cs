@@ -5,6 +5,6 @@
 
     public interface IE3SRBClient
     {
-        public Task Relay(SRBSignalRMessage message, string authToken);
+        public Task Relay(SRBSignalRMessage message);
     }
 }

@@ -49,7 +49,7 @@
 
         public void Identify(IdenitifiactionRequest idenitifiactionRequest)
         {
-            Sender.Identify(idenitifiactionRequest.WindowId, this.Context.ConnectionId, idenitifiactionRequest.Token);
+            Sender.Identify(idenitifiactionRequest.WindowId, this.Context.ConnectionId);
         }
 
         public void AckReceived(string communicationChainId)
