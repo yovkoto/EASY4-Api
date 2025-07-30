@@ -38,11 +38,17 @@
 
             var chainId = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}".Replace("-","");
 
+            //This is some E3 quirk right there. For some reason, it expects a GUID for connection Id,
+            //even though signalR connection Ids are not GUIDs.
+            //Putting a dummy GUID there.
+            var pseudoConnectionId = Guid.NewGuid().ToString();
+            this.logger.LogInformation($"{connectionId}: Pseudo connection Id generated: {pseudoConnectionId}");
+
             var srbMessage = SRBSignalRMessage.FromIncomingMessage( 
                                                                     message,
                                                                     srbChainId: chainId,
                                                                     windowId: windowId,
-                                                                    connectionId: connectionId
+                                                                    connectionId: pseudoConnectionId
                                                                     );
 
             await e3SRBClient.Relay(srbMessage);
