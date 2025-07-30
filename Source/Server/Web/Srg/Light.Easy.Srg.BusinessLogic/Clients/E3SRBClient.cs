@@ -33,8 +33,6 @@
 
                 var tokenHeader = $"Bearer {message.Token}";
 
-                this.logger.LogInformation($"Token: {tokenHeader}");
-
                 await Task.Run(() =>
                 {
                     var res = NetHelper.Run(new NetRequest()
