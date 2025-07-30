@@ -22,6 +22,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Update="Static\BFJ.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="HTML\TestGosho.HTML">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

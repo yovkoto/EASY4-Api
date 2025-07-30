@@ -1,19 +1,16 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Domain.Common.Context;
-using Light.Easy.Srg.Web.Hubs;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Threading.Tasks;
-using IO = System.IO;
-
-namespace Light.Easy.Srg.Web.Controllers
+﻿namespace Light.Easy.Srg.Web.Controllers
 {
-
-    //TODO: Authorization
-    //[AllowAnonymous]
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
+    using Light.Easy.Srg.Web.Hubs;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
+    using IO = System.IO;
 
     [ApiController]
-    [Route("[controller]")]
+    [Route("[controller]/[action]")]
     public class SrgController : Controller
     {
         const string SignalRJsFileName = "Scripts/signalRRoutines.js";
@@ -23,7 +20,6 @@ namespace Light.Easy.Srg.Web.Controllers
 
         const string HostedResourcesUrlPlaceholderMarker = "[HOSTSPEC]";
 
-        private IBrandContainerService brandService;
         private readonly ILogger<SrgController> logger;
 
         private string hostedResourcesUrl;
@@ -41,9 +37,8 @@ namespace Light.Easy.Srg.Web.Controllers
             }
         }
 
-        public SrgController(IBrandContainerService brandService, ILogger<SrgController> logger)
+        public SrgController(ILogger<SrgController> logger)
         {
-            this.brandService = brandService;
             this.logger = logger;
         }
 
@@ -96,30 +91,24 @@ namespace Light.Easy.Srg.Web.Controllers
             return result;
         }
 
-        [HttpPost]
-        [Route("/SendPesho")]
-        public async void SendMessageToPesho(string message)
-        {
-            await HubProvider.PeshoSender.SendMessage("Admin to Pesho Hub!!!", message);
-        }
-
-        [HttpPost]
-        [Route("/SendGosho")]
-        public async void SendMessageToGosho(string message)
-        {
-            await HubProvider.GoshoSender.SendMessage("Admin to Gosho Hub!!!", message);
-        }
-
         [HttpGet]
-        public object GetHubConnections()
+        public object GetStatus()
         {
             var result = new
             {
-                Pesho = HubProvider.PeshoSender.Connections,
-                Gosho = HubProvider.GoshoSender.Connections
+                AvlState = HubProvider.AvailabillitySender.State(),
+                SRBState = HubProvider.SRBSender.State()
             };
 
             return result;
+        }
+
+        [HttpPost]
+        public async Task SRB(SRBPushModel pushModel)
+        {
+            this.logger.LogInformation($"Relaying incomming SRB message to UI: {pushModel}");
+
+            await HubProvider.SRBSender.RelayAsync(pushModel);
         }
     }
 }

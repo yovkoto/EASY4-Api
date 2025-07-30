@@ -36,7 +36,7 @@ public class Startup : EasyStartupBase
 
         services.AddScoped<ISrgService, SrgService>();
 
-        services.AddScoped<IBrandContainerService, SampleExternalServiceClient>();
+        services.AddScoped<IE3SRBClient, E3SRBClient>();
 
         services.AddScoped<IBrandApiService, BrandApiService>();
         services.AddScoped<IStoreWebService, StoreWebService>();
