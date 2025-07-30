@@ -10,7 +10,7 @@
     using IO = System.IO;
 
     [ApiController]
-    [Route("[controller]")]
+    [Route("[controller]/[action]")]
     public class SrgController : Controller
     {
         const string SignalRJsFileName = "Scripts/signalRRoutines.js";
@@ -106,7 +106,7 @@
         }
 
         [HttpPost]
-        public async Task SRBAsync(SRBPushModel pushModel)
+        public async Task SRB(SRBPushModel pushModel)
         {
             await HubProvider.SRBSender.RelayAsync(pushModel);
         }
