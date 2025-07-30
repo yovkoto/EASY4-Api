@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
     using Light.Easy.Srg.Domain.Classes.DTO;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
 
     public interface IHubSender
     {
@@ -16,6 +17,6 @@
 
         void HandleAckSuccess(CommunicationIdentifier commId);
 
-        void HandleNackFailure(CommunicationIdentifier commId, object failureInfo);
+        void HandleNackFailure(CommunicationIdentifier commId, Nack nack);
     }
 }
