@@ -3,6 +3,6 @@
     public class Nack
     {
         public string CommunicationChainId { get; set; }
-        public dynamic FailureInfo { get; set; }
+        public string FailureInfo { get; set; }
     }
 }
