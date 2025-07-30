@@ -39,9 +39,7 @@
                 WindowId = windowId,
                 Url = incomingMessage.Url,
                 
-                Data = payload.GetType() == typeof(string)
-                        ? payload.ToString()
-                        : JsonConvert.SerializeObject(payload)
+                Data = payload
             };
 
             return result;
