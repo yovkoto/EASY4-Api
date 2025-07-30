@@ -36,7 +36,9 @@
                 windowId = Guid.Empty;
             }
 
-            var chainId = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}".Replace("-","");
+            var chainId = $"{Guid.NewGuid()}{Guid.NewGuid()}{Guid.NewGuid()}".Replace("-", "");
+
+            SRBHubSender.DefineSRBChain(chainId, senderWindowId);
 
             //This is some E3 quirk right there. For some reason, it expects a GUID for connection Id,
             //even though signalR connection Ids are not GUIDs.
@@ -44,7 +46,7 @@
             var pseudoConnectionId = Guid.NewGuid().ToString();
             this.logger.LogInformation($"{connectionId}: Pseudo connection Id generated: {pseudoConnectionId}");
 
-            var srbMessage = SRBSignalRMessage.FromIncomingMessage( 
+            var srbMessage = SRBSignalRMessage.FromIncomingMessage(
                                                                     message,
                                                                     srbChainId: chainId,
                                                                     windowId: windowId,
