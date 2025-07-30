@@ -530,6 +530,16 @@ namespace Light.Easy.Ds.BusinessLogic
                         Data = JsonHelper.Serialize(model, JsonHelper.DefaultPreserveJsonProps),
                         RequiresLockedStorage = true
                     });
+
+                await this.easyService.AddDocumentsToOrderSysAsync(config.OrderId, new List<DocumentDTO>()
+                {
+                    new DocumentDTO()
+                    {
+                        Name = model.GetFilename(),
+                        Type = EDocumentType.IdNowArchiveAzure,
+                        ContentType = HttpContentType.ApplicationJson,
+                    }
+                });
             }
 
             if (config.Backup.HasFlag(EDsBackups.Pares) && archiveStrategy.HasFlag(EDsBackups.Pares))
@@ -599,7 +609,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 return this.ArchiveGigabeam(order, model);
             }
-            else if(BrandKeys.Epos.Contains(order.BrandId))
+            else if (BrandKeys.Epos.Contains(order.BrandId))
             {
                 return this.ArchivePares(order, model);
             }

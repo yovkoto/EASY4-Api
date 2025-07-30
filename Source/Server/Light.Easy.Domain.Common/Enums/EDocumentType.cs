@@ -24,5 +24,7 @@
         bew = 16,
         IdAdditional = 17,
         contractTv = 18,
+
+        IdNowArchiveAzure = 19,
     }
 }

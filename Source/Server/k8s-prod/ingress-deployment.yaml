@@ -1,3 +1,14 @@
+# THIS YAML FILE IS AUTOMATICALLY GENERATED. 
+# ANY CHANGES TO IT WILL BE LOST ON NEXT GENERATION RUN.
+# EDITS MUST BE MADE TO THE T4 TEMPLATE FILE:
+#
+# Automatization/MicroserviceConfiguration/MicroserviceConfigurationGenerator.tt.
+#
+# GENERAL CHANGES MUST BE MADE TO TEMPLATE FILES LOCATED AT:
+#
+# Automatization/MicroserviceConfiguration/Templates.
+#
+# SAVE the MicroserviceConfigurationGenerator.tt FOR CHANGES TO TAKE EFFECT.
 apiVersion: v1
 data:
   X-Easy-Req-Id: "$req_id"
@@ -1512,6 +1523,7 @@ metadata:
     nginx.ingress.kubernetes.io/cors-allow-origin: "https://easy4-sso.vf-easy.de,https://vf-easy.de,https://www.vf-easy.de,https://bo.vf-easy.de,https://base.vf-easy.de,https://log.vf-easy.de,https://gate.vf-easy.de,https://otelo.vf-easy.de"
     nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
     nginx.ingress.kubernetes.io/cors-max-age: "1727000"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,X-SignalR-User-Agent"                                                    
 
     nginx.ingress.kubernetes.io/rewrite-target: /
     kubernetes.io/ingress.class: "nginx"
@@ -1522,150 +1534,54 @@ metadata:
   name: load
 spec:
   rules:
-    - host: grafana.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: prometheus-grafana
-                port:
-                  number: 80
-    - host: kibana.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  number: 5601
-    - host: bo.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: bo-service
-                port:
-                  name: web
-    - host: easy4-sso.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-sso
-                port:
-                  name: web
-    - host: osf.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-osf
-                port:
-                  name: web
-    - host: gate.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-gateway
-                port:
-                  name: web
-    - host: epos.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-epos
-                port:
-                  name: web
     - host: epm.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
                 name: easy4-epm
                 port:
                   name: web
-    - host: am.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-am
-                port:
-                  name: web
+
     - host: otelo.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
                 name: easy4-otelo
                 port:
                   name: web
-    - host: cable.vf-easy.de
+
+    - host: gate.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
-                name: easy4-cable
+                name: easy4-gateway
                 port:
                   name: web
-    - host: base.vf-easy.de
+
+    - host: osf.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
-                name: temo-web
+                name: easy4-osf
                 port:
                   name: web
-    - host: sign.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-ds
-                port:
-                  name: web
-    - host: io.vf-easy.de
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-io
-                port:
-                  name: web
+
     - host: log.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
@@ -1673,20 +1589,76 @@ spec:
                 port:
                   name: web
 
+    - host: cable.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-cable
+                port:
+                  name: web
+
+    - host: am.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-am
+                port:
+                  name: web
+
+    - host: epos.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-epos
+                port:
+                  name: web
+
+    - host: sign.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-ds
+                port:
+                  name: web
+
+    - host: io.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-io
+                port:
+                  name: web
+
     - host: fibre.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
                 name: easy4-fibre
                 port:
                   name: web
+
     - host: support.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
@@ -1697,7 +1669,7 @@ spec:
     - host: scim.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
@@ -1708,7 +1680,7 @@ spec:
     - host: srg.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
@@ -1719,21 +1691,77 @@ spec:
     - host: tm.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
                 name: tm-service
                 port:
                   name: web
+
+    - host: grafana.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: prometheus-grafana
+                port:
+                  number: 80
+
+    - host: kibana.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  number: 5601
+
+    - host: easy4-sso.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-sso
+                port:
+                  name: web
+
     - host: cv.vf-easy.de
       http:
         paths:
-          - path: /
+          - path: "/"
             pathType: Prefix
             backend:
               service:
                 name: cus-service
+                port:
+                  name: web
+
+    - host: bo.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: bo-service
+                port:
+                  name: web
+
+    - host: base.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: temo-web
                 port:
                   name: web
 
