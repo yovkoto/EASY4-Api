@@ -18,15 +18,13 @@
 
         public string Data { get; set; }
 
-        public string Token { get; set; }
-
         public OutgoingMessage ToOutgoingMessage()
         {
             var result = new OutgoingMessage()
             {
                 CommunicationChainId = SRBChainId,
-                Token = Token,
-                Payload = Data
+                Type = Type,
+                Data = Data
             };
 
             return result;

@@ -21,7 +21,7 @@
                                 ILogger<SRBHubSender> logger
                             ) : base(hubContext, logger)
         { }
-        
+
         private static string GetWindowIdForChain(string chainId)
         {
             lock (srbChainsLockObject)
@@ -40,8 +40,6 @@
 
         public async Task RelayAsync(SRBPushModel pushModel)
         {
-            //TODO: Security check based on the chainId, for now we rely on the windowId
-
             var chainId = pushModel.SRBChainId;
             var windowId = GetWindowIdForChain(chainId);
 
