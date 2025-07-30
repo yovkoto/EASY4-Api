@@ -12,6 +12,6 @@
 
         public string Url { get; set; }
 
-        public object Payload { get; set; }
+        public string Payload { get; set; }
     }
 }
