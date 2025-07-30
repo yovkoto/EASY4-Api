@@ -37,6 +37,7 @@
                 Type = incomingMessage.Type,
                 ConnectionId = connectionId,
                 WindowId = windowId,
+                Url = incomingMessage.Url,
                 
                 Data = payload.GetType() == typeof(string)
                         ? payload.ToString()
