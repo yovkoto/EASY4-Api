@@ -9,6 +9,8 @@
     {
         public string SRBChainId { get; set; }
 
+        public string Token { get; set; }
+
         public ERequestType Type { get; set; }
 
         public string ConnectionId { get; set; }
@@ -20,20 +22,22 @@
         public string Url { get; set; }
 
         public static SRBSignalRMessage FromIncomingMessage(
-                                                                IncomingMessage incommingMessage,
+                                                                IncomingMessage incomingMessage,
                                                                 string srbChainId,
                                                                 Guid windowId,
                                                                 string connectionId
                                                            )
         {
-            var payload = incommingMessage.Payload;
+            var payload = incomingMessage.Payload;
 
             var result = new SRBSignalRMessage()
             {
                 SRBChainId = srbChainId,
-                Type = incommingMessage.Type,
+                Token = incomingMessage.Token,
+                Type = incomingMessage.Type,
                 ConnectionId = connectionId,
                 WindowId = windowId,
+                
                 Data = payload.GetType() == typeof(string)
                         ? payload.ToString()
                         : JsonConvert.SerializeObject(payload)

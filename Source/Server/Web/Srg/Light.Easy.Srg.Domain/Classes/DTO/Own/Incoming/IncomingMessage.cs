@@ -5,6 +5,9 @@
     public class IncomingMessage
     {
         public string CommunicationChainId { get; set; }
+
+        public string Token { get; set; }
+
         public ERequestType Type { get; set; }
         public object Payload { get; set; }
     }

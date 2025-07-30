@@ -45,9 +45,7 @@
                                                                     connectionId: connectionId
                                                                     );
 
-            var token = base.Sender.GetToken(senderWindowId);
-
-            await e3SRBClient.Relay(srbMessage, token);
+            await e3SRBClient.Relay(srbMessage);
         }
     }
 }

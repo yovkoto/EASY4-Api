@@ -3,6 +3,7 @@
     public class OutgoingMessage
     {
         public string CommunicationChainId { get; set; }
+        public string Token { get; set; }
         public object Payload { get; set; }
     }
 }
