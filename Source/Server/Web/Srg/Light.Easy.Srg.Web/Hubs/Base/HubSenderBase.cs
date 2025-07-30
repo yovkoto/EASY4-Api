@@ -181,14 +181,14 @@
             }
         }
 
-        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, object payload)
+        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, string data)
         {
             var connectionId = this.GetConnectionId(windowId);
 
             var message = new OutgoingMessage()
             {
                 CommunicationChainId = communicationChainId,
-                Payload = payload
+                Data = data
             };
 
             await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message);
