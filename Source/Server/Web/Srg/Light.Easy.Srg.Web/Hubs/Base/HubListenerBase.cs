@@ -74,11 +74,10 @@
         {
             var windowId = Sender.GetWindowId(Context.ConnectionId);
             var communicationChainId = nack.CommunicationChainId;
-            var failureInfo = nack.FailureInfo;
 
             var id = new CommunicationIdentifier(windowId, communicationChainId);
 
-            Sender.HandleNackFailure(id, failureInfo);
+            Sender.HandleNackFailure(id, nack);
         }
     }
 }

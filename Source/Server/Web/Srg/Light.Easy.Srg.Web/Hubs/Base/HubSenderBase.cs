@@ -3,6 +3,7 @@
 
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Logging;
@@ -18,7 +19,7 @@
         private Dictionary<string, string> ConnectionToWindowIds = new Dictionary<string, string>();
 
         private Dictionary<string, OutgoingMessageState> Communication = new Dictionary<string, OutgoingMessageState>();
-        private List<object> Nacks = new List<object>();
+        private List<Nack> Nacks = new List<Nack>();
 
         private object nacksLockObject = new object();
         private object communicationLockObject = new object();
@@ -160,7 +161,7 @@
             });
         }
 
-        public void HandleNackFailure(CommunicationIdentifier commId, object failureInfo)
+        public void HandleNackFailure(CommunicationIdentifier commId, Nack nack)
         {
             MutateCommunication(commId, () =>
             {
@@ -171,12 +172,12 @@
                     this.Communication.Remove(key);
                 }
 
-                commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(failureInfo)}");
+                commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
             });
 
             lock (nacksLockObject)
             {
-                this.Nacks.Add(failureInfo);
+                this.Nacks.Add(nack);
             }
         }
 
