@@ -20,7 +20,6 @@
 
         const string HostedResourcesUrlPlaceholderMarker = "[HOSTSPEC]";
 
-        private IBrandContainerService brandService;
         private readonly ILogger<SrgController> logger;
 
         private string hostedResourcesUrl;
@@ -38,9 +37,8 @@
             }
         }
 
-        public SrgController(IBrandContainerService brandService, ILogger<SrgController> logger)
+        public SrgController(ILogger<SrgController> logger)
         {
-            this.brandService = brandService;
             this.logger = logger;
         }
 
@@ -108,6 +106,8 @@
         [HttpPost]
         public async Task SRB(SRBPushModel pushModel)
         {
+            this.logger.LogInformation($"Relaying incomming SRB message to UI: {pushModel}");
+
             await HubProvider.SRBSender.RelayAsync(pushModel);
         }
     }
