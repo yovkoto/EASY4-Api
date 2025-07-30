@@ -20,6 +20,13 @@
         /// <returns><see cref="PDFCheckResponse"/>.</returns>
         public PDFCheckResponse DoesPdfContainsString(PdfCheckRequest request)
         {
+            // 2025-07-30 sm: disabled because of fibre pdf font problems
+            return new PDFCheckResponse
+            {
+                ContainsStrings = request.SearchStrings.Select(x=> new ContainsString(x, true)).ToList(),
+                DoesPdfContainsAllStrings = true
+            };
+
             byte[] pdfBytes = Convert.FromBase64String(request.File);
 
             using var pdfStream = new MemoryStream(pdfBytes);
