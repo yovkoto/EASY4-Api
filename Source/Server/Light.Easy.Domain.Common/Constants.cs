@@ -574,12 +574,12 @@
             public const string Osf = "osf";
             public const string TesterMvc = "testerMvc";
             public const string Cable = "cable";
-            public const string Easy3 = "easy3";
             public const string Gateway = "gateway";
             public const string Log = "log";
             public const string Vodafone = "vf";
             public const string Epos = "epos";
             public const string Easy3Local = "easy3local";
+            public const string Easy3 = Easy3Local; // Only the Easy3Local is present in the Containers.ENV.json.
             public const string Scim = "scim";
             public const string Support = "support";
             public const string Srg = "srg";
