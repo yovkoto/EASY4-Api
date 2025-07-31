@@ -516,12 +516,12 @@
 
             public static List<string> All => new List<string>()
             {
-                Vodafone, Otelo, Cable, Dsl, Unity, Dsl2
+                Vodafone, Otelo, Cable, Dsl, Unity, Dsl2, Tivano
             };
 
-            public static List<string> Epos => new List<string>()
+            public static List<string> Pares => new List<string>()
             {
-                Vodafone, VodafoneBusiness, Dsl
+                Vodafone, VodafoneBusiness, Dsl, Tivano, Dsl2
             };
         }
 

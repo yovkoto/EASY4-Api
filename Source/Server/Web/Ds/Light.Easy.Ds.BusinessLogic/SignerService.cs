@@ -599,7 +599,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 return this.ArchiveGigabeam(order, model);
             }
-            else if(BrandKeys.Epos.Contains(order.BrandId))
+            else if (BrandKeys.Pares.Contains(order.BrandId))
             {
                 return this.ArchivePares(order, model);
             }
