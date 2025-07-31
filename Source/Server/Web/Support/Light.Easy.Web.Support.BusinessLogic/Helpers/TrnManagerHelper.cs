@@ -32,7 +32,7 @@
         {
             TransactionModel transaction = new TransactionModel
             {
-                Id = order?.Id != Guid.Empty ? order.Id : Guid.NewGuid(),
+                OrderId = order?.Id != Guid.Empty ? order.Id : Guid.NewGuid(),
                 ProcessId = processId,
                 Imei = order?.Config?.FirstOrDefault()?.Imei ?? string.Empty,
                 MSISDN = order?.Config?.FirstOrDefault()?.Msisdn ?? string.Empty,
@@ -133,7 +133,7 @@
                             InternalId = lastItem?.Id,
                             InternalChanged = lastItem?.Changed,
                             Msisdn = order?.Config?.FirstOrDefault().Msisdn,
-                            Text = lastItem?.Text ?? string.Empty,
+                            Text = lastItem?.ToString(),  //.Text ?? string.Empty,
                             Status = ETmStatus.done
                         }
                     };
@@ -164,7 +164,7 @@
                     {
                         new TransactionConfig
                         {
-                            Id = config?.Id,
+                            Id = config?.Id.ToString(),
                             Msisdn = config?.Msisdn ?? string.Empty,
                             Imei = config?.Imei ?? string.Empty,
                             Sim = config?.Sim ?? string.Empty,

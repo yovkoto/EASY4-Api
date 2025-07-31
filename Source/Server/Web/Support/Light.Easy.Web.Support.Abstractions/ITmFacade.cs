@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Fibre.Domain.Classes.DTO.External.Responses;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Support.Domain.Models;
     using CableModel = Light.Easy.Cable.Domain.Model;
     using OteloModel = Light.Easy.Web.Otelo.Domain.Model;
 
@@ -20,5 +21,10 @@
         void AddFile(OrderDTO order, CableModel.Document document);
 
         void AddFile(OrderDTO order, ActivationOrderPrintResponseRaw activationOrderPrintResponseRaw);
+
+        // from E3
+        void AddTransactionsFromE3(TransactionModel transaction);
+
+        void UpdateTransactionsFromE3(TransactionModel transaction);
     }
 }

@@ -68,6 +68,17 @@
             return true;
         }
 
+        private bool IsTransactionValid(string source, TransactionModel transaction)
+        {
+            if (transaction == null)
+            {
+                this.LogProcessingTerminationError(source, "The process is NULL.");
+                return false;
+            }
+
+            return true;
+        }
+
         public void AddTransactionsForProcess(ProcessDTO processDto)
         {
             this.GuardedExecute(async () =>
@@ -78,10 +89,39 @@
                 }
 
                 // Add orders to TM
-                var processId = processDto.Id.ToString();
-                var transaction = processDto.Current;
+                foreach (var order in processDto.Orders)
+                {
+                    var processId = processDto.Id.ToString();
+                    await this.tmServiceClient.AddNewTransaction(processId, order);
+                }
+            });
+        }
 
-                await this.tmServiceClient.AddNewTransaction(processId, transaction);
+        public void AddTransactionsFromE3(TransactionModel transaction)
+        {
+            this.GuardedExecute(async () =>
+            {
+                if (!this.IsTransactionValid(nameof(this.AddTransactionsFromE3), transaction))
+                {
+                    return;
+                }
+
+                // Add order to TM
+                await this.tmServiceClient.AddNewTransactionFromE3(transaction);
+            });
+        }
+
+        public void UpdateTransactionsFromE3(TransactionModel transaction)
+        {
+            this.GuardedExecute(async () =>
+            {
+                if (!this.IsTransactionValid(nameof(this.AddTransactionsFromE3), transaction))
+                {
+                    return;
+                }
+
+                // Add order to TM
+                await this.tmServiceClient.UpdateTransactionFromE3(transaction);
             });
         }
 
@@ -95,9 +135,11 @@
                 }
 
                 // Update orders in TM
-                var processId = processDto.Id.ToString();
-                var transaction = processDto.Current;
-                await this.tmServiceClient.UpdateExistingTransaction(processId, transaction);
+                foreach (var order in processDto.Orders)
+                {
+                    var processId = processDto.Id.ToString();
+                    await this.tmServiceClient.UpdateExistingTransaction(processId, order);
+                }
             });
         }
 

@@ -13,7 +13,7 @@
         [Required]
         public string Street { get; set; }
 
-        [Required]
+        //[Required]
         public string Nr { get; set; }
 
         // [Required]

@@ -29,5 +29,10 @@
         Task<IApiResponse<TransactionsFilterResponseModel>> Filter(TransactionsFilterModel filter);
 
         Task<IApiResponse<List<TransactionModel>>> AddTransactionList(string processId, List<OrderDTO> orders);
+
+        // from Easy 3
+        Task<IApiResponse<TransactionModel>> AddNewTransactionFromE3(TransactionModel order);
+
+        Task<IApiResponse<TransactionModel>> UpdateTransactionFromE3(TransactionModel order);
     }
 }

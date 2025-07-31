@@ -50,8 +50,8 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private TransactionResponse<T> HandleFailedRequest<T>(IApiResponse<T> response, string logMessage, string errorMessage, OrderDTO orderDto = null)
-            where T : class, new()
+        private TransactionResponse<TResponse> HandleFailedRequest<TResponse, TRequest>(IApiResponse<TResponse> response, string logMessage, string errorMessage, TRequest requestDto = default!)
+            where TResponse : class, new()
         {
 
             var sb = new StringBuilder(logMessage);
@@ -61,10 +61,10 @@
             sb.AppendLine($"Response: {response.Result.Raw}");
             sb.AppendLine($"Status: {response.Result.Status}");
 
-            if (orderDto != null)
+            if (requestDto != null)
             {
                 sb.AppendLine("Order DTO:");
-                sb.AppendLine(JsonConvert.SerializeObject(orderDto, Formatting.Indented));
+                sb.AppendLine(JsonConvert.SerializeObject(requestDto, Formatting.Indented));
             }
 
             sb.AppendLine($"Request:");
@@ -74,7 +74,7 @@
 
             this.logger.LogError(sb.ToString());
 
-            return new TransactionResponse<T>
+            return new TransactionResponse<TResponse>
             {
                 Success = false,
                 ErrorMessage = errorMessage
@@ -114,6 +114,52 @@
             }
         }
 
+        public async Task<IApiResponse<TransactionModel>> AddNewTransactionFromE3(TransactionModel order)
+        {
+            // string json = Newtonsoft.Json.JsonConvert.SerializeObject(order, Formatting.Indented); // for tests purpose, do not delete
+
+            var response = await this.brandApiService
+                .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
+                    this.PrepareRequest(new AddTransactionRequest(order), this.AuthToken));
+
+            if (response.Ok)
+            {
+                this.logger.LogInformation("Transaction processed successfully.");
+
+                return new TransactionResponse<TransactionModel>
+                {
+                    Success = true,
+                    Data = response.Data
+                };
+            }
+            else
+            {
+                return this.HandleFailedRequest(response, "Transaction processing failed.", "Transaction processing failed. Please try again later.", order);
+            }
+        }
+
+        public async Task<IApiResponse<TransactionModel>> UpdateTransactionFromE3(TransactionModel transaction)
+        {
+            var response = await this.brandApiService
+                .RunAsync<TransactionResponse<TransactionModel>, TransactionModel>(
+                    this.PrepareRequest(new UpdateTransactionRequest(transaction), this.AuthToken));
+
+            if (response.Ok)
+            {
+                this.logger.LogInformation($"Transaction updated successfully.\nOrderId: {transaction.OrderId.ToString()}");
+                return new TransactionResponse<TransactionModel>
+                {
+                    Success = true,
+                    Data = response.Data
+                };
+            }
+            else
+            {
+                var logError = $"Transaction update failed.\nOrderId: {transaction.OrderId.ToString()}";
+                return this.HandleFailedRequest(response, logError, "Transaction update failed. Please try again later.", transaction);
+            }
+        }
+
         public async Task<IApiResponse<TransactionModel>> GetTransactionById(string orderId)
         {
             var response = await this.brandApiService
@@ -132,7 +178,7 @@
             else
             {
                 var logError = $"Transaction not found. \nOrderId: {orderId}";
-                return this.HandleFailedRequest(response, logError, "Transaction not found. Please try again later.");
+                return this.HandleFailedRequest(response, logError, "Transaction not found. Please try again later.", orderId);
             }
         }
 
@@ -146,7 +192,7 @@
 
             if (response.Ok)
             {
-                this.logger.LogInformation($"Transaction updated successfully.\nOrderId: {transaction.Id.ToString()}");
+                this.logger.LogInformation($"Transaction updated successfully.\nOrderId: {transaction.OrderId.ToString()}");
                 return new TransactionResponse<TransactionModel>
                 {
                     Success = true,
@@ -155,7 +201,7 @@
             }
             else
             {
-                var logError = $"Transaction update failed.\nOrderId: {transaction.Id.ToString()}";
+                var logError = $"Transaction update failed.\nOrderId: {transaction.OrderId.ToString()}";
                 return this.HandleFailedRequest(response, logError, "Transaction update failed. Please try again later.", order);
             }
         }
@@ -178,7 +224,7 @@
             else
             {
                 var logError = $"Transaction deletion failed.\nOrderId: {orderId}";
-                return this.HandleFailedRequest(response, logError, "Transaction deletion failed. Please try again later.");
+                return this.HandleFailedRequest(response, logError, "Transaction deletion failed. Please try again later.", orderId);
             }
         }
 
@@ -202,7 +248,7 @@
                 //throw new Exception($"Failed to add transaction file.\\nOrderId: {orderId}, \\nFile ID: {file.Id}, \\r\\n Raw response:\\r\\n {JsonConvert.SerializeObject(file)}");
                 var logError = $"Failed to add transaction file.\nOrderId: {orderId}, \nFile ID: {file.Id}, \r\n Raw response:\r\n {JsonConvert.SerializeObject(file)}";
 
-                return this.HandleFailedRequest(response, logError, "Failed to add transaction file. Please try again later.");
+                return this.HandleFailedRequest(response, logError, "Failed to add transaction file. Please try again later.", file);
             }
         }
 
@@ -224,7 +270,7 @@
             else
             {
                 var logError = $"Transaction history not found.\nOrderId: {orderId}";
-                return this.HandleFailedRequest(response, logError, "Transaction history not found for this order.");
+                return this.HandleFailedRequest(response, logError, "Transaction history not found for this order.", orderId);
             }
         }
 
@@ -260,7 +306,7 @@
             else
             {
                 var logError = $"Failed to add transaction history.\nOrderId: {orderId}, \nHistory ID: {transactionHistory.Id}";
-                return this.HandleFailedRequest(response, logError, "Failed to add transaction history. Please try again later.");
+                return this.HandleFailedRequest(response, logError, "Failed to add transaction history. Please try again later.", transactionHistory);
             }
         }
 
@@ -282,7 +328,7 @@
             else
             {
                 var logError = $"Transaction file deletion failed.\nOrder ID: {orderId}";
-                return this.HandleFailedRequest(response, logError, "Transaction file deletion failed. Please try again later.");
+                return this.HandleFailedRequest(response, logError, "Transaction file deletion failed. Please try again later.", fileId);
             }
         }
 
@@ -303,7 +349,7 @@
             }
             else
             {
-                return this.HandleFailedRequest(response, "The filter application has failed.", "The filter application has failed. Please verify the filter criteria and try again.");
+                return this.HandleFailedRequest(response, "The filter application has failed.", "The filter application has failed. Please verify the filter criteria and try again.", filter);
             }
         }
 
@@ -340,7 +386,7 @@
             }
             else
             {
-                return this.HandleFailedRequest(response, "Transaction list processing failed.", "Transaction list processing failed. Please try again later.");
+                return this.HandleFailedRequest(response, "Transaction list processing failed.", "Transaction list processing failed. Please try again later.", orders);
             }
         }
 

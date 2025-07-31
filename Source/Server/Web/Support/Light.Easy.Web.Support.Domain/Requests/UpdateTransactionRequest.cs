@@ -7,7 +7,7 @@
     {
         public UpdateTransactionRequest(TransactionModel transaction)
         {
-            this.Url = $"{ConfigHelper.ApiBaseUrl}/api/transaction/{transaction.Id}";
+            this.Url = $"{ConfigHelper.ApiBaseUrl}/tm/api/transaction/{transaction.OrderId}";
 
             this.NoBrandRelatedRequest = true;
 

@@ -518,14 +518,37 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private T DeserializeFromJson<T>(string result)
         {
+            if (string.IsNullOrWhiteSpace(result))
+            {
+                this.logger?.LogError("DeserializeFromJson<{Type}> failed: empty or null content.", typeof(T).Name);
+                throw new InvalidOperationException("Empty or null JSON content cannot be deserialized.");
+            }
+
+            if (result.TrimStart().StartsWith("<"))
+            {
+                this.logger?.LogError("DeserializeFromJson<{Type}> failed: received HTML instead of JSON.\nContent:\n{Content}", typeof(T).Name, result);
+                throw new InvalidOperationException("Expected JSON, but received HTML (possibly a 404 or error page).");
+            }
+
             try
             {
-                return JsonConvert.DeserializeObject<T>(result);
+                var deserialized = JsonConvert.DeserializeObject<T>(result);
+
+                if (deserialized == null)
+                {
+                    this.logger?.LogWarning("DeserializeFromJson<{Type}> resulted in null object.\nRaw content:\n{Content}", typeof(T).Name, result);
+                }
+
+                return deserialized!;
+            }
+            catch (JsonException jsonEx)
+            {
+                this.logger?.LogError(jsonEx, "JsonException in DeserializeFromJson<{Type}>.\nRaw content:\n{Content}", typeof(T).Name, result);
+                throw;
             }
             catch (Exception ex)
             {
-                this.logger?.LogError(ex, $"Failed to deserialize JSON: [{result}]");
-                this.logger?.LogError($"Deserialization failed for {typeof(T)}");
+                this.logger?.LogError(ex, "Unexpected error in DeserializeFromJson<{Type}>.\nRaw content:\n{Content}", typeof(T).Name, result);
                 throw;
             }
         }

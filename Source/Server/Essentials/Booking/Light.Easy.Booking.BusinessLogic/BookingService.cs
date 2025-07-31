@@ -134,7 +134,7 @@
                 p = await this.bookingReposiotry.Add(p);
 
                 // Transaction Manager Entry Point
-                this.tmFacade.AddTransactionsForProcess(process);
+                // this.tmFacade.AddTransactionsForProcess(process);
             }
             else
             {
@@ -161,7 +161,7 @@
                 }
 
                 // Transaction Manager Entry Point
-                this.tmFacade.UpdateTransactionsForProcess(process);
+                // this.tmFacade.UpdateTransactionsForProcess(process);
             }
 
             return process;

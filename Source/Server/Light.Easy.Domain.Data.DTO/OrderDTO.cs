@@ -56,6 +56,8 @@
 
     public class OrderDTO : OrderDocumentsDTO
     {
+        public string ProcessId { get; set; }
+
         public List<ArticleDTO> Articles { get; set; }
 
         public Guid AvailabilityId { get; set; }
@@ -80,7 +82,7 @@
         /// </summary>
         public string BrandId { get; set; }
 
-        [Required]
+        //[Required]
         public string Key { get; set; }
 
         public string RvnId { get; set; }
