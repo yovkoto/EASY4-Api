@@ -95,17 +95,17 @@
 
                 var securityCheckFailed = false;
 
-                var response = await this.api.RunLogAsync(new Easy.Domain.Common.Utils.NetRequest()
-                {
-                    Url = $"{context.Message.DsSettings.ExternalSignerUrl}/getIdentData/{context.Message.ExternalOderId}",
-                    Method = HttpMethod.Get,
-                    Headers = new Dictionary<string, string>() {
-                            { Security.Authorization, context.Message.DsSettings.AuthAttribute }
-                        }
-                });
-
                 if (context.Message.ShouldPerformSecurityCheck)
                 {
+                    var response = await this.api.RunLogAsync(new Easy.Domain.Common.Utils.NetRequest()
+                    {
+                        Url = $"{context.Message.DsSettings.ExternalSignerUrl}/getIdentData/{context.Message.ExternalOderId}",
+                        Method = HttpMethod.Get,
+                        Headers = new Dictionary<string, string>() {
+                            { Security.Authorization, context.Message.DsSettings.AuthAttribute }
+                        }
+                    });
+
                     if (response.IsSuccessStatusCode)
                     {
                         var responseJson = JsonConvert.DeserializeObject<GetIdentDataResponse>(response.Raw);
