@@ -1,23 +1,15 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing
 {
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
-    using Newtonsoft.Json;
     using System;
 
-    public class SRBSignalRMessage
+    public class SRBSignalRMessage : SRBDTOBase
     {
-        public string SRBChainId { get; set; }
-
         public string Token { get; set; }
-
-        public ERequestType Type { get; set; }
 
         public string ConnectionId { get; set; }
 
         public Guid WindowId { get; set; }
-
-        public string Data { get; set; }
 
         public string Url { get; set; }
 
@@ -38,7 +30,7 @@
                 ConnectionId = connectionId,
                 WindowId = windowId,
                 Url = incomingMessage.Url,
-                
+
                 Data = payload
             };
 
