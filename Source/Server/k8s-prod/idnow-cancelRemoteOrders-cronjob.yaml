@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: idnow-cancelOrders-cfg
+  name: idnowCancelOrders-cfg
 data:
   idnowCancelOrders.sh: |
     #!/bin/bash
@@ -15,10 +15,10 @@ data:
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: idnow-cancelOrders
+  name: idnowCancelOrders
   namespace: easy4
   labels:
-    k8s-app: idnow-cancelOrders
+    k8s-app: idnowCancelOrders
 spec:
   suspend: true
   schedule: "0 4 * * *"
@@ -26,19 +26,19 @@ spec:
     spec:
       template:
         metadata:
-          name: idnow-cancelOrders
+          name: idnowCancelOrders
           labels:
-            k8s-app: idnow-cancelOrders
+            k8s-app: idnowCancelOrders
         spec:
           restartPolicy: "Never"
           volumes:
-            - name: idnow-cancelOrders-cfg
+            - name: idnowCancelOrders-cfg
               configMap:
-                name: idnow-cancelOrders-cfg
+                name: idnowCancelOrders-cfg
           containers:
             - name: ingestor
               volumeMounts:
-                - name: idnow-cancelOrders-cfg
+                - name: idnowCancelOrders-cfg
                   mountPath: /scripts
               image: bitnami/minideb:latest
               env:
