@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: idnowCancelOrders-cfg
+  name: idnowcancelorders-cfg
 data:
-  idnowCancelOrders.sh: |
+  idnowcancelorders.sh: |
     #!/bin/bash
     apt update
     apt install curl -y
@@ -15,10 +15,10 @@ data:
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: idnowCancelOrders
+  name: idnowcancelorders
   namespace: easy4
   labels:
-    k8s-app: idnowCancelOrders
+    k8s-app: idnowcancelorders
 spec:
   suspend: true
   schedule: "0 4 * * *"
@@ -26,23 +26,23 @@ spec:
     spec:
       template:
         metadata:
-          name: idnowCancelOrders
+          name: idnowcancelorders
           labels:
-            k8s-app: idnowCancelOrders
+            k8s-app: idnowcancelorders
         spec:
           restartPolicy: "Never"
           volumes:
-            - name: idnowCancelOrders-cfg
+            - name: idnowcancelorders-cfg
               configMap:
-                name: idnowCancelOrders-cfg
+                name: idnowcancelorders-cfg
           containers:
             - name: ingestor
               volumeMounts:
-                - name: idnowCancelOrders-cfg
+                - name: idnowcancelorders-cfg
                   mountPath: /scripts
               image: bitnami/minideb:latest
               env:
                 - name: DEBIAN_FRONTEND
                   value: nonintercative
-              args: ["/bin/bash", "/scripts/idnowCancelOrders.sh"]
+              args: ["/bin/bash", "/scripts/idnowcancelorders.sh"]
       backoffLimit: 1
