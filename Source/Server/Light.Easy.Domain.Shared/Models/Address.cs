@@ -35,6 +35,12 @@
             set { this.Nre = value; }
         }
 
+        public string Supplement
+        {
+            get => this.Nre;
+            set => this.Nre = value;
+        }
+
         /// <summary>
         /// in address validate for cable / papi we cannot map the response recieved from the external cable service.
         /// </summary>
