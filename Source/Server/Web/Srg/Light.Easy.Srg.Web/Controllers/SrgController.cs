@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Srg.Web.Controllers
 {
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
     using Microsoft.AspNetCore.Mvc;
@@ -106,7 +105,7 @@
         [HttpPost]
         public async Task SRB(SRBPushModel pushModel)
         {
-            this.logger.LogInformation($"Relaying incomming SRB message to UI: {(SRBSignalRMessageBase)pushModel}");
+            this.logger.LogInformation($"Relaying incomming SRB message to UI: {pushModel.ToLogString()}");
 
             await HubProvider.SRBSender.RelayAsync(pushModel);
         }
