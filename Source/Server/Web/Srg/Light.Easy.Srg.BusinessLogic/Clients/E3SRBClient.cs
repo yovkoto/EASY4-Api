@@ -28,7 +28,7 @@
                 var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Easy3Local);
                 var url = NetPath.Combine(container.Url, "srb/srb");
 
-                this.logger.LogInformation($"Will relay to E3 {url}: {message.ToLogString()}");
+                this.logger.LogInformation($"Will relay to E3 {url}:\r\n{message.ToLogString()}");
 
                 var tokenHeader = $"Bearer {message.Token}";
 
