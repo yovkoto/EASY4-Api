@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs
 {
+    using System;
+
     public class ConnectionInfo
     {
-        public string UserIdentifier { get; set; }
+        public Guid WindowId { get; set; }
     }
 }

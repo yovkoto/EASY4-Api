@@ -1,8 +1,6 @@
-﻿using Light.Easy.Srg.Web.Hubs.Base;
-using Light.Easy.Srg.Web.Hubs.Gosho;
-using Light.Easy.Srg.Web.Hubs.Pesho;
-using Light.Easy.Srg.Web.Hubs.Receivers;
-using Light.Easy.Srg.Web.Hubs.Senders;
+﻿using Light.Easy.Srg.Web.Hubs.Availability;
+using Light.Easy.Srg.Web.Hubs.Base;
+using Light.Easy.Srg.Web.Hubs.SRB;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.SignalR;
@@ -16,8 +14,8 @@ namespace Light.Easy.Srg.Web.Hubs
     {
         private static Dictionary<string, HubInfo> hubInfos = new Dictionary<string, HubInfo>();
         private static Dictionary<Type, object> hubListenersToSenders = new Dictionary<Type, object>();
-        public static PeshoHubSender PeshoSender => GetSender<PeshoHubListener, PeshoHubSender>();
-        public static GoshoHubSender GoshoSender => GetSender<GoshoHubListener, GoshoHubSender>();
+        public static AvailabilityHubSender AvailabillitySender => GetSender<AvailabilityHubListener, AvailabilityHubSender>();
+        public static SRBHubSender SRBSender => GetSender<SRBHubListener, SRBHubSender>();
 
         private static THubSender GetSender<THubListener, THubSender>()
         {
@@ -47,8 +45,8 @@ namespace Light.Easy.Srg.Web.Hubs
 
         private static void DefineHubs()
         {
-            DefineHub<PeshoHubListener, PeshoHubSender>("/peshoHub");
-            DefineHub<GoshoHubListener, GoshoHubSender>("/goshoHub");
+            DefineHub<AvailabilityHubListener, AvailabilityHubSender>("/availabilityHub");
+            DefineHub<SRBHubListener, SRBHubSender>("/srbHub");
         }
 
         public static void OnConfigure(IApplicationBuilder app)
