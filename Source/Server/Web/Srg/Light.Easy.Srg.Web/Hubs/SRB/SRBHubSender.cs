@@ -5,7 +5,6 @@
     using Light.Easy.Srg.Web.Hubs.Base;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -48,7 +47,7 @@
 
             var outgoingMessage = pushModel.ToOutgoingMessage();
 
-            base.logger.LogInformation($"{cid.UniqueKey}: Relaying {requestType} \r\n {JsonConvert.SerializeObject(pushModel)} ");
+            base.logger.LogInformation($"{cid.UniqueKey}: Relaying {requestType}\r\n {pushModel.ToLogString()}");
 
             await base.SendMessage(cid, requestType, outgoingMessage);
         }

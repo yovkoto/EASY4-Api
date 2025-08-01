@@ -7,10 +7,6 @@
     {
         public string Token { get; set; }
 
-        public string ConnectionId { get; set; }
-
-        public Guid WindowId { get; set; }
-
         public string Url { get; set; }
 
         public static SRBSignalRMessage FromIncomingMessage(
