@@ -28,6 +28,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Support.Abstractions;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using System;
     using System.Linq;
     using System.Threading.Tasks;
@@ -549,7 +550,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<Domain.Model.Validation.Address> ValidateAddressAsync(OperationContext operation)
         {
-            IApiResponse<Domain.Model.Validation.Address> res = await this.brandApiService.RunAsync<Domain.Request.ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
+            var request = new ValidateAddressRequest(operation);
+
+            this.logger.LogInformation($"Will send an address validation request for otelo: {JsonConvert.SerializeObject(request)}");
+
+            IApiResponse<Domain.Model.Validation.Address> res = await this.brandApiService.RunAsync<Domain.Request.ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(request));
+
+            this.logger.LogInformation($"Received an address validationr response from otelo {JsonConvert.SerializeObject(res)}");
 
             return res.Data;
         }
