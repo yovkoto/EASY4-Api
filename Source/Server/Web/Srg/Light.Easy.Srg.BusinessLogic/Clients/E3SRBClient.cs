@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Srg.BusinessLogic.Abstractions;
+    using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;

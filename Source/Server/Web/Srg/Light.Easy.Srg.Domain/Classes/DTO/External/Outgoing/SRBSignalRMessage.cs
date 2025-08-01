@@ -1,21 +1,16 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing
 {
+    using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using System;
 
-    public class SRBSignalRMessage : SRBSignalRMessageBase
+    public class SRBSignalRMessage : SRBSignalRMessageWithDataBase
     {
         public string ConnectionId { get; set; }
 
         public Guid WindowId { get; set; }
 
         public string Token { get; set; }
-
-        public string Data
-        {
-            get => base.InternalData;
-            set => base.InternalData = value;
-        }
 
         public string Url { get; set; }
 
