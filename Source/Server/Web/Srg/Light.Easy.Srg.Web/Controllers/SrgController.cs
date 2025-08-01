@@ -105,7 +105,7 @@
         [HttpPost]
         public async Task SRB(SRBPushModel pushModel)
         {
-            this.logger.LogInformation($"Relaying incomming SRB message to UI: {pushModel.ToLogString()}");
+            this.logger.LogInformation($"Relaying incomming SRB message to UI:\r\n{pushModel.ToLogString()}");
 
             await HubProvider.SRBSender.RelayAsync(pushModel);
         }
