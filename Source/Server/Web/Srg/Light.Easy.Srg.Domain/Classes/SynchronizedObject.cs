@@ -5,7 +5,7 @@
 
     public class SynchronizedObject<T>
     {
-        private object lockObject;
+        private object lockObject = new object();
         private T container;
 
         public T Value
