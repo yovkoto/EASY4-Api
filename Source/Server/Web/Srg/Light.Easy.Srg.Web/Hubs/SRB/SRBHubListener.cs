@@ -8,7 +8,7 @@
     using System;
     using System.Threading.Tasks;
 
-    public class SRBHubListener : HubListenerBase
+    public class SRBHubListener : HubListenerBase<SRBStatisticsTracker, SRBStatistics>
     {
         private readonly IE3SRBClient e3SRBClient;
 
@@ -17,7 +17,7 @@
             this.e3SRBClient = e3SRBClient;
         }
 
-        public override async Task ProcessMessage(IncomingMessage message)
+        public override async Task ProcessMessageInner(IncomingMessage message)
         {
             var requestType = message.Type;
 
@@ -53,7 +53,9 @@
                                                                     connectionId: pseudoConnectionId
                                                                     );
 
-            await e3SRBClient.Relay(srbMessage);
+            await e3SRBClient.RelayDownstream(srbMessage);
+
+            HubProvider.SRBSender.StatisticsTracker.TotalRelayDownstreams.Increment();
         }
     }
 }

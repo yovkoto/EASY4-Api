@@ -8,12 +8,14 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public class SRBHubSender : HubSenderBase<SRBHubListener>
+    public class SRBHubSender : HubSenderBase<SRBHubListener, SRBStatisticsTracker, SRBStatistics>
     {
         private static object srbChainsLockObject = new object();
         private static Dictionary<string, string> srbChainIdsToWindowIds = new Dictionary<string, string>();
 
         public override string Name => "SRB";
+
+        public override SRBStatisticsTracker StatisticsTracker { get; } = new SRBStatisticsTracker();
 
         public SRBHubSender(
                                 IHubContext<SRBHubListener> hubContext,
@@ -37,7 +39,7 @@
             }
         }
 
-        public async Task RelayAsync(SRBPushModel pushModel)
+        public async Task RelayUpstream(SRBPushModel pushModel)
         {
             var chainId = pushModel.SRBChainId;
             var windowId = GetWindowIdForChain(chainId);
@@ -50,6 +52,20 @@
             base.logger.LogInformation($"{cid.UniqueKey}: Relaying {requestType}\r\n {pushModel.ToLogString()}");
 
             await base.SendMessage(cid, requestType, outgoingMessage);
+
+            this.StatisticsTracker.TotalRelayUpstreams.Increment();
+        }
+
+        public override object RenderStatistics(SRBStatistics statistics)
+        {
+            base.RenderStatistics(statistics);
+
+            lock (srbChainsLockObject)
+            {
+                statistics.CurrentChainsCount = srbChainIdsToWindowIds.Count;
+            }
+
+            return statistics;
         }
     };
 }

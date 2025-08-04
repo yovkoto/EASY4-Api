@@ -7,29 +7,46 @@
     using System;
     using System.Threading.Tasks;
 
-    public abstract class HubListenerBase : Hub
+    public abstract class HubListenerBase<TStatisticsTracker, TStatistics> : Hub
+        where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
+        where TStatistics : StatisticsBase
     {
-        protected readonly IHubSender Sender;
-        protected readonly ILogger<HubListenerBase> logger;
+        protected readonly IHubSender<TStatisticsTracker, TStatistics> Sender;
+        protected readonly ILogger<HubListenerBase<TStatisticsTracker, TStatistics>> logger;
 
-        public HubListenerBase(ILogger<HubListenerBase> logger)
+        public HubListenerBase(ILogger<HubListenerBase<TStatisticsTracker, TStatistics>> logger)
         {
-            Sender = HubProvider.GetSender(GetType());
+            Sender = HubProvider.GetSender<TStatisticsTracker, TStatistics>(GetType());
             this.logger = logger;
         }
 
-        public abstract Task ProcessMessage(IncomingMessage message);
+        public abstract Task ProcessMessageInner(IncomingMessage message);
 
-        public override Task OnConnectedAsync()
+        public async Task ProcessMessage(IncomingMessage message)
+        {
+            var communicationType = message.Type;
+
+            var statisticsTracker = this.Sender.StatisticsTracker;
+
+            statisticsTracker.Incoming.Increment(communicationType);
+            statisticsTracker.TotalIncomingCount.Increment();
+            statisticsTracker.TotalIncomingSize.Increment(message.Payload.Length);
+
+            await ProcessMessageInner(message);
+        }
+
+        public override async Task OnConnectedAsync()
         {
             var connId = Context.ConnectionId;
 
             this.logger.LogInformation($"Connection established by {connId}");
 
-            return base.OnConnectedAsync();
+            Sender.OnConnect();
+
+            await base.OnConnectedAsync();
         }
 
-        public override Task OnDisconnectedAsync(Exception exception)
+        public override async Task OnDisconnectedAsync(Exception exception)
         {
             var connId = Context.ConnectionId;
 
@@ -44,7 +61,7 @@
 
             Sender.OnDisconnect(connId);
 
-            return base.OnDisconnectedAsync(exception);
+            await base.OnDisconnectedAsync(exception);
         }
 
         public void Identify(IdenitifiactionRequest idenitifiactionRequest)

@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
+    using Light.Easy.Srg.Web.Hubs.SRB;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
@@ -91,12 +92,12 @@
         }
 
         [HttpGet]
-        public object GetStatus()
+        public object Statistics()
         {
             var result = new
             {
-                AvlState = HubProvider.AvailabillitySender.State(),
-                SRBState = HubProvider.SRBSender.State()
+                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
+                SRBState = HubProvider.SRBSender.RenderStatistics(new SRBStatistics())
             };
 
             return result;
@@ -107,7 +108,7 @@
         {
             this.logger.LogInformation($"Relaying incomming SRB message to UI:\r\n{pushModel.ToLogString()}");
 
-            await HubProvider.SRBSender.RelayAsync(pushModel);
+            await HubProvider.SRBSender.RelayUpstream(pushModel);
         }
     }
 }
