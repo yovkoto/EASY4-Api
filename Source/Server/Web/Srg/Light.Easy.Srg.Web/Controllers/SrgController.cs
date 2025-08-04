@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
-    using Light.Easy.Srg.Web.Hubs.Base;
     using Light.Easy.Srg.Web.Hubs.SRB;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -97,7 +96,7 @@
         {
             var result = new
             {
-                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new StatisticsBase()),
+                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
                 SRBState = HubProvider.SRBSender.RenderStatistics(new SRBStatistics())
             };
 

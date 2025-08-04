@@ -8,17 +8,14 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public class SRBHubSender : HubSenderBase<SRBHubListener>
+    public class SRBHubSender : HubSenderBase<SRBHubListener, SRBStatisticsTracker, SRBStatistics>
     {
         private static object srbChainsLockObject = new object();
         private static Dictionary<string, string> srbChainIdsToWindowIds = new Dictionary<string, string>();
 
         public override string Name => "SRB";
 
-        public override StatisticsTrackerBase StatisticsTracker { get; } = new SRBStatisticsTracker();
-
-        //TODO: Come up with generics-based approach.
-        public SRBStatisticsTracker StatsTracker => (SRBStatisticsTracker)StatisticsTracker;
+        public override SRBStatisticsTracker StatisticsTracker { get; } = new SRBStatisticsTracker();
 
         public SRBHubSender(
                                 IHubContext<SRBHubListener> hubContext,
@@ -56,21 +53,19 @@
 
             await base.SendMessage(cid, requestType, outgoingMessage);
 
-            this.StatsTracker.TotalRelayUpstreams.Mutate((x) => x + 1);
+            this.StatisticsTracker.TotalRelayUpstreams.Increment();
         }
 
-        public override object RenderStatistics(StatisticsBase statistics)
+        public override object RenderStatistics(SRBStatistics statistics)
         {
-            var srbStats = (SRBStatistics)statistics;
-
-            base.RenderStatistics(srbStats);
+            base.RenderStatistics(statistics);
 
             lock (srbChainsLockObject)
             {
-                srbStats.CurrentChainsCount = srbChainIdsToWindowIds.Count;
+                statistics.CurrentChainsCount = srbChainIdsToWindowIds.Count;
             }
 
-            return srbStats;
+            return statistics;
         }
     };
 }

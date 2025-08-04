@@ -11,8 +11,10 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public abstract class HubSenderBase<THub> : IHubSender
+    public abstract class HubSenderBase<THub, TStatisticsTracker, TStatistics> : IHubSender<TStatisticsTracker, TStatistics>
         where THub : Hub
+        where TStatistics : StatisticsBase
+        where TStatisticsTracker: StatisticsTrackerBase<TStatistics>
     {
         private Dictionary<string, string> WindowToConnectionIds = new Dictionary<string, string>();
         private Dictionary<string, string> ConnectionToWindowIds = new Dictionary<string, string>();
@@ -22,15 +24,15 @@
         private object communicationLockObject = new object();
         private object connectionLockObject = new object();
 
-        protected readonly ILogger<HubSenderBase<THub>> logger;
+        protected readonly ILogger<HubSenderBase<THub, TStatisticsTracker, TStatistics>> logger;
 
         public IHubContext<THub> HubContext { get; }
 
-        public abstract StatisticsTrackerBase StatisticsTracker { get; }
+        public abstract TStatisticsTracker StatisticsTracker { get; }
 
-        public abstract string Name { get; }
+        public abstract string Name { get; }   
 
-        public HubSenderBase(IHubContext<THub> hubContext, ILogger<HubSenderBase<THub>> logger)
+        public HubSenderBase(IHubContext<THub> hubContext, ILogger<HubSenderBase<THub, TStatisticsTracker, TStatistics>> logger)
         {
             HubContext = hubContext;
             this.logger = logger;
@@ -82,14 +84,14 @@
 
         public void OnConnect()
         {
-            this.StatisticsTracker.TotalConnections.Mutate((x) => x + 1);
+            this.StatisticsTracker.TotalConnections.Increment();
         }
 
         public void OnDisconnect(string connectionId)
         {
             this.RemoveConnection(connectionId);
 
-            this.StatisticsTracker.TotalDisconnects.Mutate((x) => x + 1);
+            this.StatisticsTracker.TotalDisconnects.Increment();
         }
 
         public void Identify(string windowId, string connectionId)
@@ -124,17 +126,9 @@
                                         async () => { await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message); }
                                       );
 
-            this.StatisticsTracker.Outgoing.Operate((x) =>
-            {
-                if (!x.ContainsKey(communicationType))
-                {
-                    x.Add(communicationType, 0);
-                }
-
-                x[communicationType]++;
-            });
-
-            this.StatisticsTracker.TotalOutgoingSize.Mutate((x) => x + (ulong)message.Data.Length);
+            this.StatisticsTracker.Outgoing.Increment(communicationType);
+            this.StatisticsTracker.TotalOutgoingCount.Increment();
+            this.StatisticsTracker.TotalOutgoingSize.Increment(message.Data.Length);
         }
 
         public void HandleAckReceived(CommunicationIdentifier commId)
@@ -153,7 +147,7 @@
                 commId.LogInformation(logger, "ACK1 (Received) from client.");
             });
 
-            this.StatisticsTracker.TotalACK1s.Mutate((x) => x + 1);
+            this.StatisticsTracker.TotalACK1s.Increment();
         }
 
         public void HandleAckSuccess(CommunicationIdentifier commId)
@@ -170,7 +164,7 @@
                 commId.LogInformation(logger, "ACK2 (Success) from client.");
             });
 
-            this.StatisticsTracker.TotalACK2s.Mutate((x) => x + 1);
+            this.StatisticsTracker.TotalACK2s.Increment();
         }
 
         public void HandleNackFailure(CommunicationIdentifier commId, Nack nack)
@@ -187,7 +181,7 @@
                 commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
             });
 
-            this.StatisticsTracker.TotalNacks.Mutate((x) => x + 1);
+            this.StatisticsTracker.TotalNacks.Increment();
         }
 
         public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, string data)
@@ -202,10 +196,10 @@
 
             await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message);
 
-            this.StatisticsTracker.TotalOutgoingCount.Mutate((x) => x + 1);
+            this.StatisticsTracker.TotalOutgoingCount.Increment();
         }
 
-        public virtual object RenderStatistics(StatisticsBase statistics)
+        public virtual object RenderStatistics(TStatistics statistics)
         {
             this.StatisticsTracker.LoadStatistics(statistics);
 

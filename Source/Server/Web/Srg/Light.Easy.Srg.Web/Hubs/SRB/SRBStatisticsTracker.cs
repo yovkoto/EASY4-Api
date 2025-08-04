@@ -3,20 +3,18 @@
     using Light.Easy.Srg.Domain.Classes;
     using Light.Easy.Srg.Web.Hubs.Base;
 
-    public class SRBStatisticsTracker : StatisticsTrackerBase
+    public class SRBStatisticsTracker : StatisticsTrackerBase<SRBStatistics>
     {
-        public SynchronizedObject<ulong> TotalRelayDownstreams { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalRelayUpstreams { get; set; } = new SynchronizedObject<ulong>();
+        public SynchronizedUlong TotalRelayDownstreams { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalRelayUpstreams { get; set; } = new SynchronizedUlong();
 
 
-        public override void LoadStatistics(StatisticsBase statistics)
+        public override void LoadStatistics(SRBStatistics statistics)
         {
-            var srbStats = (SRBStatistics)statistics;
-
             base.LoadStatistics(statistics);
 
-            srbStats.TotalRelayDownstreams = TotalRelayDownstreams.Value;
-            srbStats.TotalRelayUpstreams = TotalRelayUpstreams.Value;
+            statistics.TotalRelayDownstreams = TotalRelayDownstreams.Value;
+            statistics.TotalRelayUpstreams = TotalRelayUpstreams.Value;
         }
     }
 }
