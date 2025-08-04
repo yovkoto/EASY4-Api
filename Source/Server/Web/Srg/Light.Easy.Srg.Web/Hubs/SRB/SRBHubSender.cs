@@ -15,6 +15,11 @@
 
         public override string Name => "SRB";
 
+        public override StatisticsTrackerBase StatisticsTracker { get; } = new SRBStatisticsTracker();
+
+        //TODO: Come up with generics-based approach.
+        public SRBStatisticsTracker StatsTracker => (SRBStatisticsTracker)StatisticsTracker;
+
         public SRBHubSender(
                                 IHubContext<SRBHubListener> hubContext,
                                 ILogger<SRBHubSender> logger
@@ -37,7 +42,7 @@
             }
         }
 
-        public async Task RelayAsync(SRBPushModel pushModel)
+        public async Task RelayUpstream(SRBPushModel pushModel)
         {
             var chainId = pushModel.SRBChainId;
             var windowId = GetWindowIdForChain(chainId);
@@ -50,6 +55,22 @@
             base.logger.LogInformation($"{cid.UniqueKey}: Relaying {requestType}\r\n {pushModel.ToLogString()}");
 
             await base.SendMessage(cid, requestType, outgoingMessage);
+
+            this.StatsTracker.TotalRelayUpstreams.Mutate((x) => x + 1);
+        }
+
+        public override object RenderStatistics(StatisticsBase statistics)
+        {
+            var srbStats = (SRBStatistics)statistics;
+
+            base.RenderStatistics(srbStats);
+
+            lock (srbChainsLockObject)
+            {
+                srbStats.CurrentChainsCount = srbChainIdsToWindowIds.Count;
+            }
+
+            return srbStats;
         }
     };
 }

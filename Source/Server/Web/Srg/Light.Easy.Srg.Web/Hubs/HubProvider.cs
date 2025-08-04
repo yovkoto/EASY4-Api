@@ -1,15 +1,15 @@
-﻿using Light.Easy.Srg.Web.Hubs.Availability;
-using Light.Easy.Srg.Web.Hubs.Base;
-using Light.Easy.Srg.Web.Hubs.SRB;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-
-namespace Light.Easy.Srg.Web.Hubs
+﻿namespace Light.Easy.Srg.Web.Hubs
 {
+    using Light.Easy.Srg.Web.Hubs.Availability;
+    using Light.Easy.Srg.Web.Hubs.Base;
+    using Light.Easy.Srg.Web.Hubs.SRB;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Routing;
+    using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.DependencyInjection;
+    using System;
+    using System.Collections.Generic;
+
     public static class HubProvider
     {
         private static Dictionary<string, HubInfo> hubInfos = new Dictionary<string, HubInfo>();

@@ -21,7 +21,7 @@
             this.logger = logger;
         }
 
-        public async Task Relay(SRBSignalRMessage message)
+        public async Task RelayDownstream(SRBSignalRMessage message)
         {
             try
             {

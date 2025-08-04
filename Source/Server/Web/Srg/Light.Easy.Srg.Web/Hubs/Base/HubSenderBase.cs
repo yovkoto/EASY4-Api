@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
-
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
@@ -19,15 +18,15 @@
         private Dictionary<string, string> ConnectionToWindowIds = new Dictionary<string, string>();
 
         private Dictionary<string, OutgoingMessageState> Communication = new Dictionary<string, OutgoingMessageState>();
-        private List<Nack> Nacks = new List<Nack>();
 
-        private object nacksLockObject = new object();
         private object communicationLockObject = new object();
         private object connectionLockObject = new object();
 
         protected readonly ILogger<HubSenderBase<THub>> logger;
 
         public IHubContext<THub> HubContext { get; }
+
+        public abstract StatisticsTrackerBase StatisticsTracker { get; }
 
         public abstract string Name { get; }
 
@@ -81,9 +80,16 @@
             });
         }
 
+        public void OnConnect()
+        {
+            this.StatisticsTracker.TotalConnections.Mutate((x) => x + 1);
+        }
+
         public void OnDisconnect(string connectionId)
         {
             this.RemoveConnection(connectionId);
+
+            this.StatisticsTracker.TotalDisconnects.Mutate((x) => x - 1);
         }
 
         public void Identify(string windowId, string connectionId)
@@ -109,16 +115,6 @@
             }
         }
 
-        public async Task SendMessageAsync(CommunicationIdentifier commId, string clientMethodName, OutgoingMessage message)
-        {
-            var connectionId = this.GetConnectionId(commId.WindowId);
-
-            await EnqueueCommunication(
-                                        commId,
-                                        async () => { await HubContext.Clients.Client(connectionId).SendAsync(clientMethodName, message); }
-                                       );
-        }
-
         public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
         {
             var connectionId = this.GetConnectionId(commId.WindowId);
@@ -127,6 +123,18 @@
                                         commId,
                                         async () => { await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message); }
                                       );
+
+            this.StatisticsTracker.Outgoing.Operate((x) =>
+            {
+                if (!x.ContainsKey(communicationType))
+                {
+                    x.Add(communicationType, 0);
+                }
+
+                x[communicationType]++;
+            });
+
+            this.StatisticsTracker.TotalOutgoingSize.Mutate((x) => x + (ulong)message.Data.Length);
         }
 
         public void HandleAckReceived(CommunicationIdentifier commId)
@@ -144,6 +152,8 @@
 
                 commId.LogInformation(logger, "ACK1 (Received) from client.");
             });
+
+            this.StatisticsTracker.TotalACK1s.Mutate((x) => x + 1);
         }
 
         public void HandleAckSuccess(CommunicationIdentifier commId)
@@ -159,6 +169,8 @@
 
                 commId.LogInformation(logger, "ACK2 (Success) from client.");
             });
+
+            this.StatisticsTracker.TotalACK2s.Mutate((x) => x + 1);
         }
 
         public void HandleNackFailure(CommunicationIdentifier commId, Nack nack)
@@ -175,10 +187,7 @@
                 commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
             });
 
-            lock (nacksLockObject)
-            {
-                this.Nacks.Add(nack);
-            }
+            this.StatisticsTracker.TotalNacks.Mutate((x) => x + 1);
         }
 
         public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, string data)
@@ -192,22 +201,26 @@
             };
 
             await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message);
+
+            this.StatisticsTracker.TotalOutgoingCount.Mutate((x) => x + 1);
         }
 
-        public object State()
+        public virtual object RenderStatistics(StatisticsBase statistics)
         {
-            lock (nacksLockObject)
+            this.StatisticsTracker.LoadStatistics(statistics);
+
+            lock (this.connectionLockObject)
             {
-                lock (connectionLockObject)
-                {
-                    return JsonConvert.SerializeObject(
-                        new
-                        {
-                            Connections = this.ConnectionToWindowIds,
-                            NACKS = this.Nacks
-                        });
-                }
+                statistics.CurrentConnections = this.ConnectionToWindowIds.Count;
+                statistics.CurrentWindows = this.WindowToConnectionIds.Count;
             }
+
+            lock (this.communicationLockObject)
+            {
+                statistics.CurrentCommunication = this.Communication.Count;
+            }
+
+            return statistics;
         }
     }
 }

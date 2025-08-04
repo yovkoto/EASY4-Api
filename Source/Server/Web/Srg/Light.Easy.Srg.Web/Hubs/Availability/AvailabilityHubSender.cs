@@ -8,8 +8,10 @@
     {
         public override string Name => "Availability";
 
+        public override StatisticsTrackerBase StatisticsTracker { get; } = new StatisticsTrackerBase();
+
         public AvailabilityHubSender(
-                                        IHubContext<AvailabilityHubListener> hubContext, 
+                                        IHubContext<AvailabilityHubListener> hubContext,
                                         ILogger<AvailabilityHubSender> logger
                                     ) : base(hubContext, logger)
         { }
