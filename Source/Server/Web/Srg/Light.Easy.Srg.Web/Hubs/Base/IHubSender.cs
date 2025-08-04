@@ -5,10 +5,13 @@
 
     public interface IHubSender
     {
+        StatisticsTrackerBase StatisticsTracker { get; }
+
         string GetConnectionId(string windowId);
 
         string GetWindowId(string connectionId);
 
+        void OnConnect();
         void OnDisconnect(string connectionId);
 
         void Identify(string windowId, string connectionId);
@@ -18,5 +21,7 @@
         void HandleAckSuccess(CommunicationIdentifier commId);
 
         void HandleNackFailure(CommunicationIdentifier commId, Nack nack);
+
+        object RenderStatistics(StatisticsBase statistics);
     }
 }

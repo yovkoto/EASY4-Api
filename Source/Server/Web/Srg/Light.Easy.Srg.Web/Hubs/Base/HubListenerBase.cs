@@ -18,18 +18,38 @@
             this.logger = logger;
         }
 
-        public abstract Task ProcessMessage(IncomingMessage message);
+        public abstract Task ProcessMessageInner(IncomingMessage message);
 
-        public override Task OnConnectedAsync()
+        public async Task ProcessMessage(IncomingMessage message)
+        {
+            var communicationType = message.Type;
+
+
+            this.Sender.StatisticsTracker.Incoming.Operate((x) =>
+            {
+                if (!x.ContainsKey(communicationType))
+                {
+                    x.Add(communicationType, 0);
+                }
+
+                x[communicationType]++;
+            });
+
+            await ProcessMessageInner(message);
+        }
+
+        public override async Task OnConnectedAsync()
         {
             var connId = Context.ConnectionId;
 
             this.logger.LogInformation($"Connection established by {connId}");
 
-            return base.OnConnectedAsync();
+            Sender.OnConnect();
+
+            await base.OnConnectedAsync();
         }
 
-        public override Task OnDisconnectedAsync(Exception exception)
+        public override async Task OnDisconnectedAsync(Exception exception)
         {
             var connId = Context.ConnectionId;
 
@@ -44,7 +64,7 @@
 
             Sender.OnDisconnect(connId);
 
-            return base.OnDisconnectedAsync(exception);
+            await base.OnDisconnectedAsync(exception);
         }
 
         public void Identify(IdenitifiactionRequest idenitifiactionRequest)
