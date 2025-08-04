@@ -35,8 +35,11 @@
             statistics.TotalDisconnects = TotalDisconnects.Value;
             statistics.TotalReconnects = TotalReconnects.Value;
 
+            statistics.Incoming = Incoming.CloneDictionary<string, ulong>();
             statistics.TotalIncomingCount = TotalIncomingCount.Value;
             statistics.TotalIncomingSize = TotalIncomingSize.Value;
+
+            statistics.Outgoing = Outgoing.CloneDictionary<string, ulong>();
             statistics.TotalOutgoingCount = TotalOutgoingCount.Value;
             statistics.TotalOutgoingSize = TotalOutgoingSize.Value;
 

@@ -89,7 +89,7 @@
         {
             this.RemoveConnection(connectionId);
 
-            this.StatisticsTracker.TotalDisconnects.Mutate((x) => x - 1);
+            this.StatisticsTracker.TotalDisconnects.Mutate((x) => x + 1);
         }
 
         public void Identify(string windowId, string connectionId)

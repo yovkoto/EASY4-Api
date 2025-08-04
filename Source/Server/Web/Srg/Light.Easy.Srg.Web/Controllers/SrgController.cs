@@ -93,7 +93,7 @@
         }
 
         [HttpGet]
-        public object GetStatus()
+        public object Statistics()
         {
             var result = new
             {
