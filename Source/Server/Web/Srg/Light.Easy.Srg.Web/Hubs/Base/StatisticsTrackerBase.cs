@@ -2,44 +2,43 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes;
-    using System.Collections.Generic;
 
-    public class StatisticsTrackerBase
+    public class StatisticsTrackerBase<TStatistics>
+        where TStatistics : StatisticsBase
     {
-        public SynchronizedObject<ulong> TotalConnections { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalDisconnects { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalReconnects { get; set; } = new SynchronizedObject<ulong>();
+        public SynchronizedUlong TotalConnections { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalDisconnects { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalReconnects { get; set; } = new SynchronizedUlong();
 
-        public SynchronizedObject<Dictionary<ERequestType, ulong>> Incoming = new SynchronizedObject<Dictionary<ERequestType, ulong>>();
-        public SynchronizedObject<ulong> TotalIncomingCount { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalIncomingSize { get; set; } = new SynchronizedObject<ulong>();
 
-        public SynchronizedObject<Dictionary<ERequestType, ulong>> Outgoing = new SynchronizedObject<Dictionary<ERequestType, ulong>>();
-        public SynchronizedObject<ulong> TotalOutgoingCount { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalOutgoingSize { get; set; } = new SynchronizedObject<ulong>();
+        public CounterDictionary<ERequestType> Incoming = new CounterDictionary<ERequestType>();
+        public SynchronizedUlong TotalIncomingCount { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalIncomingSize { get; set; } = new SynchronizedUlong();
 
-        public SynchronizedObject<ulong> TotalACK1s { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalACK2s { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalNacks { get; set; } = new SynchronizedObject<ulong>();
-        public SynchronizedObject<ulong> TotalAck1Retries { get; set; } = new SynchronizedObject<ulong>();
+
+        public CounterDictionary<ERequestType> Outgoing = new CounterDictionary<ERequestType>();
+        public SynchronizedUlong TotalOutgoingCount { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalOutgoingSize { get; set; } = new SynchronizedUlong();
+
+        public SynchronizedUlong TotalACK1s { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalACK2s { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalNacks { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalAck1Retries { get; set; } = new SynchronizedUlong();
 
         public StatisticsTrackerBase()
-        {
-            this.Incoming.Mutate((x) => new Dictionary<ERequestType, ulong>());
-            this.Outgoing.Mutate((x) => new Dictionary<ERequestType, ulong>());
-        }
+        { }
 
-        public virtual void LoadStatistics(StatisticsBase statistics)
+        public virtual void LoadStatistics(TStatistics statistics)
         {
             statistics.TotalConnections = TotalConnections.Value;
             statistics.TotalDisconnects = TotalDisconnects.Value;
             statistics.TotalReconnects = TotalReconnects.Value;
 
-            statistics.Incoming = Incoming.CloneDictionary<string, ulong>();
+            statistics.Incoming = Incoming.ToStatisticsDictionary();
             statistics.TotalIncomingCount = TotalIncomingCount.Value;
             statistics.TotalIncomingSize = TotalIncomingSize.Value;
 
-            statistics.Outgoing = Outgoing.CloneDictionary<string, ulong>();
+            statistics.Outgoing = Outgoing.ToStatisticsDictionary();
             statistics.TotalOutgoingCount = TotalOutgoingCount.Value;
             statistics.TotalOutgoingSize = TotalOutgoingSize.Value;
 

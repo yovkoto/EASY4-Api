@@ -1,13 +1,12 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes
 {
     using System;
-    using System.Collections.Generic;
     using System.Runtime.CompilerServices;
 
     public class SynchronizedObject<T>
     {
-        private object lockObject = new object();
-        private T container;
+        protected object lockObject = new object();
+        protected T container;
 
         public T Value
         {
@@ -57,23 +56,5 @@
             }
         }
 
-        public Dictionary<K, V> CloneDictionary<K, V>()
-        {
-            var result = new Dictionary<K, V>();
-
-            Operate((x) =>
-            {
-                var asDictionary = x as Dictionary<K, V>;
-                if (asDictionary != null)
-                {
-                    foreach (var pair in asDictionary)
-                    {
-                        result[pair.Key] = pair.Value;
-                    }
-                }
-            });
-
-            return result;
-        }
     }
 }

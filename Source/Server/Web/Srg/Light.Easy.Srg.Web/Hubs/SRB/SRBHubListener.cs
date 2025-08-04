@@ -8,7 +8,7 @@
     using System;
     using System.Threading.Tasks;
 
-    public class SRBHubListener : HubListenerBase
+    public class SRBHubListener : HubListenerBase<SRBStatisticsTracker, SRBStatistics>
     {
         private readonly IE3SRBClient e3SRBClient;
 
@@ -55,7 +55,7 @@
 
             await e3SRBClient.RelayDownstream(srbMessage);
 
-            HubProvider.SRBSender.StatsTracker.TotalRelayDownstreams.Mutate((x) => x + 1);
+            HubProvider.SRBSender.StatisticsTracker.TotalRelayDownstreams.Increment();
         }
     }
 }

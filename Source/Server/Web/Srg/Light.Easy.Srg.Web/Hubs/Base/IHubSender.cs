@@ -3,9 +3,11 @@
     using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
 
-    public interface IHubSender
+    public interface IHubSender<TStatisticsTracker, TStatistics>
+        where TStatistics: StatisticsBase
+        where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
     {
-        StatisticsTrackerBase StatisticsTracker { get; }
+        TStatisticsTracker StatisticsTracker { get; }
 
         string GetConnectionId(string windowId);
 
@@ -22,6 +24,6 @@
 
         void HandleNackFailure(CommunicationIdentifier commId, Nack nack);
 
-        object RenderStatistics(StatisticsBase statistics);
+        object RenderStatistics(TStatistics statistics);
     }
 }

@@ -7,14 +7,16 @@
     using System;
     using System.Threading.Tasks;
 
-    public abstract class HubListenerBase : Hub
+    public abstract class HubListenerBase<TStatisticsTracker, TStatistics> : Hub
+        where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
+        where TStatistics : StatisticsBase
     {
-        protected readonly IHubSender Sender;
-        protected readonly ILogger<HubListenerBase> logger;
+        protected readonly IHubSender<TStatisticsTracker, TStatistics> Sender;
+        protected readonly ILogger<HubListenerBase<TStatisticsTracker, TStatistics>> logger;
 
-        public HubListenerBase(ILogger<HubListenerBase> logger)
+        public HubListenerBase(ILogger<HubListenerBase<TStatisticsTracker, TStatistics>> logger)
         {
-            Sender = HubProvider.GetSender(GetType());
+            Sender = HubProvider.GetSender<TStatisticsTracker, TStatistics>(GetType());
             this.logger = logger;
         }
 
@@ -26,17 +28,9 @@
 
             var statisticsTracker = this.Sender.StatisticsTracker;
 
-            statisticsTracker.Incoming.Operate((x) =>
-            {
-                if (!x.ContainsKey(communicationType))
-                {
-                    x.Add(communicationType, 0);
-                }
-
-                x[communicationType]++;
-            });
-
-            statisticsTracker.TotalIncomingSize.Mutate((x) => x + (ulong)message.Payload.Length);
+            statisticsTracker.Incoming.Increment(communicationType);
+            statisticsTracker.TotalIncomingCount.Increment();
+            statisticsTracker.TotalIncomingSize.Increment(message.Payload.Length);
 
             await ProcessMessageInner(message);
         }
