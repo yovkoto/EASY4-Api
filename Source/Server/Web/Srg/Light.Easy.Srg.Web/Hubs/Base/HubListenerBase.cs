@@ -24,8 +24,9 @@
         {
             var communicationType = message.Type;
 
+            var statisticsTracker = this.Sender.StatisticsTracker;
 
-            this.Sender.StatisticsTracker.Incoming.Operate((x) =>
+            statisticsTracker.Incoming.Operate((x) =>
             {
                 if (!x.ContainsKey(communicationType))
                 {
@@ -34,6 +35,8 @@
 
                 x[communicationType]++;
             });
+
+            statisticsTracker.TotalIncomingSize.Mutate((x) => x + (ulong)message.Payload.Length);
 
             await ProcessMessageInner(message);
         }
