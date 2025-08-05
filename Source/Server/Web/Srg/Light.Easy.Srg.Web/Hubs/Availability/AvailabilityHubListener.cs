@@ -3,16 +3,17 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs.Base;
+    using Light.Easy.Srg.Web.Hubs.SRB;
     using Microsoft.Extensions.Logging;
     using System.IO;
     using System.Threading.Tasks;
 
-    public class AvailabilityHubListener : HubListenerBase
+    public class AvailabilityHubListener : HubListenerBase<AvailabilityStatisticsTracker, AvailabilityStatistics>
     {
         public AvailabilityHubListener(ILogger<AvailabilityHubListener> logger) : base(logger)
         { }
 
-        public override async Task ProcessMessage(IncomingMessage request)
+        public override async Task ProcessMessageInner(IncomingMessage request)
         {
             var requestType = request.Type;
 

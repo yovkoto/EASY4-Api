@@ -1,30 +1,34 @@
-﻿using Light.Easy.Srg.Web.Hubs.Availability;
-using Light.Easy.Srg.Web.Hubs.Base;
-using Light.Easy.Srg.Web.Hubs.SRB;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-
-namespace Light.Easy.Srg.Web.Hubs
+﻿namespace Light.Easy.Srg.Web.Hubs
 {
+    using Light.Easy.Srg.Web.Hubs.Availability;
+    using Light.Easy.Srg.Web.Hubs.Base;
+    using Light.Easy.Srg.Web.Hubs.SRB;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Routing;
+    using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.DependencyInjection;
+    using System;
+    using System.Collections.Generic;
+
     public static class HubProvider
     {
         private static Dictionary<string, HubInfo> hubInfos = new Dictionary<string, HubInfo>();
         private static Dictionary<Type, object> hubListenersToSenders = new Dictionary<Type, object>();
-        public static AvailabilityHubSender AvailabillitySender => GetSender<AvailabilityHubListener, AvailabilityHubSender>();
-        public static SRBHubSender SRBSender => GetSender<SRBHubListener, SRBHubSender>();
+        public static AvailabilityHubSender AvailabillitySender => GetSender<AvailabilityHubListener, AvailabilityHubSender, AvailabilityStatisticsTracker, AvailabilityStatistics>();
+        public static SRBHubSender SRBSender => GetSender<SRBHubListener, SRBHubSender, SRBStatisticsTracker, SRBStatistics>();
 
-        private static THubSender GetSender<THubListener, THubSender>()
+        private static THubSender GetSender<THubListener, THubSender, TStatisticsTracker, TStatistics>()
+                        where TStatistics : StatisticsBase
+            where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
         {
-            return (THubSender)GetSender(typeof(THubListener));
+            return (THubSender)GetSender<TStatisticsTracker, TStatistics>(typeof(THubListener));
         }
 
-        public static IHubSender GetSender(Type hubListenerType)
+        public static IHubSender<TStatisticsTracker, TStatistics> GetSender<TStatisticsTracker, TStatistics>(Type hubListenerType)
+            where TStatistics : StatisticsBase
+            where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
         {
-            return (IHubSender)hubListenersToSenders[hubListenerType];
+            return (IHubSender<TStatisticsTracker, TStatistics>)hubListenersToSenders[hubListenerType];
         }
 
         private static void DefineHub<THubListener, THubSender>(string url)
