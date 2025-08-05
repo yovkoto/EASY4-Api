@@ -467,8 +467,6 @@
                     Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
                 };
 
-                await this.bus.Publish<IAddDocumentToOrder>(document);
-
                 op.Model = document;
 
                 if (context.Reaction != null)
