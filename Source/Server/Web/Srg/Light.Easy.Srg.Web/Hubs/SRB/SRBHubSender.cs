@@ -6,6 +6,8 @@
     using Light.Easy.Srg.Web.Hubs.Base;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using System.Net.NetworkInformation;
     using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
 
@@ -50,13 +52,20 @@
             await base.SendMessage(cid, requestType, outgoingMessage);
 
             this.StatisticsTracker.TotalRelayUpstreams.Increment();
+
+            //For now, the chain is request->response, should be able to be purged directly (we're not expecting a second response for the same chain)
+            srbChainIdsToWindowIds.Remove(chainId);
         }
 
         public override void Purge()
         {
+            this.logger.LogInformation($"Pre-purge statistics:\r\n{JsonConvert.SerializeObject(this.RenderStatistics(new SRBStatistics()))}");
+
             base.Purge();
 
             srbChainIdsToWindowIds.Clear();
+
+            this.logger.LogInformation($"Purge done:\r\n{JsonConvert.SerializeObject(this.RenderStatistics(new SRBStatistics()))}");
         }
 
         public override object RenderStatistics(SRBStatistics statistics)
