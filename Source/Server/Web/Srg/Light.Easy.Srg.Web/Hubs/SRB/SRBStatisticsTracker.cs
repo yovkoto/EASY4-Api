@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.SRB
 {
-    using Light.Easy.Srg.Domain.Classes;
+    using Light.Easy.Srg.Domain.Classes.ThreadSafe;
     using Light.Easy.Srg.Web.Hubs.Base;
 
     public class SRBStatisticsTracker : StatisticsTrackerBase<SRBStatistics>

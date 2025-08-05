@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Srg.Domain.Classes
+﻿namespace Light.Easy.Srg.Domain.Classes.ThreadSafe
 {
     using System.Runtime.CompilerServices;
 
