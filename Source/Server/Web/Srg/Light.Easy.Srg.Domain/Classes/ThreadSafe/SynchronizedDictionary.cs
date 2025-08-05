@@ -62,7 +62,7 @@
             lock (lockObject)
             {
                 var keys = container
-                                        .Where(x => x.Equals(value))
+                                        .Where(x => x.Value.Equals(value))
                                         .Select(x => x.Key)
                                         .ToArray();
 
