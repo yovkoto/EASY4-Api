@@ -14,6 +14,7 @@
         string GetWindowId(string connectionId);
 
         void OnConnect();
+
         void OnDisconnect(string connectionId);
 
         void Identify(string windowId, string connectionId);

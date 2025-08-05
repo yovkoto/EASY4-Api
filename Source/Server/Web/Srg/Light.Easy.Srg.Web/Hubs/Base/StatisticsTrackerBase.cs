@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Srg.Domain.Classes;
+    using Light.Easy.Srg.Domain.Classes.ThreadSafe;
 
     public class StatisticsTrackerBase<TStatistics>
         where TStatistics : StatisticsBase

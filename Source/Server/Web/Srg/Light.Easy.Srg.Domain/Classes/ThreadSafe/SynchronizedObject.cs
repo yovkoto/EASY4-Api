@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Srg.Domain.Classes
+﻿namespace Light.Easy.Srg.Domain.Classes.ThreadSafe
 {
     using System;
     using System.Runtime.CompilerServices;
@@ -25,6 +25,15 @@
                 {
                     container = value;
                 }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Operate(Action action)
+        {
+            lock (lockObject)
+            {
+                action();
             }
         }
 
