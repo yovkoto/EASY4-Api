@@ -102,5 +102,11 @@
                 services.AddSingleton(wrapperType);
             };
         }
+
+        public static void Purge()
+        {
+            AvailabillitySender.Purge();
+            SRBSender.Purge();
+        }
     }
 }

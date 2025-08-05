@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Srg.Web.Controllers
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
     using Light.Easy.Srg.Web.Hubs.SRB;
@@ -91,7 +93,16 @@
             return result;
         }
 
+        [HttpPost]
+        public async Task SRB(SRBPushModel pushModel)
+        {
+            this.logger.LogInformation($"Relaying incomming SRB message to UI:\r\n{pushModel.ToLogString()}");
+
+            await HubProvider.SRBSender.RelayUpstream(pushModel);
+        }
+
         [HttpGet]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public object Statistics()
         {
             var result = new
@@ -104,11 +115,26 @@
         }
 
         [HttpPost]
-        public async Task SRB(SRBPushModel pushModel)
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public object Purge()
         {
-            this.logger.LogInformation($"Relaying incomming SRB message to UI:\r\n{pushModel.ToLogString()}");
+            var prePurge = new
+            {
+                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
+                SRBState = HubProvider.SRBSender.RenderStatistics(new SRBStatistics())
+            };
 
-            await HubProvider.SRBSender.RelayUpstream(pushModel);
+            HubProvider.Purge();
+
+            var postPurge = new
+            {
+                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
+                SRBState = HubProvider.SRBSender.RenderStatistics(new SRBStatistics())
+            };
+
+            var result = new { prePurge, postPurge };
+
+            return result;
         }
     }
 }
