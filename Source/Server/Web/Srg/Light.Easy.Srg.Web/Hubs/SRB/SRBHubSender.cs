@@ -2,16 +2,16 @@
 {
     using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
+    using Light.Easy.Srg.Domain.Classes.ThreadSafe;
     using Light.Easy.Srg.Web.Hubs.Base;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
+    using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
 
     public class SRBHubSender : HubSenderBase<SRBHubListener, SRBStatisticsTracker, SRBStatistics>
     {
-        private static object srbChainsLockObject = new object();
-        private static Dictionary<string, string> srbChainIdsToWindowIds = new Dictionary<string, string>();
+        private static SynchronizedStringMap srbChainIdsToWindowIds = new SynchronizedStringMap();
 
         public override string Name => "SRB";
 
@@ -23,20 +23,16 @@
                             ) : base(hubContext, logger)
         { }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static string GetWindowIdForChain(string chainId)
         {
-            lock (srbChainsLockObject)
-            {
-                return srbChainIdsToWindowIds[chainId];
-            }
+            return srbChainIdsToWindowIds[chainId];
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void DefineSRBChain(string srbChainId, string windowId)
         {
-            lock (srbChainsLockObject)
-            {
-                srbChainIdsToWindowIds[srbChainId] = windowId;
-            }
+            srbChainIdsToWindowIds[srbChainId] = windowId;
         }
 
         public async Task RelayUpstream(SRBPushModel pushModel)
@@ -56,14 +52,17 @@
             this.StatisticsTracker.TotalRelayUpstreams.Increment();
         }
 
+        public override void Purge()
+        {
+            base.Purge();
+
+            srbChainIdsToWindowIds.Clear();
+        }
+
         public override object RenderStatistics(SRBStatistics statistics)
         {
             base.RenderStatistics(statistics);
-
-            lock (srbChainsLockObject)
-            {
-                statistics.CurrentChainsCount = srbChainIdsToWindowIds.Count;
-            }
+            statistics.CurrentChainsCount = srbChainIdsToWindowIds.Count;
 
             return statistics;
         }
