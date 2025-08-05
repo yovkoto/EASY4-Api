@@ -14,7 +14,7 @@
 
     public abstract class HubSenderBase<THub, TStatisticsTracker, TStatistics> : IHubSender<TStatisticsTracker, TStatistics>
         where THub : Hub
-        where TStatistics : StatisticsBase
+        where TStatistics : StatisticsBase, new()
         where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
     {
         private SynchronizedStringMap WindowToConnectionIds = new SynchronizedStringMap();
@@ -163,6 +163,7 @@
 
         public virtual object RenderStatistics(TStatistics statistics)
         {
+
             this.StatisticsTracker.LoadStatistics(statistics);
 
             statistics.CurrentConnections = this.ConnectionToWindowIds.Count;

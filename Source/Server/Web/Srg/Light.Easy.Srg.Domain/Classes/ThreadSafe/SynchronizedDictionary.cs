@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.ThreadSafe
 {
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Runtime.CompilerServices;
@@ -38,7 +37,7 @@
             };
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool ContainsUnsafe(TKey key)
         {
             return container.ContainsKey(key);
@@ -62,9 +61,9 @@
             lock (lockObject)
             {
                 var keys = container
-                                        .Where(x => x.Value.Equals(value))
-                                        .Select(x => x.Key)
-                                        .ToArray();
+                                    .Where(x => x.Value.Equals(value))
+                                    .Select(x => x.Key)
+                                    .ToArray();
 
                 if (keys.Any())
                 {
@@ -85,7 +84,7 @@
             }
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue Retrieve(TKey key)
         {
             lock (lockObject)
@@ -94,7 +93,7 @@
             }
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue RetrieveOrDefault(TKey key)
         {
             lock (lockObject)
@@ -108,7 +107,7 @@
             return default;
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear()
         {
             lock (lockObject)
