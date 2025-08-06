@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs
 {
-    using Light.Easy.Srg.Domain.Classes.Config;
+    using Light.Easy.Srg.Domain.Classes.Configuration;
     using Light.Easy.Srg.Web.Hubs.Availability;
     using Light.Easy.Srg.Web.Hubs.Base;
     using Light.Easy.Srg.Web.Hubs.SRB;
@@ -11,7 +11,6 @@
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
-    using System.IO;
     using System.Threading;
     using System.Threading.Tasks;
 
@@ -122,21 +121,17 @@
                 var wrapperType = pair.Value.HubSenderType;
                 services.AddSingleton(wrapperType);
             };
+        }
 
-            try
-            {
-                var jsonCFG = File.ReadAllText(Path.Combine("Data", "SRGConfig.json"));
+        public static void ApplyConfig(SRGConfiguration configuration)
+        {
+            Configuration = configuration;
 
-                Configuration = JsonConvert.DeserializeObject<SRGConfiguration>(jsonCFG);
-            }
-            catch (Exception ex)
-            {
-                Serilog.Log.Error(ex, "Didn't load config, will use default (all disabled)");
-                Configuration = new SRGConfiguration();
-            }
+            statisticsLogIntervalMiliseconds = Configuration.Backend.StatisticsLogIntervalMinutes * 1000 * 60;
+        }
 
-            statisticsLogIntervalMiliseconds = Configuration.StatisticsLogIntervalMinutes * 1000 * 60;
-
+        public static void StartBackgroundTasks()
+        {
             Task.Run(() =>
             {
                 while (true)
