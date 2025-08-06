@@ -128,6 +128,8 @@
             Configuration = configuration;
 
             statisticsLogIntervalMiliseconds = Configuration.Backend.StatisticsLogIntervalMinutes * 1000 * 60;
+
+            StartBackgroundTasks();
         }
 
         public static void StartBackgroundTasks()
