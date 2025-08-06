@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Attributes;
-    using Light.Easy.Srg.Domain.Classes.Config;
+    using Light.Easy.Srg.Domain.Classes.Configuration;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
     using Microsoft.AspNetCore.Mvc;
@@ -126,9 +126,17 @@
         }
 
         [HttpGet]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public SRGConfiguration Config()
         {
             return HubProvider.Configuration;
+        }
+
+        [HttpGet]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public UISettings UICFG()
+        {
+            return HubProvider.Configuration.UI;
         }
     }
 }
