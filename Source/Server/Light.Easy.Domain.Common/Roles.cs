@@ -13,6 +13,7 @@
         public const string CancellationManager = "Stornofreigabe";
         public const string UserManager = "XTND_Nutzerverwaltung";
         public const string ProductOrder = "XTND_Produktbestellung";
+        public const string TemoShopManager = "XTND_TemoShopManager";
 
         public const string E3User = "E3_User";
         public const string VBtool = "VBtool";
@@ -21,7 +22,7 @@
 
         public static List<string> SelectableRoles = new List<string>
         {
-            UserManager, E3User, ProductOrder
+            UserManager, E3User, ProductOrder, TemoShopManager
         };
 
         public static class Temo
