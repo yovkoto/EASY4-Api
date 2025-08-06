@@ -2,6 +2,7 @@
 {
     using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Security;
@@ -414,6 +415,8 @@
 
                     if (tariffTips.RankedResults != null)
                     {
+                        logger.LogInformation($"Nba for {model.Msisdn}: {string.Join(Defaults.DefaultListSeparator, tariffTips.RankedResults.Select(x => x.NBAOfferID).ToList())}");
+
                         foreach (var result in tariffTips.RankedResults)
                         {
                             if (!string.IsNullOrEmpty(result.OriginAccount.SubscriptionID) && MsisdnHelper.ToGermanMsisdn(result.OriginAccount.SubscriptionID) != MsisdnHelper.ToGermanMsisdn(model.Msisdn))
@@ -505,13 +508,17 @@
                                 else
                                 {
                                     productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
-                                    var product = this.containerCache.Products?.FirstOrDefault(x => x.Id == productSub.Id);
+
+                                    var product = this.containerCache.Products.FirstOrDefault(x => x.Id == productSub.Id);
+
                                     if (product == null)
                                     {
                                         continue;
                                     }
 
-                                    var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.Hardware.OsfKey == productSub.Sub && HardwareCacheHelper.GetHardwareCacheId(x) == product.BrandId);
+                                    //var x = this.containerCache.Hardware.Where(x => x.CombinedKey.Contains("H30")).ToList();
+                                    var brid = this.containerCache.Brands.Where(x => x.Id == product.BrandId).FirstOrDefault();
+                                    var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.Hardware.OsfKey == productSub.Sub && HardwareCacheHelper.GetHardwareCacheBrandKey(x) == brid.KeyBrand);
 
                                     if (hardware == null)
                                     {
