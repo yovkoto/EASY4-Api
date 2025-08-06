@@ -5,7 +5,7 @@ namespace Light.Easy.Srg.Web.Hubs
     public class HubInfo
     {
         public string Url { get; set; }
-        public Type HubType { get; set; }
-        public Type HubWrapperType { get; set; }
+        public Type HubListenerType { get; set; }
+        public Type HubSenderType { get; set; }
     }
 }
