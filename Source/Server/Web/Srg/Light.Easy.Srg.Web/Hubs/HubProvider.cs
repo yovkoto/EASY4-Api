@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs
 {
+    using Light.Easy.Srg.Domain.Classes.Configuration;
     using Light.Easy.Srg.Web.Hubs.Availability;
     using Light.Easy.Srg.Web.Hubs.Base;
     using Light.Easy.Srg.Web.Hubs.SRB;
@@ -7,41 +8,34 @@
     using Microsoft.AspNetCore.Routing;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.DependencyInjection;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     public static class HubProvider
     {
+        private static int statisticsLogIntervalMiliseconds;
+
         private static Dictionary<string, HubInfo> hubInfos = new Dictionary<string, HubInfo>();
         private static Dictionary<Type, object> hubListenersToSenders = new Dictionary<Type, object>();
-        public static AvailabilityHubSender AvailabillitySender => GetSender<AvailabilityHubListener, AvailabilityHubSender, AvailabilityStatisticsTracker, AvailabilityStatistics>();
-        public static SRBHubSender SRBSender => GetSender<SRBHubListener, SRBHubSender, SRBStatisticsTracker, SRBStatistics>();
+        public static AvailabilityHubSender AvailabillitySender => GetSender<AvailabilityHubListener, AvailabilityHubSender>();
+        public static SRBHubSender SRBSender => GetSender<SRBHubListener, SRBHubSender>();
 
-        private static THubSender GetSender<THubListener, THubSender, TStatisticsTracker, TStatistics>()
-                        where TStatistics : StatisticsBase
-            where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
-        {
-            return (THubSender)GetSender<TStatisticsTracker, TStatistics>(typeof(THubListener));
-        }
-
-        public static IHubSender<TStatisticsTracker, TStatistics> GetSender<TStatisticsTracker, TStatistics>(Type hubListenerType)
-            where TStatistics : StatisticsBase
-            where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
-        {
-            return (IHubSender<TStatisticsTracker, TStatistics>)hubListenersToSenders[hubListenerType];
-        }
+        public static SRGConfiguration Configuration { get; private set; }
 
         private static void DefineHub<THubListener, THubSender>(string url)
             where THubListener : Hub
         {
-            var hubType = typeof(THubListener);
-            var wrapperType = typeof(THubSender);
+            var listenerType = typeof(THubListener);
+            var senderType = typeof(THubSender);
 
             var info = new HubInfo()
             {
                 Url = url,
-                HubType = hubType,
-                HubWrapperType = wrapperType
+                HubListenerType = listenerType,
+                HubSenderType = senderType
             };
 
             hubInfos.Add(url, info);
@@ -51,6 +45,32 @@
         {
             DefineHub<AvailabilityHubListener, AvailabilityHubSender>("/availabilityHub");
             DefineHub<SRBHubListener, SRBHubSender>("/srbHub");
+        }
+
+        private static void ForeachSender(Action<IHubSenderBase> action)
+        {
+            foreach (var pair in hubListenersToSenders)
+            {
+                var sender = (IHubSenderBase)pair.Value;
+                action(sender);
+            }
+        }
+
+        public static THubSender GetSender<THubListener, THubSender>()
+        {
+            return (THubSender)GetSender(typeof(THubListener));
+        }
+
+        public static IHubSenderBase GetSender(Type hubListenerType)
+        {
+            return (IHubSenderBase)hubListenersToSenders[hubListenerType];
+        }
+
+        public static IHubSender<TStatisticsTracker, TStatistics> GetSender<TStatisticsTracker, TStatistics>(Type hubListenerType)
+            where TStatistics : StatisticsBase
+            where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
+        {
+            return (IHubSender<TStatisticsTracker, TStatistics>)hubListenersToSenders[hubListenerType];
         }
 
         public static void OnConfigure(IApplicationBuilder app)
@@ -69,8 +89,8 @@
                     var info = pair.Value;
 
                     var url = info.Url;
-                    var hubType = info.HubType;
-                    var wrapperType = info.HubWrapperType;
+                    var hubType = info.HubListenerType;
+                    var wrapperType = info.HubSenderType;
 
                     //Get the hub wrapper instance
                     var singleton = app.ApplicationServices.GetService(wrapperType);
@@ -98,15 +118,46 @@
 
             foreach (var pair in hubInfos)
             {
-                var wrapperType = pair.Value.HubWrapperType;
+                var wrapperType = pair.Value.HubSenderType;
                 services.AddSingleton(wrapperType);
             };
         }
 
+        public static void ApplyConfig(SRGConfiguration configuration)
+        {
+            Configuration = configuration;
+
+            statisticsLogIntervalMiliseconds = Configuration.Backend.StatisticsLogIntervalMinutes * 1000 * 60;
+
+            StartBackgroundTasks();
+        }
+
+        public static void StartBackgroundTasks()
+        {
+            Task.Run(() =>
+            {
+                while (true)
+                {
+                    Thread.Sleep(statisticsLogIntervalMiliseconds);
+                    Serilog.Log.Information($"[SRG STATS] @ {DateTime.Now}:\r\n{JsonConvert.SerializeObject(RenderStatistics())}");
+                }
+            });
+        }
+
+        public static object RenderStatistics()
+        {
+            var result = new
+            {
+                AvlState = AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
+                SRBState = SRBSender.RenderStatistics(new SRBStatistics())
+            };
+
+            return result;
+        }
+
         public static void Purge()
         {
-            AvailabillitySender.Purge();
-            SRBSender.Purge();
+            ForeachSender((x) => x.Purge());
         }
     }
 }

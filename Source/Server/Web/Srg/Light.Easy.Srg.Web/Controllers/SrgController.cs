@@ -3,9 +3,9 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Attributes;
+    using Light.Easy.Srg.Domain.Classes.Configuration;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Web.Hubs;
-    using Light.Easy.Srg.Web.Hubs.SRB;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
@@ -105,11 +105,7 @@
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public object Statistics()
         {
-            var result = new
-            {
-                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
-                SRBState = HubProvider.SRBSender.RenderStatistics(new SRBStatistics())
-            };
+            var result = HubProvider.RenderStatistics();
 
             return result;
         }
@@ -118,23 +114,28 @@
         [AuthorizeRoles(Roles.PortalAdministrator)]
         public object Purge()
         {
-            var prePurge = new
-            {
-                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
-                SRBState = HubProvider.SRBSender.RenderStatistics(new SRBStatistics())
-            };
+            var prePurge = HubProvider.RenderStatistics();
 
             HubProvider.Purge();
 
-            var postPurge = new
-            {
-                AvlState = HubProvider.AvailabillitySender.RenderStatistics(new AvailabilityStatistics()),
-                SRBState = HubProvider.SRBSender.RenderStatistics(new SRBStatistics())
-            };
+            var postPurge = HubProvider.RenderStatistics();
 
             var result = new { prePurge, postPurge };
 
             return result;
+        }
+
+        [HttpGet]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public SRGConfiguration Config()
+        {
+            return HubProvider.Configuration;
+        }
+
+        [HttpGet]
+        public UISettings UICFG()
+        {
+            return HubProvider.Configuration.UI;
         }
     }
 }

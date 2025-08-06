@@ -7,6 +7,8 @@
     {
         T GetObject<T>(string key);
 
+        Task<bool> ExistAsync(string key);
+
         Task<T> GetObjectAsync<T>(string key);
 
         Task<T> GetObjectAsync<T>(ICacheable item);
