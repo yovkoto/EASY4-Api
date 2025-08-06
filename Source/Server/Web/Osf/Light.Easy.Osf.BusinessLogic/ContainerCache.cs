@@ -35,6 +35,8 @@
 
         public HashSet<ProductDTO> Products { get; set; }
 
+        public HashSet<BrandDTO> Brands { get; set; }
+
         public HashSet<HardwareGroupedByKeyAndBrand> Hardware { get; set; }
 
         public HashSet<OptionDTO> Options { get; set; }
@@ -47,7 +49,7 @@
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null || c.OptionMaps == null || c.Rvn == null)
+            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null || c.OptionMaps == null || c.Rvn == null || c.Brands == null)
             {
                 this.LoadData();
             }
@@ -59,6 +61,7 @@
                 this.Options = c.Options;
                 this.Products = c.Products;
                 this.Rvn = c.Rvn;
+                this.Brands = c.Brands;
             }
         }
 
@@ -90,6 +93,19 @@
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
                     this.OptionMaps = JsonConvert.DeserializeObject<HashSet<ProductHardwareOption>>(res.Raw);
+                }
+
+
+                res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = NetPath.Combine(epm.Url, "brand/list"),
+                    Headers = EasyPrincipal.GetAuthorization(EasyPrincipal.GetSystem())
+                });
+
+                if (res.StatusCode == HttpStatusCode.OK)
+                {
+                    this.Brands = JsonConvert.DeserializeObject<HashSet<BrandDTO>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()
