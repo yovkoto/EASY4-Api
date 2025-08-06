@@ -510,19 +510,27 @@
 
                                     if (product == null)
                                     {
+                                        this.logger.LogInformation($"g.p. continued on product check");
                                         continue;
                                     }
+
+                                    this.logger.LogInformation($"g.p. temp hardware-> {string.Join(';', this.containerCache.Products.Select(x => x.Id).ToList())}");
+
                                     var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.Hardware.OsfKey == productSub.Sub && HardwareCacheHelper.GetHardwareCacheId(x) == product.BrandId);
 
                                     if (hardware == null)
                                     {
+                                        this.logger.LogInformation($"g.p. continued on hardware check");
                                         continue;
                                     }
+
+                                    this.logger.LogInformation($"g.p. temp phMap-> {string.Join(';', this.containerCache.Products.Select(x => x.Id).ToList())}");
 
                                     var phMap = this.containerCache.OptionMaps.FirstOrDefault(x => x.ProductKey == productSub.Id && x.HardwareKey == productSub.Sub);
 
                                     if (phMap == null)
                                     {
+                                        this.logger.LogInformation($"g.p. continued on phMap check");
                                         continue;
                                     }
                                 }
