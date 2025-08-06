@@ -118,6 +118,9 @@
                         {
                             results[container.Key ?? container.Url!] = dto;
                         }
+
+                        this._logger.LogInformation($"dto: {dto.ToString()}");
+                        this._logger.LogInformation($"container url: {container.Url}");
                     }
                     catch (Exception ex)
                     {
