@@ -1,0 +1,9 @@
+﻿{
+    "statisticsLogIntervalMinutes": 15,
+    "SRBConfiguration": {
+        "enabled": true,
+        "routedRequestTypes": [
+            "checkAvailability"
+        ]
+    }
+}
