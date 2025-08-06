@@ -505,6 +505,7 @@
                                 else
                                 {
                                     productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
+                                    this.logger.LogInformation($"g.p. temp -> {string.Join(';', this.containerCache.Products.Select(x => x.Id).ToList())}");
                                     var product = this.containerCache.Products?.FirstOrDefault(x => x.Id == productSub.Id);
 
                                     if (product == null)
