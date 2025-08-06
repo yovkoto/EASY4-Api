@@ -506,11 +506,11 @@
                                 {
                                     productSub = VodafoneProductSub.Parse(vvlData.TariffOption);
                                     var product = this.containerCache.Products?.FirstOrDefault(x => x.Id == productSub.Id);
-
                                     if (product == null)
                                     {
                                         continue;
                                     }
+
                                     var hardware = this.containerCache.Hardware.FirstOrDefault(x => x.Hardware.OsfKey == productSub.Sub && HardwareCacheHelper.GetHardwareCacheId(x) == product.BrandId);
 
                                     if (hardware == null)
