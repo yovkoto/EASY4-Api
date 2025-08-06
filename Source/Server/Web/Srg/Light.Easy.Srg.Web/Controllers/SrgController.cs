@@ -133,7 +133,6 @@
         }
 
         [HttpGet]
-        [AuthorizeRoles(Roles.PortalAdministrator)]
         public UISettings UICFG()
         {
             return HubProvider.Configuration.UI;
