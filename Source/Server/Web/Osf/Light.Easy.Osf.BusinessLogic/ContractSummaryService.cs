@@ -82,7 +82,7 @@
             this.bus = bus;
             this.contractSummaryRepository = contractSummaryRepository;
 
-            if (ContractSummaryService.containerCache == null)
+            if (ContractSummaryService.containerCache == null || ContainerCache.NeedReloadAsync(cache).GetAwaiter().GetResult())
             {
                 ContractSummaryService.containerCache = new ContainerCache(this.cache);
             }
