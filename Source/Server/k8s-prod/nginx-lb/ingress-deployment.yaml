@@ -1535,83 +1535,6 @@ metadata:
   name: load
 spec:
   rules:
-    - host: grafana.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: prometheus-grafana
-                port:
-                  number: 80
-
-    - host: kibana.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: kibana-logging
-                port:
-                  number: 5601
-
-    - host: bo.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: bo-service
-                port:
-                  name: web
-
-    - host: easy4-sso.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-sso
-                port:
-                  name: web
-
-    - host: osf.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-osf
-                port:
-                  name: web
-
-    - host: gate.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-gateway
-                port:
-                  name: web
-
-    - host: epos.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-epos
-                port:
-                  name: web
-
     - host: epm.vf-easy.de
       http:
         paths:
@@ -1620,17 +1543,6 @@ spec:
             backend:
               service:
                 name: easy4-epm
-                port:
-                  name: web
-
-    - host: am.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-am
                 port:
                   name: web
 
@@ -1645,6 +1557,39 @@ spec:
                 port:
                   name: web
 
+    - host: gate.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-gateway
+                port:
+                  name: web
+
+    - host: osf.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-osf
+                port:
+                  name: web
+
+    - host: log.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-log
+                port:
+                  name: web
+
     - host: cable.vf-easy.de
       http:
         paths:
@@ -1656,14 +1601,25 @@ spec:
                 port:
                   name: web
 
-    - host: base.vf-easy.de
+    - host: am.vf-easy.de
       http:
         paths:
           - path: "/"
             pathType: Prefix
             backend:
               service:
-                name: temo-web
+                name: easy4-am
+                port:
+                  name: web
+
+    - host: epos.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-epos
                 port:
                   name: web
 
@@ -1686,17 +1642,6 @@ spec:
             backend:
               service:
                 name: easy4-io
-                port:
-                  name: web
-
-    - host: log.vf-easy.de
-      http:
-        paths:
-          - path: "/"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-log
                 port:
                   name: web
 
@@ -1755,6 +1700,39 @@ spec:
                 port:
                   name: web
 
+    - host: grafana.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: prometheus-grafana
+                port:
+                  number: 80
+
+    - host: kibana.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: kibana-logging
+                port:
+                  number: 5601
+
+    - host: easy4-sso.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-sso
+                port:
+                  name: web
+
     - host: cv.vf-easy.de
       http:
         paths:
@@ -1763,6 +1741,28 @@ spec:
             backend:
               service:
                 name: cus-service
+                port:
+                  name: web
+
+    - host: bo.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: bo-service
+                port:
+                  name: web
+
+    - host: base.vf-easy.de
+      http:
+        paths:
+          - path: "/"
+            pathType: Prefix
+            backend:
+              service:
+                name: temo-web
                 port:
                   name: web
 
