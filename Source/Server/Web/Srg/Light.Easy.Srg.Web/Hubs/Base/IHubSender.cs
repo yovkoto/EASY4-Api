@@ -5,6 +5,8 @@
         where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
     {
         TStatisticsTracker StatisticsTracker { get; }
+
+        bool HasConnectionId(string connectionId);
         object RenderStatistics(TStatistics statistics);
     }
 }

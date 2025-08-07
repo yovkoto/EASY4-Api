@@ -5,6 +5,7 @@
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Logging;
     using System;
+    using System.Runtime.CompilerServices;
     using System.Threading.Tasks;
 
     public abstract class HubListenerBase<TStatisticsTracker, TStatistics> : Hub
@@ -18,6 +19,37 @@
         {
             Sender = HubProvider.GetSender<TStatisticsTracker, TStatistics>(GetType());
             this.logger = logger;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void HandleDisconnectWithException(string connectionId, Exception exception)
+        {
+            var statisticsTracker = Sender.StatisticsTracker;
+
+            if (
+                    exception is OperationCanceledException ocex
+                    && ocex.Message.StartsWith("Client hasn't sent a message/ping within the configured ClientTimeoutInterval")
+               )
+            {
+                //Is it a ghost disconnect?
+                var isKnownConnection = Sender.HasConnectionId(connectionId);
+                
+                if (isKnownConnection)
+                {
+                    statisticsTracker.TotalRealInactivityDisconnects.Increment();
+                    this.logger.LogWarning($"REAL inactivity disconnect by {connectionId}");
+                }
+                else
+                {
+                    statisticsTracker.TotalGhostInactivityDisconnects.Increment();
+                    this.logger.LogInformation($"Ghost inactivity disconnet by {connectionId}");                    
+                }
+
+                return;
+            }
+
+            statisticsTracker.TotalOtherDisconnectsWithException.Increment();
+            this.logger.LogError(exception, $"{connectionId} Disconnect with exception occured");
         }
 
         public abstract Task ProcessMessageInner(IncomingMessage message);
@@ -52,7 +84,7 @@
 
             if (exception != null)
             {
-                this.logger.LogError(exception, $"{connId} Disconnect with exception occured");
+                HandleDisconnectWithException(connId, exception);
             }
             else
             {
