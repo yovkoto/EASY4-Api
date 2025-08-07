@@ -1,50 +1,184 @@
-﻿using Microsoft.AspNetCore.SignalR;
-using System.Collections.Generic;
-
-namespace Light.Easy.Srg.Web.Hubs.Base
+﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
-    public class HubSenderBase<THub> : IHubSender
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Srg.Domain.Classes.DTO;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
+    using Light.Easy.Srg.Domain.Classes.ThreadSafe;
+    using Microsoft.AspNetCore.SignalR;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using System;
+    using System.Runtime.CompilerServices;
+    using System.Threading.Tasks;
+
+    public abstract class HubSenderBase<THub, TStatisticsTracker, TStatistics> : IHubSender<TStatisticsTracker, TStatistics>
         where THub : Hub
+        where TStatistics : StatisticsBase, new()
+        where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
     {
-        private object lockObject = new object();
+        private SynchronizedStringMap WindowToConnectionIds = new SynchronizedStringMap();
+        private SynchronizedStringMap ConnectionToWindowIds = new SynchronizedStringMap();
 
-        private Dictionary<string, ConnectionInfo> connections { get; } = new Dictionary<string, ConnectionInfo>();
+        private SynchronizedDictionary<string, OutgoingMessageState> Communication = new SynchronizedDictionary<string, OutgoingMessageState>();
 
-        public Dictionary<string, ConnectionInfo> Connections
-        {
-            get
-            {
-                lock (lockObject)
-                {
-                    return connections;
-                }
-            }
-        }
+        protected readonly ILogger<HubSenderBase<THub, TStatisticsTracker, TStatistics>> logger;
 
         public IHubContext<THub> HubContext { get; }
 
-        public HubSenderBase(IHubContext<THub> hubContext)
+        public abstract TStatisticsTracker StatisticsTracker { get; }
+
+        public abstract string Name { get; }
+
+        public HubSenderBase(IHubContext<THub> hubContext, ILogger<HubSenderBase<THub, TStatisticsTracker, TStatistics>> logger)
         {
             HubContext = hubContext;
+            this.logger = logger;
         }
 
-        public void OnConnect(string connectionId, ConnectionInfo dto)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void SetConnection(string windowId, string connectionId)
         {
-            lock (lockObject)
+            WindowToConnectionIds[windowId] = connectionId;
+            ConnectionToWindowIds[connectionId] = windowId;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void RemoveConnection(string connectionId)
+        {
+            ConnectionToWindowIds.Remove(connectionId);
+            WindowToConnectionIds.RemoveByValue(connectionId);
+        }
+
+        private async Task EnqueueCommunication(CommunicationIdentifier commId, Action sendAction)
+        {
+            var comm = new OutgoingMessageState()
             {
-                connections.Add(connectionId, dto);
-            }
+                SendAction = sendAction
+            };
+
+            this.Communication.Set(commId.UniqueKey, comm);
+
+            await Task.Run(sendAction);
+        }
+
+        public void OnConnect()
+        {
+            this.StatisticsTracker.TotalConnections.Increment();
         }
 
         public void OnDisconnect(string connectionId)
         {
-            lock (lockObject)
+            this.RemoveConnection(connectionId);
+
+            this.StatisticsTracker.TotalDisconnects.Increment();
+        }
+
+        public void Identify(string windowId, string connectionId)
+        {
+            this.logger.LogInformation($"{windowId} identified itself as {connectionId}.");
+
+            this.SetConnection(windowId, connectionId);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public string GetConnectionId(string windowId) => WindowToConnectionIds[windowId];
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public string GetWindowId(string connectionId) => ConnectionToWindowIds[connectionId];
+
+        public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
+        {
+            var connectionId = this.GetConnectionId(commId.WindowId);
+
+            await EnqueueCommunication(commId,
+                                        async () =>
+                                        {
+                                            await HubContext
+                                                    .Clients
+                                                    .Client(connectionId)
+                                                    .SendAsync("HandleMessage", communicationType, message);
+                                        });
+
+            this.StatisticsTracker.Outgoing.Increment(communicationType);
+            this.StatisticsTracker.TotalOutgoingCount.Increment();
+            this.StatisticsTracker.TotalOutgoingSize.Increment(message.Data.Length);
+        }
+
+        public void HandleAckReceived(CommunicationIdentifier commId)
+        {
+            var key = commId.UniqueKey;
+
+            this.Communication.Operate(() =>
             {
-                if (connections.ContainsKey(connectionId))
+                if (this.Communication.ContainsUnsafe(key))
                 {
-                    connections.Remove(connectionId);
+                    var comm = this.Communication[key];
+
+                    comm.HasAckReceived = true;
                 }
-            }
+            });
+
+            commId.LogInformation(logger, "ACK1 (Received) from client.");
+
+            this.StatisticsTracker.TotalACK1s.Increment();
+        }
+
+        public void HandleAckSuccess(CommunicationIdentifier commId)
+        {
+            var key = commId.UniqueKey;
+
+            this.Communication.Remove(key);
+
+            commId.LogInformation(logger, "ACK2 (Success) from client.");
+
+            this.StatisticsTracker.TotalACK2s.Increment();
+        }
+
+        public void HandleNackFailure(CommunicationIdentifier commId, Nack nack)
+        {
+            var key = commId.UniqueKey;
+
+            this.Communication.Remove(key);
+
+            commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
+
+            this.StatisticsTracker.TotalNacks.Increment();
+        }
+
+        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, string data)
+        {
+            var connectionId = this.GetConnectionId(windowId);
+
+            var message = new OutgoingMessage()
+            {
+                CommunicationChainId = communicationChainId,
+                Data = data
+            };
+
+            await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message);
+
+            this.StatisticsTracker.TotalOutgoingCount.Increment();
+        }
+
+        public virtual object RenderStatistics(TStatistics statistics)
+        {
+
+            this.StatisticsTracker.LoadStatistics(statistics);
+
+            statistics.CurrentConnections = this.ConnectionToWindowIds.Count;
+            statistics.CurrentWindows = this.WindowToConnectionIds.Count;
+
+            statistics.CurrentCommunication = this.Communication.Count;
+
+            return statistics;
+        }
+
+        public virtual void Purge()
+        {
+            ConnectionToWindowIds.Clear();
+            WindowToConnectionIds.Clear();
+            Communication.Clear();
         }
     }
 }

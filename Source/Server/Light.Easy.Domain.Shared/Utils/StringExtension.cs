@@ -52,7 +52,7 @@
 
         public static string TransformForwardSlashes(this string value)
         {
-            return value.Replace('/', '\u2215');
+            return value?.Replace('/', '\u2215');
         }
     }
 }

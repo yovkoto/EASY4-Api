@@ -4,6 +4,7 @@ using Light.Easy.Booking.DataAccess;
 using Light.Easy.Booking.DataAccess.Abstractions;
 using Light.Easy.Brand.Abstractions;
 using Light.Easy.Brand.BusinessLogic;
+using Light.Easy.Domain.Shared.Models.Auth;
 using Light.Easy.Domain.Web;
 using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Srg.BusinessLogic;
@@ -15,6 +16,10 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using NPOI.OpenXml4Net.OPC;
+using System.IO;
+using System;
+using Light.Easy.Srg.Domain.Classes.Configuration;
 
 public class Startup : EasyStartupBase
 {
@@ -23,11 +28,36 @@ public class Startup : EasyStartupBase
     {
     }
 
+    private SRGConfiguration ReadOwnConfigSection()
+    {
+        var result = new SRGConfiguration();
+        const string configSectionPath = "Easy:SRG";
+
+        try
+        {
+            result = configuration.GetSection(configSectionPath).Get<SRGConfiguration>();
+
+            if (result == null)
+            {
+                Serilog.Log.Error($"Config reading failure: {configSectionPath} => Didn't load config, section is null - will use default (all disabled)");
+            }
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error(ex, $"Config reading failure: {configSectionPath} => Exception occurred while attempting to load config, will use default (all disabled)");
+        }
+
+        return result;
+    }
+
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
         ConfigureBase(app, env);
 
         HubProvider.OnConfigure(app);
+
+        var ownConfig = ReadOwnConfigSection();
+        HubProvider.ApplyConfig(ownConfig);
     }
 
     public void ConfigureServices(IServiceCollection services)
@@ -36,7 +66,7 @@ public class Startup : EasyStartupBase
 
         services.AddScoped<ISrgService, SrgService>();
 
-        services.AddScoped<IBrandContainerService, SampleExternalServiceClient>();
+        services.AddScoped<IE3SRBClient, E3SRBClient>();
 
         services.AddScoped<IBrandApiService, BrandApiService>();
         services.AddScoped<IStoreWebService, StoreWebService>();
