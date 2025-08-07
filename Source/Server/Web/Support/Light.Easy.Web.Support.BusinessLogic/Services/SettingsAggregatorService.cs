@@ -1,5 +1,15 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Services
 {
+    using System;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Net.Http.Json;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.GlobalConfigSettings;
     using Light.Easy.Web.Support.Abstractions;
@@ -9,15 +19,6 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
-    using System;
-    using System.Collections.Concurrent;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net.Http;
-    using System.Net.Http.Json;
-    using System.Threading;
-    using System.Threading.Tasks;
 
     public class SettingsAggregatorService : ISettingsAggregatorService
     {
@@ -40,7 +41,7 @@
             string? values)
         {
             var containerFilters = this.ParseContainerFilters(containers);
-            var containersList = this.GetContainersFromSharedFile();
+            var containersList = this.GetContainersFromConfiguration();
 
             if (!containersList.Any())
             {
@@ -68,41 +69,20 @@
                 .ToHashSet();
         }
 
-        private List<ContainerSettings> GetContainersFromSharedFile()
+        private List<EasyContainer> GetContainersFromConfiguration()
         {
-            var directoryPath = Path.GetFullPath("../../shared/");
-            var file = Directory
-                .GetFiles(directoryPath, "*.json")
-                .FirstOrDefault(f => Path.GetFileName(f)
-                    .Contains("Containers", StringComparison.OrdinalIgnoreCase));
+            var containers = ContainerContext.Current.Configuration?.Global?.Containers;
 
-            if (file == null)
+            if (containers == null || containers.Count == 0)
             {
-                throw new FileNotFoundException("No Containers*.json file found in /shared.");
+                this._logger.LogWarning("No containers found in ContainerContext.Current.Configuration.Global.Containers.");
+                return new List<EasyContainer>();
             }
 
-            try
-            {
-                var json = File.ReadAllText(file);
-                var jObject = JObject.Parse(json);
-                var section = jObject.SelectToken("Easy.Global.Containers");
-
-                if (section == null)
-                {
-                    this._logger.LogError("Section 'Easy:Global:Containers' not found in shared JSON file.");
-                    return new List<ContainerSettings>();
-                }
-
-                return section.ToObject<List<ContainerSettings>>() ?? new List<ContainerSettings>();
-            }
-            catch (Exception ex)
-            {
-                this._logger.LogError(ex, "Failed to read containers from shared configuration file.");
-                return new List<ContainerSettings>();
-            }
+            return containers;
         }
 
-        private List<ContainerSettings> ApplyContainerFilter(List<ContainerSettings> containers, HashSet<string>? filters)
+        private List<EasyContainer> ApplyContainerFilter(List<EasyContainer> containers, HashSet<string>? filters)
         {
             if (filters == null)
             {
@@ -114,7 +94,7 @@
                 .ToList();
         }
 
-        private async Task<Dictionary<string, AppSettingsDTO>> FetchAppSettingsFromContainers(List<ContainerSettings> containers)
+        private async Task<Dictionary<string, AppSettingsDTO>> FetchAppSettingsFromContainers(List<EasyContainer> containers)
         {
             var client = this._httpClientFactory.CreateClient();
 
@@ -162,7 +142,6 @@
             return results.ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
         }
 
-
         private List<string>? ParseListFromQuery(string? input)
         {
             return !string.IsNullOrWhiteSpace(input)
@@ -193,6 +172,7 @@
                             .Where(kv => sectionFilters.Any(prefix => kv.Key.Contains(prefix, StringComparison.OrdinalIgnoreCase)))
                             .ToDictionary(kv => kv.Key, kv => kv.Value);
                     }
+
                     if (valueFilters is { Count: > 0 })
                     {
                         flat = flat
@@ -200,6 +180,7 @@
                                 kv.Value.Contains(val, StringComparison.OrdinalIgnoreCase)))
                             .ToDictionary(kv => kv.Key, kv => kv.Value);
                     }
+
                     return this.SanitizeSensitiveData(flat);
                 });
         }
