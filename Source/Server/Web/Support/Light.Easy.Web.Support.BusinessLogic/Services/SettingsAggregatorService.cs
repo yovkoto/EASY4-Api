@@ -69,7 +69,7 @@
 
         private List<ContainerSettings> GetContainersFromSharedFile()
         {
-            const string sharedFilePath = "../../shared/Containers.Production.json";
+            const string sharedFilePath = "../../shared/Containers.Test.json";
 
             if (!File.Exists(sharedFilePath))
             {
