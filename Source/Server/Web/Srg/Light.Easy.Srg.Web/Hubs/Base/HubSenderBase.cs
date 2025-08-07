@@ -87,6 +87,8 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetWindowId(string connectionId) => ConnectionToWindowIds[connectionId];
 
+        public bool HasConnectionId(string connectionId) => ConnectionToWindowIds.Contains(connectionId);
+
         public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
         {
             var connectionId = this.GetConnectionId(commId.WindowId);
