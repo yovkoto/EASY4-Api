@@ -1,5 +1,14 @@
 ﻿namespace Light.Easy.Web.Support.BusinessLogic.Services
 {
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.GlobalConfigSettings;
+    using Light.Easy.Web.Support.Abstractions;
+    using Light.Easy.Web.Support.Domain.Config;
+    using Light.Easy.Web.Support.Domain.Models.SettingsAggregation;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
@@ -9,14 +18,6 @@
     using System.Net.Http.Json;
     using System.Threading;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.GlobalConfigSettings;
-    using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.Domain.Models.SettingsAggregation;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
 
     public class SettingsAggregatorService : ISettingsAggregatorService
     {
@@ -69,17 +70,20 @@
 
         private List<ContainerSettings> GetContainersFromSharedFile()
         {
-            const string sharedFilePath = "../../shared/Containers.Test.json";
+            var directoryPath = Path.GetFullPath("../../shared/");
+            var file = Directory
+                .GetFiles(directoryPath, "*.json")
+                .FirstOrDefault(f => Path.GetFileName(f)
+                    .Contains("Containers", StringComparison.OrdinalIgnoreCase));
 
-            if (!File.Exists(sharedFilePath))
+            if (file == null)
             {
-                this._logger.LogError($"Shared container configuration file not found: {sharedFilePath}");
-                return new List<ContainerSettings>();
+                throw new FileNotFoundException("No Containers*.json file found in /shared.");
             }
 
             try
             {
-                var json = File.ReadAllText(sharedFilePath);
+                var json = File.ReadAllText(file);
                 var jObject = JObject.Parse(json);
                 var section = jObject.SelectToken("Easy.Global.Containers");
 
@@ -135,7 +139,7 @@
                     await semaphore.WaitAsync();
                     try
                     {
-                        var dto = await client.GetFromJsonAsync<AppSettingsDTO>($"{container.Url!.TrimEnd('/')}/api/Settings/all");
+                        var dto = await client.GetFromJsonAsync<AppSettingsDTO>($"{ConfigHelper.ApiBaseUrl}/{container.Key}/api/Settings/all");
                         if (dto != null)
                         {
                             results[container.Key ?? container.Url!] = dto;
