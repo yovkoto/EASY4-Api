@@ -95,7 +95,7 @@ base			NONE		ALL					Temo
 LOCAL		NONE			NONE							NONE											Web\Shared\Containers.Development.json
 INT			k8s-test		docker-compose.test.yml			k8s-test\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.Test.json
 STG			k8s-stage		docker-compose.stage.yml		k8s-stage\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.Staging.json
-PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\ingress-deployment.yaml				Web\Shared\Containers.Production.json
+PROD		k8s-prod		docker-compose.prod.yml			k8s-prod\nginx-lb\ingress-deployment.yaml		Web\Shared\Containers.Production.json
 
 ";		
 #>
