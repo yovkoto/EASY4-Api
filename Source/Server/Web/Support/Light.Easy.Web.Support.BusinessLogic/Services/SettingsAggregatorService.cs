@@ -119,7 +119,7 @@
                     await semaphore.WaitAsync();
                     try
                     {
-                        var dto = await client.GetFromJsonAsync<AppSettingsDTO>($"{ConfigHelper.ApiBaseUrl}/{container.Key}/api/Settings/all");
+                        var dto = await client.GetFromJsonAsync<AppSettingsDTO>($"{container.Url}/{container.Key}/api/Settings/all");
                         if (dto != null)
                         {
                             results[container.Key ?? container.Url!] = dto;
