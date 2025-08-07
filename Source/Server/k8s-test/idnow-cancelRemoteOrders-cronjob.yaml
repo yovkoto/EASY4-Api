@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: idnowcancelorders-cfg
+data:
+  idnowcancelorders.sh: |
+    #!/bin/bash
+    apt update
+    apt install curl -y
+
+    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjZTU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMDpfOTEzZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.tradelight.net/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
+    echo $token
+    curl -i -X PUT "https://easy4-ms.tradelight.net/ds/orders/cancel/latest" -H  "accept: */*" -H  "Authorization: Bearer $token"
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: idnowcancelorders
+  namespace: easy4
+  labels:
+    k8s-app: idnowcancelorders
+spec:
+  suspend: true
+  schedule: "0 4 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          name: idnowcancelorders
+          labels:
+            k8s-app: idnowcancelorders
+        spec:
+          restartPolicy: "Never"
+          volumes:
+            - name: idnowcancelorders-cfg
+              configMap:
+                name: idnowcancelorders-cfg
+          containers:
+            - name: ingestor
+              volumeMounts:
+                - name: idnowcancelorders-cfg
+                  mountPath: /scripts
+              image: bitnami/minideb:latest
+              env:
+                - name: DEBIAN_FRONTEND
+                  value: nonintercative
+              args: ["/bin/bash", "/scripts/idnowcancelorders.sh"]
+      backoffLimit: 1

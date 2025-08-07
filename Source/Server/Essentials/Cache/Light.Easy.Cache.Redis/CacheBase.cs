@@ -8,6 +8,8 @@
     {
         public abstract T GetObject<T>(string key);
 
+        public abstract Task<bool> ExistAsync(string key);
+
         public abstract Task<T> GetObjectAsync<T>(string key);
 
         public abstract Task<T> GetObjectAsync<T>(ICacheable item);

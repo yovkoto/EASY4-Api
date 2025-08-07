@@ -60,6 +60,7 @@ namespace Light.Easy.Ds.BusinessLogic
     using Constants = Light.Easy.Core.Storage.Azure.Domain.Constants;
     using DownloadSignedPdfResponse = Light.Easy.Ds.Domain.Dtos.IdNow.DownloadSignedPdfResponse;
     using Light.Easy.Domain.Shared.Zip;
+    using Microsoft.EntityFrameworkCore;
 
     internal class SignerService : ISignerService, IDisposable
     {
@@ -285,7 +286,8 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 foreach (var x in all)
                 {
-                    await this.CancelOrder(new CleanupModel() {
+                    await this.CancelOrder(new CleanupModel()
+                    {
                         OrderId = orderId,
                         RemoteOrderId = x.RemoteOrderId
                     });
@@ -352,7 +354,8 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var entity = await this.LoadArchive(model.OrderId);
 
-            return await this.repo.ModifyAsync(model.OrderId, null, (m) => {
+            return await this.repo.ModifyAsync(model.OrderId, null, (m) =>
+            {
                 if (model.Type == EVerifyType.ReceiveUi)
                 {
                     m.ReceiveUi = model.Date;
@@ -364,9 +367,39 @@ namespace Light.Easy.Ds.BusinessLogic
             });
         }
 
-        public async Task<DigitalSignArchiveDTO> CancelOrder(CleanupModel model) => await this.Cleanup(model, true);
+        public async Task<DigitalSignArchiveDTO> CancelOrder(CleanupModel model)
+        {
+            var entity = await this.LoadArchive(model.OrderId);
 
-        public async Task<DigitalSignArchiveDTO> DeleteIdent(CleanupModel model) => await this.Cleanup(model, false);
+            return (await this.Cleanup(entity, true)).Order;
+        }
+
+        public async Task<DigitalSignArchiveDTO> DeleteIdent(CleanupModel model)
+        {
+            var entity = await this.LoadArchive(model.OrderId);
+
+            return (await this.Cleanup(entity, false)).Order;
+        }
+
+        public async Task CancelOrDeleteIdentLatest()
+        {
+            var yesterday = DateTime.Today.AddDays(-1);
+
+            await this.repo
+                .Query()
+                .Where(x => x.CreateDate >= yesterday && x.IsActive == true)
+                .ForEachAsync(async o =>
+                {
+                    var model = MappingProfile.MapperInstance.Map<DigitalSignArchiveDTO>(o);
+
+                    var cleanupModel = await this.Cleanup(model, false);
+
+                    if (!cleanupModel.CleaupSuccessful)
+                    {
+                        await this.Cleanup(model, true);
+                    }
+                });
+        }
 
         /// <summary>
         /// Will create a new archive object.
@@ -599,7 +632,7 @@ namespace Light.Easy.Ds.BusinessLogic
             {
                 return this.ArchiveGigabeam(order, model);
             }
-            else if(BrandKeys.Epos.Contains(order.BrandId))
+            else if (BrandKeys.Pares.Contains(order.BrandId))
             {
                 return this.ArchivePares(order, model);
             }
@@ -961,15 +994,13 @@ namespace Light.Easy.Ds.BusinessLogic
             }
         }
 
-        private async Task<DigitalSignArchiveDTO> Cleanup(CleanupModel model, bool orderOrIdent)
+        private async Task<DigitalSignCleanupDTO> Cleanup(DigitalSignArchiveDTO model, bool orderOrIdent)
         {
             var lc = SignerService.GetLogContext(model.OrderId.ToString());
 
-            var entity = await this.LoadArchive(model.OrderId);
-
             var response = await this.api.RunLogAsync(new NetRequest()
             {
-                Url = $"{this.options.ExternalSignerUrl}/{(orderOrIdent ? "cancelOrder" : "delIdentData")}/{entity.RemoteOrderId}",
+                Url = $"{this.options.ExternalSignerUrl}/{(orderOrIdent ? "cancelOrder" : "delIdentData")}/{model.RemoteOrderId}",
                 Method = HttpMethod.Delete,
                 LogContext = lc,
                 Headers = new Dictionary<string, string>()
@@ -978,21 +1009,29 @@ namespace Light.Easy.Ds.BusinessLogic
                 }
             });
 
-            await this.repo.ModifyAsync(Guid.Empty, model.RemoteOrderId, (m) => {
-                if (orderOrIdent)
+            if (response.IsSuccessStatusCode)
+            {
+                await this.repo.ModifyAsync(Guid.Empty, model.RemoteOrderId, (m) =>
                 {
-                    m.CancelDate = DateTime.Now;
-                    m.IsActive = false;
-                }
-                else
-                {
-                    m.DeleteDate = DateTime.Now;
-                }
-            });
+                    if (orderOrIdent)
+                    {
+                        m.CancelDate = DateTime.Now;
+                        m.IsActive = false;
+                    }
+                    else
+                    {
+                        m.DeleteDate = DateTime.Now;
+                    }
+                });
 
-            this.logger.Warning($"Cleanup {orderOrIdent} {entity.RemoteOrderId}", lc);
+                this.logger.Warning($"Cleanup {orderOrIdent} {model.RemoteOrderId}", lc);
+            }
 
-            return entity;
+            return new DigitalSignCleanupDTO
+            {
+                Order = model,
+                CleaupSuccessful = response.IsSuccessStatusCode
+            };
         }
 
         /// <summary>

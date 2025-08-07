@@ -1,13 +1,10 @@
-﻿using System.Collections.Generic;
-
-namespace Light.Easy.Srg.Web.Hubs.Base
+﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
-    public interface IHubSender
+    public interface IHubSender<TStatisticsTracker, TStatistics> : IHubSenderBase
+        where TStatistics: StatisticsBase
+        where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
     {
-        Dictionary<string, ConnectionInfo> Connections { get; }
-
-        void OnConnect(string connectionId, ConnectionInfo dto);
-
-        void OnDisconnect(string connectionId);
+        TStatisticsTracker StatisticsTracker { get; }
+        object RenderStatistics(TStatistics statistics);
     }
 }

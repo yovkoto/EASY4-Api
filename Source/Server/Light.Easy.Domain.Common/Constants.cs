@@ -516,12 +516,12 @@
 
             public static List<string> All => new List<string>()
             {
-                Vodafone, Otelo, Cable, Dsl, Unity, Dsl2
+                Vodafone, Otelo, Cable, Dsl, Unity, Dsl2, Tivano
             };
 
-            public static List<string> Epos => new List<string>()
+            public static List<string> Pares => new List<string>()
             {
-                Vodafone, VodafoneBusiness, Dsl
+                Vodafone, VodafoneBusiness, Dsl, Tivano, Dsl2
             };
         }
 
@@ -574,12 +574,12 @@
             public const string Osf = "osf";
             public const string TesterMvc = "testerMvc";
             public const string Cable = "cable";
-            public const string Easy3 = "easy3";
             public const string Gateway = "gateway";
             public const string Log = "log";
             public const string Vodafone = "vf";
             public const string Epos = "epos";
             public const string Easy3Local = "easy3local";
+            public const string Easy3 = Easy3Local; // Only the Easy3Local is present in the Containers.ENV.json.
             public const string Scim = "scim";
             public const string Support = "support";
             public const string Srg = "srg";

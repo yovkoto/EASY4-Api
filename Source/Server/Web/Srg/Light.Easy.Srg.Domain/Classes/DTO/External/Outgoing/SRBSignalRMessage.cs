@@ -1,0 +1,36 @@
+﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing
+{
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
+    using System;
+
+    public class SRBSignalRMessage : SRBDTOBase
+    {
+        public string Token { get; set; }
+
+        public string Url { get; set; }
+
+        public static SRBSignalRMessage FromIncomingMessage(
+                                                                IncomingMessage incomingMessage,
+                                                                string srbChainId,
+                                                                Guid windowId,
+                                                                string connectionId
+                                                           )
+        {
+            var payload = incomingMessage.Payload;
+
+            var result = new SRBSignalRMessage()
+            {
+                SRBChainId = srbChainId,
+                Token = incomingMessage.Token,
+                Type = incomingMessage.Type,
+                ConnectionId = connectionId,
+                WindowId = windowId,
+                Url = incomingMessage.Url,
+
+                Data = payload
+            };
+
+            return result;
+        }
+    }
+}
