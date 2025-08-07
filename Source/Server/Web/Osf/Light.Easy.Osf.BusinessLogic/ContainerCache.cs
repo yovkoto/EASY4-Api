@@ -13,6 +13,7 @@
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ContainerCache : ICacheable
@@ -29,7 +30,9 @@
             }
         }
 
-        public string Key => $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}";
+        public string Key => SKey;
+
+        private static string SKey => $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}";
 
         public HashSet<OsfPropertyMap> Maps { get; set; }
 
@@ -44,6 +47,8 @@
         public HashSet<ProductHardwareOption> OptionMaps { get; set; }
 
         public RvnModel Rvn { get; set; }
+
+        public static async Task<bool> NeedReloadAsync(ICache cache) => await cache.ExistAsync(SKey);
 
         private void Init()
         {

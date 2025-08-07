@@ -79,6 +79,8 @@ namespace Light.Easy.Cache.Redis
             return data;
         }
 
+        public override async Task<bool> ExistAsync(string key) => await this.cache.ExistsAsync(key);
+
         public override T GetObject<T>(string key)
         {
             var t = this.cache.GetAsync<T>(key).GetAwaiter().GetResult();
