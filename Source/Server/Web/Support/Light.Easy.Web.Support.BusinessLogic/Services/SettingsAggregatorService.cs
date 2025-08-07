@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Net.Http;
     using System.Net.Http.Json;
@@ -13,23 +14,20 @@
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.Domain.Models.SettingsAggregation;
     using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
 
     public class SettingsAggregatorService : ISettingsAggregatorService
     {
-        private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly ILogger<SettingsAggregatorService> _logger;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         private string AuthToken => EasyPrincipal.GetTokenValueFromContextAccessor(this._httpContextAccessor);
 
-        public SettingsAggregatorService(IConfiguration configuration, IHttpClientFactory httpClientFactory, ILogger<SettingsAggregatorService> logger, IHttpContextAccessor httpContextAccessor)
+        public SettingsAggregatorService(IHttpClientFactory httpClientFactory, ILogger<SettingsAggregatorService> logger, IHttpContextAccessor httpContextAccessor)
         {
-            this._configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             this._httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
             this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this._httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
@@ -41,7 +39,7 @@
             string? values)
         {
             var containerFilters = this.ParseContainerFilters(containers);
-            var containersList = this.GetContainersFromConfiguration();
+            var containersList = this.GetContainersFromSharedFile();
 
             if (!containersList.Any())
             {
@@ -69,11 +67,35 @@
                 .ToHashSet();
         }
 
-        private List<ContainerSettings> GetContainersFromConfiguration()
+        private List<ContainerSettings> GetContainersFromSharedFile()
         {
-            return this._configuration
-                .GetSection("Easy:Global:Containers")
-                .Get<List<ContainerSettings>>() ?? new();
+            const string sharedFilePath = "../../shared/Containers.Production.json";
+
+            if (!File.Exists(sharedFilePath))
+            {
+                this._logger.LogError($"Shared container configuration file not found: {sharedFilePath}");
+                return new List<ContainerSettings>();
+            }
+
+            try
+            {
+                var json = File.ReadAllText(sharedFilePath);
+                var jObject = JObject.Parse(json);
+                var section = jObject.SelectToken("Easy.Global.Containers");
+
+                if (section == null)
+                {
+                    this._logger.LogError("Section 'Easy:Global:Containers' not found in shared JSON file.");
+                    return new List<ContainerSettings>();
+                }
+
+                return section.ToObject<List<ContainerSettings>>() ?? new List<ContainerSettings>();
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Failed to read containers from shared configuration file.");
+                return new List<ContainerSettings>();
+            }
         }
 
         private List<ContainerSettings> ApplyContainerFilter(List<ContainerSettings> containers, HashSet<string>? filters)
