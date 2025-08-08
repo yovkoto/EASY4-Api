@@ -1,22 +1,18 @@
 ﻿namespace Light.Easy.Web.Log.Controllers
 {
-    using Light.Easy.Domain.Common.Configuration;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain.Models;
     using Light.Easy.Web.Log.Hubs;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]
-    [AllowAnonymous]
     public class EmailNotificationController : EasyBaseController
     {
         private readonly IHubContext<EmailNotificationHub, IEmailNotificationHub> hubContext;
@@ -35,7 +31,6 @@
         }
 
         [HttpGet("[action]")]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> StartReminder()
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
@@ -48,7 +43,6 @@
         }
 
         [HttpPost("[action]")]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Log(EmailNotificationModel model)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
