@@ -14,6 +14,7 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.OpenApi.Models;
 
     public class Startup : EasyStartupBase
     {
@@ -51,6 +52,13 @@
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<ISettingsAggregatorService, SettingsAggregatorService>();
+
+            services.AddSwaggerGen(o =>
+            {
+                o.SwaggerDoc("v1", new OpenApiInfo { Title = "Support API", Version = "v1" });
+
+                o.AddServer(new OpenApiServer { Url = "/support" });
+            });
 
             TrnManagerServiceClient.InjectDependencies(services);
         }

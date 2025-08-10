@@ -623,6 +623,14 @@
 
             app.UseMiddleware<Middlewares.EnrichSerilogMiddleware>();
 
+            // Swagger middleware
+            app.UseSwagger();
+            app.UseSwaggerUI(c =>
+            {
+                c.RoutePrefix = "swagger"; // /support/swagger
+                c.SwaggerEndpoint("v1/swagger.json", "Support API v1");
+            });
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(
