@@ -119,14 +119,14 @@
                     await semaphore.WaitAsync();
                     try
                     {
-                        var dto = await client.GetFromJsonAsync<AppSettingsDTO>($"{ConfigHelper.ApiBaseUrl[..^3]}/{container.Key}/api/settings/all");
+                        var dto = await client.GetFromJsonAsync<AppSettingsDTO>($"https://easy4-ms.tradelight.net/{container.Key}/api/settings/all");
                         if (dto != null)
                         {
                             results[container.Key ?? container.Url!] = dto;
                         }
 
-                        this._logger.LogInformation($"dto: {dto.ToString()}");
-                        this._logger.LogInformation($"container url: {container.Url}");
+                        this._logger.LogWarning($"dto: {dto.ToString()}");
+                        this._logger.LogWarning($"container url: {container.Url}");
                     }
                     catch (Exception ex)
                     {
