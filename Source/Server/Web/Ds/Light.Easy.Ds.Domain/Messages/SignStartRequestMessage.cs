@@ -48,6 +48,8 @@
 
         public EBusinessCase BusinessCase { get; set; }
 
+        public ECustomerType CustomerType { get; set; }
+
         public DateTime CustomerBirthday { get; set; }
 
         public bool NoIdScanRequired { get; set; }
