@@ -7,5 +7,7 @@
     {
         public bool Enabled { get; set; } = false;
         public List<ERequestType> RoutedRequestTypes { get; set; } = [];
+
+        public List<int> RoutedRequestTypesN => RoutedRequestTypes.ConvertAll(x => (int)x);
     }
 }
