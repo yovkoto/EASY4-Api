@@ -312,7 +312,7 @@ spec:
     - 3.74.18.124/32 # Vodafone server
     - 78.94.231.177/32 # Office DE
     - 89.1.219.84/32 # Freddy_Home
-    - 94.217.227.41/32 # Freddy_Home2
+    - 94.31.69.11/32 # Freddy_Home3
   ports:
     - name: "ssh"
       port: 22
