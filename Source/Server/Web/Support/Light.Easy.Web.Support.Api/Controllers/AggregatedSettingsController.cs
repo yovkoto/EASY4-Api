@@ -3,13 +3,12 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Web.Support.Abstractions;
-    using Light.Easy.Web.Support.Api.Controllers.Internal;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
     [Route("api/[controller]")]
-    public class AggregatedSettingsController : BaseInternalController
+    public class AggregatedSettingsController : ControllerBase
     {
         private readonly ISettingsAggregatorService _settingsAggregatorService;
 
@@ -18,7 +17,7 @@
             this._settingsAggregatorService = settingsAggregatorService;
         }
 
-        [HttpGet("~/support/api/AggregatedSettings/all")]
+        [HttpGet("all")]
         [AllowAnonymous]
         public async Task<IActionResult> GetAllSettings(
         [FromQuery] string? containers = null,
