@@ -7,9 +7,14 @@
         public int CurrentConnections { get; set; }
         public int CurrentWindows { get; set; }
         public int CurrentCommunication { get; set; }
+
         public ulong TotalConnections { get; set; }
         public ulong TotalDisconnects { get; set; }
         public ulong TotalReconnects { get; set; }
+
+        public ulong TotalGhostInactivityDisconnects { get; set; }
+        public ulong TotalRealInactivityDisconnects { get; set; }
+        public ulong TotalOtherDisconnectsWithException { get; set; }
 
         public Dictionary<string, ulong> Incoming { get; set; }
         public ulong TotalIncomingCount { get; set; }

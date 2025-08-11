@@ -44,6 +44,15 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool Contains(TKey key)
+        {
+            lock (lockObject)
+            {
+                return ContainsUnsafe(key);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Remove(TKey key)
         {
             lock (lockObject)

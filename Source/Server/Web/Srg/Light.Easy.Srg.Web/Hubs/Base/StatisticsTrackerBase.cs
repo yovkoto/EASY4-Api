@@ -10,6 +10,9 @@
         public SynchronizedUlong TotalDisconnects { get; set; } = new SynchronizedUlong();
         public SynchronizedUlong TotalReconnects { get; set; } = new SynchronizedUlong();
 
+        public SynchronizedUlong TotalGhostInactivityDisconnects { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalRealInactivityDisconnects { get; set; } = new SynchronizedUlong();
+        public SynchronizedUlong TotalOtherDisconnectsWithException { get; set; } = new SynchronizedUlong();
 
         public CounterDictionary<ERequestType> Incoming = new CounterDictionary<ERequestType>();
         public SynchronizedUlong TotalIncomingCount { get; set; } = new SynchronizedUlong();
