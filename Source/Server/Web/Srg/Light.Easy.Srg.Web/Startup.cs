@@ -51,10 +51,10 @@ public class Startup : EasyStartupBase
     {
         ConfigureBase(app, env);
 
-        HubProvider.OnConfigure(app);
-
         var ownConfig = ReadOwnConfigSection();
         HubProvider.ApplyConfig(ownConfig);
+
+        HubProvider.OnConfigure(app);
     }
 
     public void ConfigureServices(IServiceCollection services)
