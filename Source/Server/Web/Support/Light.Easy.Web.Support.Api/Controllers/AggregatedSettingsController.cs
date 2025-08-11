@@ -4,6 +4,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Web.Support.Abstractions;
     using Light.Easy.Web.Support.Api.Controllers.Internal;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
@@ -18,6 +19,7 @@
         }
 
         [HttpGet("~/support/api/AggregatedSettings/all")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAllSettings(
         [FromQuery] string? containers = null,
         [FromQuery] string? sections = null,
