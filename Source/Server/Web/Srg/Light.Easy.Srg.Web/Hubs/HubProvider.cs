@@ -109,7 +109,10 @@
         {
             DefineHubs();
 
-            services.AddSignalR();
+            services.AddSignalR(options =>
+            {
+                options.MaximumReceiveMessageSize = null;
+            });
 
             foreach (var pair in hubInfos)
             {
