@@ -7,6 +7,6 @@
         public string CommunicationChainId { get; set; }
         public string Description { get; set; }
         
-        public dynamic Payload { get; set; }
+        public JObject Payload { get; set; }
     }
 }
