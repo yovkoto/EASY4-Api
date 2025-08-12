@@ -121,16 +121,12 @@
 
         public void NackFailure(Nack nack)
         {
-            logger.LogInformation("In NackFalure");
-
             var windowId = Sender.GetWindowId(Context.ConnectionId);
             var communicationChainId = nack.CommunicationChainId;
 
             var id = new CommunicationIdentifier(windowId, communicationChainId);
 
-            logger.LogInformation("Pre-send");
             Sender.HandleNackFailure(id, nack);
-            logger.LogInformation("Post-send");
         }
     }
 }

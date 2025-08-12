@@ -149,52 +149,31 @@
         {
             var communicationKey = commId.UniqueKey;
 
-            logger.LogInformation("1");
-
             OutgoingMessage outgoingMessage = null;
-            var hasOutgoingMessage = false;
 
             Communication.Operate(() =>
             {
-                logger.LogInformation("2");
-                var oms = Communication.RetrieveOrDefaultUnsafe(commId.CommunicationChainId);
+                outgoingMessage = Communication
+                                                .RetrieveOrDefaultUnsafe(commId.CommunicationChainId)?
+                                                .OutgoingMessage;
 
-                hasOutgoingMessage = oms != null;
-
-                if (hasOutgoingMessage)
-                {
-                    outgoingMessage = oms.OutgoingMessage;
-                }
-
-                logger.LogInformation("3");
                 Communication.RemoveUnsafe(communicationKey);
-
-                logger.LogInformation("4");
             });
 
             var nackId = Guid.NewGuid();
 
             var nackKey = $"{nackId}_{communicationKey}";
 
-            logger.LogInformation("5");
-
-            if (hasOutgoingMessage)
+            if (outgoingMessage != null)
             {
-                logger.LogInformation("6");
                 commId.LogError(logger, $"{nackId} NACK source outgoing message:\r\n {JsonConvert.SerializeObject(outgoingMessage)}");
-                logger.LogInformation("7");
             }
 
 
-            logger.LogInformation("8");
             commId.LogError(logger, $"{nackId} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
-
-            logger.LogInformation("9");
 
 
             StatisticsTracker.TotalNacks.Increment();
-
-            logger.LogInformation("10");
         }
 
         public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, string data)
