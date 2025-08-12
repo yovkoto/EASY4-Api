@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
 
-    public class IncomingMessage
+    public class SRGMessage
     {
         public string CommunicationChainId { get; set; }
 
@@ -10,8 +10,8 @@
 
         public ERequestType Type { get; set; }
 
-        public string Url { get; set; }
+        public dynamic Payload { get; set; }
 
-        public string Payload { get; set; }
+        public LegacyMessageProperties Legacy { get; set; }
     }
 }

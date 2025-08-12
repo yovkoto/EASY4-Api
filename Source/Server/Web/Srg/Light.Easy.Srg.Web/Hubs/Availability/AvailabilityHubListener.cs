@@ -13,7 +13,7 @@
         public AvailabilityHubListener(ILogger<AvailabilityHubListener> logger) : base(logger)
         { }
 
-        public override async Task ProcessMessageInner(IncomingMessage request)
+        public override async Task ProcessMessageInner(SRGMessage request)
         {
             var requestType = request.Type;
 
