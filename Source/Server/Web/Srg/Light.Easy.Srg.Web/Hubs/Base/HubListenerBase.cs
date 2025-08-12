@@ -62,7 +62,9 @@
 
             statisticsTracker.Incoming.Increment(communicationType);
             statisticsTracker.TotalIncomingCount.Increment();
-            statisticsTracker.TotalIncomingSize.Increment(message.Payload.Length);
+
+            //Disable the size tracking for now, until a good  & fast mechanism is found for sizing dyniamic objects.
+            //statisticsTracker.TotalIncomingSize.Increment(message.Payload.Length);
 
             await ProcessMessageInner(message);
         }
