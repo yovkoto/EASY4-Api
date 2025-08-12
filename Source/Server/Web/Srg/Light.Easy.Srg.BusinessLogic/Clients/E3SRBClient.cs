@@ -29,8 +29,6 @@
                 var url = NetPath.Combine(container.Url, "srb/srb");
 
                 this.logger.LogInformation($"Will relay to E3 {url}:\r\n{message.ToLogString()}");
-                this.logger.LogInformation(JsonConvert.SerializeObject(message));
-
 
                 var tokenHeader = $"Bearer {message.Token}";
 
