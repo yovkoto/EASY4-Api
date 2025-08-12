@@ -150,12 +150,22 @@
             var communicationKey = commId.UniqueKey;
 
             OutgoingMessage outgoingMessage = null;
+            var hasOutgoingMessage = false;
 
             Communication.Operate(() =>
             {
                 outgoingMessage = Communication
                                                 .RetrieveOrDefaultUnsafe(commId.CommunicationChainId)?
                                                 .OutgoingMessage;
+
+                var oms = Communication.RetrieveOrDefaultUnsafe(commId.CommunicationChainId);
+
+                hasOutgoingMessage = oms != null;
+
+                if (hasOutgoingMessage)
+                {
+                    outgoingMessage = oms.OutgoingMessage;
+                }
 
                 Communication.RemoveUnsafe(communicationKey);
             });
@@ -164,10 +174,11 @@
 
             var nackKey = $"{nackId}_{communicationKey}";
 
-            if (outgoingMessage != null)
-            {
-                commId.LogError(logger, $"{nackId} NACK source outgoing message:\r\n {JsonConvert.SerializeObject(outgoingMessage)}");
-            }
+            var outgoingMessageLogString = hasOutgoingMessage
+                ? $"\r\n{JsonConvert.SerializeObject(outgoingMessage)}"
+                : "Null";
+
+            commId.LogError(logger, $"{nackId} NACK source outgoing message:{outgoingMessageLogString}");
 
 
             commId.LogError(logger, $"{nackId} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
