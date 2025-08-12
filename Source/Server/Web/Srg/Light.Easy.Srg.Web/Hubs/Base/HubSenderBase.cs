@@ -143,17 +143,21 @@
 
         public void HandleNackFailure(CommunicationIdentifier commId, Nack nack)
         {
-            var key = commId.UniqueKey;
+            var communicationKey = commId.UniqueKey;
 
-            Communication.Remove(key);
+            Communication.Remove(communicationKey);
 
             //Since the NACK can have a very large payload, log the base NACK info & the payload separately.
 
+            var nackId = Guid.NewGuid();
+
+            var nackKey = $"{nackId}_{communicationKey}";
+
             var baseNack = (NackBase)nack;
 
-            commId.LogError(logger, $"{key} NACK payload: :\r\n{nack.Payload}");
+            commId.LogError(logger, $"{nackKey} NACK payload:\r\n{nack.Payload}");
 
-            commId.LogError(logger, $"{key} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(baseNack)}");
+            commId.LogError(logger, $"{nackKey} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(baseNack)}");
 
 
             StatisticsTracker.TotalNacks.Increment();
