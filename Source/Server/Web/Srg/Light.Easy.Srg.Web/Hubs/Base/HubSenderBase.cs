@@ -54,12 +54,10 @@
             WindowToConnectionIds.RemoveByValue(connectionId);
         }
 
-        private async Task EnqueueCommunication(CommunicationIdentifier commId, Action sendAction)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private async Task EnqueueCommunication(CommunicationIdentifier commId, OutgoingMessageState comm)
         {
-            var comm = new OutgoingMessageState()
-            {
-                SendAction = sendAction
-            };
+            var sendAction = comm.SendAction;
 
             Communication.Set(commId.UniqueKey, comm);
 
@@ -91,20 +89,26 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetWindowId(string connectionId) => ConnectionToWindowIds[connectionId];
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasConnectionId(string connectionId) => ConnectionToWindowIds.Contains(connectionId);
 
         public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
         {
             var connectionId = this.GetConnectionId(commId.WindowId);
 
-            await EnqueueCommunication(commId,
-                                        async () =>
-                                        {
-                                            await HubContext
-                                                    .Clients
-                                                    .Client(connectionId)
-                                                    .SendAsync("HandleMessage", communicationType, message);
-                                        });
+            var oms = new OutgoingMessageState()
+            {
+                OutgoingMessage = message,
+                SendAction = async () =>
+                {
+                    await HubContext
+                            .Clients
+                            .Client(connectionId)
+                            .SendAsync("HandleMessage", communicationType, message);
+                }
+            };
+
+            await EnqueueCommunication(commId, oms);
 
             StatisticsTracker.Outgoing.Increment(communicationType);
             StatisticsTracker.TotalOutgoingCount.Increment();
@@ -143,11 +147,42 @@
 
         public void HandleNackFailure(CommunicationIdentifier commId, Nack nack)
         {
-            var key = commId.UniqueKey;
+            var communicationKey = commId.UniqueKey;
 
-            Communication.Remove(key);
+            OutgoingMessage outgoingMessage = null;
+            var hasOutgoingMessage = false;
 
-            commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
+            Communication.Operate(() =>
+            {
+                outgoingMessage = Communication
+                                                .RetrieveOrDefaultUnsafe(commId.CommunicationChainId)?
+                                                .OutgoingMessage;
+
+                var oms = Communication.RetrieveOrDefaultUnsafe(commId.CommunicationChainId);
+
+                hasOutgoingMessage = oms != null;
+
+                if (hasOutgoingMessage)
+                {
+                    outgoingMessage = oms.OutgoingMessage;
+                }
+
+                Communication.RemoveUnsafe(communicationKey);
+            });
+
+            var nackId = Guid.NewGuid();
+
+            var nackKey = $"{nackId}_{communicationKey}";
+
+            var outgoingMessageLogString = hasOutgoingMessage
+                ? $"\r\n{JsonConvert.SerializeObject(outgoingMessage)}"
+                : "Null";
+
+            commId.LogError(logger, $"{nackId} NACK source outgoing message:{outgoingMessageLogString}");
+
+
+            commId.LogError(logger, $"{nackId} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
+
 
             StatisticsTracker.TotalNacks.Increment();
         }
@@ -180,7 +215,7 @@
             return statistics;
         }
 
-        public object RenderStatistics() => RenderStatistics(new TStatistics());        
+        public object RenderStatistics() => RenderStatistics(new TStatistics());
 
         public virtual void Purge()
         {
