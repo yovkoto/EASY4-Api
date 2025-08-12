@@ -147,7 +147,14 @@
 
             Communication.Remove(key);
 
-            commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
+            //Since the NACK can have a very large payload, log the base NACK info & the payload separately.
+
+            var baseNack = (NackBase)nack;
+
+            commId.LogError(logger, $"{key} NACK payload: :\r\n{nack.Payload}");
+
+            commId.LogError(logger, $"{key} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(baseNack)}");
+
 
             StatisticsTracker.TotalNacks.Increment();
         }
@@ -180,7 +187,7 @@
             return statistics;
         }
 
-        public object RenderStatistics() => RenderStatistics(new TStatistics());        
+        public object RenderStatistics() => RenderStatistics(new TStatistics());
 
         public virtual void Purge()
         {
