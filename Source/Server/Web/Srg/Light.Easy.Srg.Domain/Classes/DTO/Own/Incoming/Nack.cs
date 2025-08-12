@@ -6,6 +6,6 @@
     {
         public string CommunicationChainId { get; set; }
         public string Description { get; set; }
-        public Dictionary<string, string> Payload { get; set; }
+        //public Dictionary<string, string> Payload { get; set; }
     }
 }
