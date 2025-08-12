@@ -5,8 +5,8 @@
     public class OutgoingMessageState
     {
         public bool HasAckReceived { get; set; }
-        public bool HasAckSuccess { get; set; }
-        public object NackFailureInfo { get; set; }
         public Action SendAction { get; set; }
+
+        public OutgoingMessage OutgoingMessage { get; set; }
     }
 }
