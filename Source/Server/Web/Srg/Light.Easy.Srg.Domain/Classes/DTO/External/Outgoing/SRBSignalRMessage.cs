@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing
 {
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
-    using Newtonsoft.Json;
     using System;
+    using System.Text.Json;
 
     public class SRBSignalRMessage : SRBDTOBase
     {
@@ -41,7 +41,11 @@
                 Url = legacy.Url,
 
                 //We have to serialize the payload, as that's what E3 expects...
-                Data = JsonConvert.SerializeObject(payload)
+
+                //NOTE: Do NOT change the serializer to Newtonsoft.Json.
+                //The serializer fails miserably when trying to serialize a dynamic that was
+                //itself deserialized from json.
+                Data = JsonSerializer.Serialize(payload)
             };
 
             return result;
