@@ -1,7 +1,11 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming
 {
-    public class Nack : NackBase
+    using System.Collections.Generic;
+
+    public class Nack
     {
-        public string Payload { get; set; }
+        public string CommunicationChainId { get; set; }
+        public string Description { get; set; }
+        public Dictionary<string, string> Payload { get; set; }
     }
 }

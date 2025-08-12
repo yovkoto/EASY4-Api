@@ -54,12 +54,10 @@
             WindowToConnectionIds.RemoveByValue(connectionId);
         }
 
-        private async Task EnqueueCommunication(CommunicationIdentifier commId, Action sendAction)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private async Task EnqueueCommunication(CommunicationIdentifier commId, OutgoingMessageState comm)
         {
-            var comm = new OutgoingMessageState()
-            {
-                SendAction = sendAction
-            };
+            var sendAction = comm.SendAction;
 
             Communication.Set(commId.UniqueKey, comm);
 
@@ -91,20 +89,26 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetWindowId(string connectionId) => ConnectionToWindowIds[connectionId];
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasConnectionId(string connectionId) => ConnectionToWindowIds.Contains(connectionId);
 
         public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
         {
             var connectionId = this.GetConnectionId(commId.WindowId);
 
-            await EnqueueCommunication(commId,
-                                        async () =>
-                                        {
-                                            await HubContext
-                                                    .Clients
-                                                    .Client(connectionId)
-                                                    .SendAsync("HandleMessage", communicationType, message);
-                                        });
+            var oms = new OutgoingMessageState()
+            {
+                OutgoingMessage = message,
+                SendAction = async () =>
+                {
+                    await HubContext
+                            .Clients
+                            .Client(connectionId)
+                            .SendAsync("HandleMessage", communicationType, message);
+                }
+            };
+
+            await EnqueueCommunication(commId, oms);
 
             StatisticsTracker.Outgoing.Increment(communicationType);
             StatisticsTracker.TotalOutgoingCount.Increment();
@@ -145,19 +149,28 @@
         {
             var communicationKey = commId.UniqueKey;
 
-            Communication.Remove(communicationKey);
+            OutgoingMessage outgoingMessage = null;
 
-            //Since the NACK can have a very large payload, log the base NACK info & the payload separately.
+            Communication.Operate(() =>
+            {
+                outgoingMessage = Communication
+                                                .RetrieveOrDefaultUnsafe(commId.CommunicationChainId)?
+                                                .OutgoingMessage;
+
+                Communication.RemoveUnsafe(communicationKey);
+            });
 
             var nackId = Guid.NewGuid();
 
             var nackKey = $"{nackId}_{communicationKey}";
 
-            var baseNack = (NackBase)nack;
+            if (outgoingMessage != null)
+            {
+                commId.LogError(logger, $"{nackId} NACK source outgoing message:\r\n {JsonConvert.SerializeObject(outgoingMessage)}");
+            }
 
-            commId.LogError(logger, $"{nackKey} NACK payload:\r\n{nack.Payload}");
 
-            commId.LogError(logger, $"{nackKey} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(baseNack)}");
+            commId.LogError(logger, $"{nackId} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
 
 
             StatisticsTracker.TotalNacks.Increment();
