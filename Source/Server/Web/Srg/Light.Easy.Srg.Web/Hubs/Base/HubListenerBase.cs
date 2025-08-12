@@ -52,9 +52,9 @@
             this.logger.LogError(exception, $"{connectionId} Disconnect with exception occured");
         }
 
-        public abstract Task ProcessMessageInner(IncomingMessage message);
+        public abstract Task ProcessMessageInner(SRGMessage message);
 
-        public async Task ProcessMessage(IncomingMessage message)
+        public async Task ProcessMessage(SRGMessage message)
         {
             var communicationType = message.Type;
 
