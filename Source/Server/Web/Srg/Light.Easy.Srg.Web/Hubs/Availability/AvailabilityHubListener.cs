@@ -6,6 +6,7 @@
     using Light.Easy.Srg.Web.Hubs.SRB;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using System.Dynamic;
     using System.IO;
     using System.Threading.Tasks;
 
@@ -27,7 +28,7 @@
             {
                 case ERequestType.checkAvailability:
                     var str = await File.ReadAllTextAsync(Path.Combine("Static", "BFJ.json"));
-                    var deserialized = JsonConvert.DeserializeObject(str);
+                    var deserialized = JsonConvert.DeserializeObject<ExpandoObject>(str);
 
                     await HubProvider.AvailabillitySender.SendMessage(windowId, commChainId, requestType, deserialized);
                     break;
