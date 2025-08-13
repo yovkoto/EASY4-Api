@@ -11,7 +11,7 @@
         public string Url { get; set; }
 
         public static SRBSignalRMessage FromIncomingMessage(
-                                                                SRGMessage incomingMessage,
+                                                                SRGIncomingMessage incomingMessage,
                                                                 string srbChainId,
                                                                 Guid windowId,
                                                                 string connectionId
@@ -23,7 +23,7 @@
 
             if (legacy == null)
             {
-                legacy = new LegacyMessageProperties()
+                legacy = new IncomingMessageLegacyProperties()
                 {
                     ConnectionId = connectionId,
                     Url = "MISSING LEGACY PROPERTIES",
