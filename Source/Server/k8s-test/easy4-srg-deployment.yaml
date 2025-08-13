@@ -49,6 +49,31 @@ spec:
 
           image: lightds.azurecr.io/easy4-srg:latest
           imagePullPolicy: Always
+          # livenessProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5021
+          #     failureThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5021
+            successThreshold: 1
+            failureThreshold: 2
+            periodSeconds: 5
+            timeoutSeconds: 1
+            initialDelaySeconds: 2
+          # startupProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5021
+          #     failureThreshold: 30
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 60
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared
