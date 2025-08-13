@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Srg.Web.Hubs.Base
 {
-    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
     using Light.Easy.Srg.Domain.Classes.DTO;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming.Errors;
 
     public interface IHubSenderBase
     {

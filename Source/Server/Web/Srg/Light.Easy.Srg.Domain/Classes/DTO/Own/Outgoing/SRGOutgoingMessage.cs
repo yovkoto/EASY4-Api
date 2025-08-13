@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing
 {
-    public class SRGOutgoingMessage : SRGMessage
+    public class SRGOutgoingMessage : SRGMessageBase
     {
+        public SRGOutgoingMessagePayload Payload { get; set; }
+
         public string ToLogString()
         {
             //TODO: Figure out a fast way of sizing up data, or, remove the size metrics/loging altogether.

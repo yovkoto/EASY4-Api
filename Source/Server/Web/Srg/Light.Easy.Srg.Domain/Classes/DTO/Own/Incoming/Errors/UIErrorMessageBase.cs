@@ -1,11 +1,11 @@
-﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming
+﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming.Errors
 {
     using System.Dynamic;
 
-    public class Nack
+    public class UIErrorMessageBase
     {
-        public string CommunicationChainId { get; set; }
         public string Description { get; set; }
+
         public ExpandoObject Payload { get; set; }
     }
 }

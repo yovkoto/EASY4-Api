@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO;
-    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming.Errors;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
     using Light.Easy.Srg.Domain.Classes.ThreadSafe;
     using Microsoft.AspNetCore.SignalR;
@@ -189,14 +189,14 @@
             StatisticsTracker.TotalNacks.Increment();
         }
 
-        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, object payload)
+        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, SRGOutgoingMessagePayload payload)
         {
             var connectionId = this.GetConnectionId(windowId);
 
             var message = new SRGOutgoingMessage()
             {
                 CommunicationChainId = communicationChainId,
-                Type = communicationType,                
+                Type = communicationType,
                 Payload = payload
             };
 
