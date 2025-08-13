@@ -49,37 +49,7 @@ spec:
               value: http://+:5017
 
           image: lightds.azurecr.io/easy4-io:latest
-          imagePullPolicy: Always
-          # securityContext:
-          #   privileged: true
-          #   capabilities:
-          #     add:
-          #       - NET_ADMIN
-          # livenessProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5017
-          #     failureThreshold: 3
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 60
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 5017
-            successThreshold: 1
-            failureThreshold: 2
-            periodSeconds: 5
-            timeoutSeconds: 1
-            initialDelaySeconds: 2
-          # startupProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: 5017
-          #     failureThreshold: 30
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 60
+          imagePullPolicy: Always 
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared
