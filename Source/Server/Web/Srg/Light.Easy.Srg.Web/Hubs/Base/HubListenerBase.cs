@@ -10,6 +10,7 @@
     using System.Runtime.CompilerServices;
     using System.Text;
     using System.Threading.Tasks;
+    using STJson = System.Text.Json;
 
     public abstract class HubListenerBase<TStatisticsTracker, TStatistics> : Hub
         where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
@@ -136,16 +137,21 @@
             var payload = uIExceptionDto.Payload;
 
             var sb = new StringBuilder($"{ConnectionId}/{WindowId}: UI Exception received.");
+
+            //NOTE: Do NOT change the serializer to Newtonsoft.Json.
+            //Their serializer fails miserably when trying to serialize an object that 
+            //came through SignalR (e.g., was already deserialized to object and is now a JObject or smth.).
+
             if (ex != null)
             {
                 sb.AppendLine("Exception:");
-                sb.AppendLine(JsonConvert.SerializeObject(ex));
+                sb.AppendLine(STJson.JsonSerializer.Serialize(ex));
             }
 
             if (payload != null)
             {
                 sb.AppendLine("Auxiliary payload:");
-                sb.AppendLine(JsonConvert.SerializeObject(payload));
+                sb.AppendLine(STJson.JsonSerializer.Serialize(payload));
             }
 
             this.logger.LogError(sb.ToString());

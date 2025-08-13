@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming.Errors
 {
+    using System.Dynamic;
+
     public class UIExceptionDto : UIErrorMessageBase
     {
-        public dynamic Exception { get; set; }
+        public object Exception { get; set; }
     }
 }
