@@ -138,13 +138,13 @@
             var sb = new StringBuilder($"{ConnectionId}/{WindowId}: UI Exception received.");
             if (ex != null)
             {
-                sb.AppendLine("Exception:");
+                sb.Append("Exception:");
                 sb.AppendLine(JsonConvert.SerializeObject(ex));
             }
 
             if (payload != null)
             {
-                sb.AppendLine("Auxiliary payload:");
+                sb.Append("Auxiliary payload:");
                 sb.AppendLine(JsonConvert.SerializeObject(payload));
             }
 
