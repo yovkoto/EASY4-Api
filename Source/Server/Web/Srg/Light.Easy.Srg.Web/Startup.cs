@@ -4,7 +4,6 @@ using Light.Easy.Booking.DataAccess;
 using Light.Easy.Booking.DataAccess.Abstractions;
 using Light.Easy.Brand.Abstractions;
 using Light.Easy.Brand.BusinessLogic;
-using Light.Easy.Domain.Shared.Models.Auth;
 using Light.Easy.Domain.Web;
 using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Srg.BusinessLogic;
@@ -16,8 +15,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using NPOI.OpenXml4Net.OPC;
-using System.IO;
 using System;
 using Light.Easy.Srg.Domain.Classes.Configuration;
 
@@ -54,10 +51,10 @@ public class Startup : EasyStartupBase
     {
         ConfigureBase(app, env);
 
-        HubProvider.OnConfigure(app);
-
         var ownConfig = ReadOwnConfigSection();
         HubProvider.ApplyConfig(ownConfig);
+
+        HubProvider.OnConfigure(app);
     }
 
     public void ConfigureServices(IServiceCollection services)

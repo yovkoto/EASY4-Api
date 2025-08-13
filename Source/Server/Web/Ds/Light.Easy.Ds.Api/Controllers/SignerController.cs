@@ -86,6 +86,7 @@
                             model.ShouldPerformSecurityCheck,
                             model.Msisdn,
                             model.UniqueContractId,
+                            model.CustomerType,
                             DsSettings = this.settings,
                         }, timeout: RequestTimeout.None);
 

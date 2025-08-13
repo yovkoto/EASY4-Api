@@ -8,16 +8,11 @@
     using Microsoft.AspNetCore.Routing;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.DependencyInjection;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
-    using System.Threading;
-    using System.Threading.Tasks;
 
     public static class HubProvider
     {
-        private static int statisticsLogIntervalMiliseconds;
-
         private static Dictionary<string, HubInfo> hubInfos = new Dictionary<string, HubInfo>();
         private static Dictionary<Type, object> hubListenersToSenders = new Dictionary<Type, object>();
         public static AvailabilityHubSender AvailabillitySender => GetSender<AvailabilityHubListener, AvailabilityHubSender>();
@@ -115,6 +110,12 @@
             DefineHubs();
 
             services.AddSignalR();
+            //MS: Use this to configure the max request size.
+            //The default of 32KB should be enough, though.
+            //services.AddSignalR(options =>
+            //{
+            //    options.MaximumReceiveMessageSize = null;
+            //});
 
             foreach (var pair in hubInfos)
             {
@@ -126,22 +127,6 @@
         public static void ApplyConfig(SRGConfiguration configuration)
         {
             Configuration = configuration;
-
-            statisticsLogIntervalMiliseconds = Configuration.Backend.StatisticsLogIntervalMinutes * 1000 * 60;
-
-            StartBackgroundTasks();
-        }
-
-        public static void StartBackgroundTasks()
-        {
-            Task.Run(() =>
-            {
-                while (true)
-                {
-                    Thread.Sleep(statisticsLogIntervalMiliseconds);
-                    Serilog.Log.Information($"[SRG STATS] @ {DateTime.Now}:\r\n{JsonConvert.SerializeObject(RenderStatistics())}");
-                }
-            });
         }
 
         public static object RenderStatistics()

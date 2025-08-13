@@ -10,6 +10,7 @@
     using Newtonsoft.Json;
     using System;
     using System.Runtime.CompilerServices;
+    using System.Threading;
     using System.Threading.Tasks;
 
     public abstract class HubSenderBase<THub, TStatisticsTracker, TStatistics> : IHubSender<TStatisticsTracker, TStatistics>
@@ -17,6 +18,7 @@
         where TStatistics : StatisticsBase, new()
         where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
     {
+        private static int statisticsLogIntervalMiliseconds;
         private SynchronizedStringMap WindowToConnectionIds = new SynchronizedStringMap();
         private SynchronizedStringMap ConnectionToWindowIds = new SynchronizedStringMap();
 
@@ -34,6 +36,8 @@
         {
             HubContext = hubContext;
             this.logger = logger;
+
+            StartBackgroundTasks();
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -50,33 +54,31 @@
             WindowToConnectionIds.RemoveByValue(connectionId);
         }
 
-        private async Task EnqueueCommunication(CommunicationIdentifier commId, Action sendAction)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private async Task EnqueueCommunication(CommunicationIdentifier commId, OutgoingMessageState comm)
         {
-            var comm = new OutgoingMessageState()
-            {
-                SendAction = sendAction
-            };
+            var sendAction = comm.SendAction;
 
-            this.Communication.Set(commId.UniqueKey, comm);
+            Communication.Set(commId.UniqueKey, comm);
 
             await Task.Run(sendAction);
         }
 
         public void OnConnect()
         {
-            this.StatisticsTracker.TotalConnections.Increment();
+            StatisticsTracker.TotalConnections.Increment();
         }
 
         public void OnDisconnect(string connectionId)
         {
             this.RemoveConnection(connectionId);
 
-            this.StatisticsTracker.TotalDisconnects.Increment();
+            StatisticsTracker.TotalDisconnects.Increment();
         }
 
         public void Identify(string windowId, string connectionId)
         {
-            this.logger.LogInformation($"{windowId} identified itself as {connectionId}.");
+            logger.LogInformation($"{windowId} identified itself as {connectionId}.");
 
             this.SetConnection(windowId, connectionId);
         }
@@ -87,33 +89,41 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetWindowId(string connectionId) => ConnectionToWindowIds[connectionId];
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasConnectionId(string connectionId) => ConnectionToWindowIds.Contains(connectionId);
 
-        public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
+        public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, SRGOutgoingMessage message)
         {
             var connectionId = this.GetConnectionId(commId.WindowId);
 
-            await EnqueueCommunication(commId,
-                                        async () =>
-                                        {
-                                            await HubContext
-                                                    .Clients
-                                                    .Client(connectionId)
-                                                    .SendAsync("HandleMessage", communicationType, message);
-                                        });
+            var oms = new OutgoingMessageState()
+            {
+                OutgoingMessage = message,
+                SendAction = async () =>
+                {
+                    await HubContext
+                            .Clients
+                            .Client(connectionId)
+                            .SendAsync("HandleMessage", communicationType, message);
+                }
+            };
 
-            this.StatisticsTracker.Outgoing.Increment(communicationType);
-            this.StatisticsTracker.TotalOutgoingCount.Increment();
-            this.StatisticsTracker.TotalOutgoingSize.Increment(message.Data.Length);
+            await EnqueueCommunication(commId, oms);
+
+            StatisticsTracker.Outgoing.Increment(communicationType);
+            StatisticsTracker.TotalOutgoingCount.Increment();
+
+            //TODO: Figure out a way to size the dynamic payload property.
+            //StatisticsTracker.TotalOutgoingSize.Increment(message.Data.Length);
         }
 
         public void HandleAckReceived(CommunicationIdentifier commId)
         {
             var key = commId.UniqueKey;
 
-            this.Communication.Operate(() =>
+            Communication.Operate(() =>
             {
-                if (this.Communication.ContainsUnsafe(key))
+                if (Communication.ContainsUnsafe(key))
                 {
                     var comm = this.Communication[key];
 
@@ -123,64 +133,113 @@
 
             commId.LogInformation(logger, "ACK1 (Received) from client.");
 
-            this.StatisticsTracker.TotalACK1s.Increment();
+            StatisticsTracker.TotalACK1s.Increment();
         }
 
         public void HandleAckSuccess(CommunicationIdentifier commId)
         {
             var key = commId.UniqueKey;
 
-            this.Communication.Remove(key);
+            Communication.Remove(key);
 
             commId.LogInformation(logger, "ACK2 (Success) from client.");
 
-            this.StatisticsTracker.TotalACK2s.Increment();
+            StatisticsTracker.TotalACK2s.Increment();
         }
 
         public void HandleNackFailure(CommunicationIdentifier commId, Nack nack)
         {
-            var key = commId.UniqueKey;
+            var communicationKey = commId.UniqueKey;
 
-            this.Communication.Remove(key);
+            SRGOutgoingMessage outgoingMessage = null;
+            var hasOutgoingMessage = false;
 
-            commId.LogError(logger, $"NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
+            Communication.Operate(() =>
+            {
+                outgoingMessage = Communication
+                                                .RetrieveOrDefaultUnsafe(commId.CommunicationChainId)?
+                                                .OutgoingMessage;
 
-            this.StatisticsTracker.TotalNacks.Increment();
+                var oms = Communication.RetrieveOrDefaultUnsafe(commId.CommunicationChainId);
+
+                hasOutgoingMessage = oms != null;
+
+                if (hasOutgoingMessage)
+                {
+                    outgoingMessage = oms.OutgoingMessage;
+                }
+
+                Communication.RemoveUnsafe(communicationKey);
+            });
+
+            var nackId = Guid.NewGuid();
+
+            var nackKey = $"{nackId}_{communicationKey}";
+
+            var outgoingMessageLogString = hasOutgoingMessage
+                ? $"\r\n{JsonConvert.SerializeObject(outgoingMessage)}"
+                : "Null";
+
+            commId.LogError(logger, $"{nackId} NACK source outgoing message:{outgoingMessageLogString}");
+
+
+            commId.LogError(logger, $"{nackId} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
+
+
+            StatisticsTracker.TotalNacks.Increment();
         }
 
-        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, string data)
+        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, object payload)
         {
             var connectionId = this.GetConnectionId(windowId);
 
-            var message = new OutgoingMessage()
+            var message = new SRGOutgoingMessage()
             {
                 CommunicationChainId = communicationChainId,
-                Data = data
+                Type = communicationType,                
+                Payload = payload
             };
 
             await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message);
 
-            this.StatisticsTracker.TotalOutgoingCount.Increment();
+            StatisticsTracker.TotalOutgoingCount.Increment();
         }
 
         public virtual object RenderStatistics(TStatistics statistics)
         {
 
-            this.StatisticsTracker.LoadStatistics(statistics);
+            StatisticsTracker.LoadStatistics(statistics);
 
-            statistics.CurrentConnections = this.ConnectionToWindowIds.Count;
-            statistics.CurrentWindows = this.WindowToConnectionIds.Count;
+            statistics.CurrentConnections = ConnectionToWindowIds.Count;
+            statistics.CurrentWindows = WindowToConnectionIds.Count;
 
-            statistics.CurrentCommunication = this.Communication.Count;
+            statistics.CurrentCommunication = Communication.Count;
 
             return statistics;
         }
+
+        public object RenderStatistics() => RenderStatistics(new TStatistics());
 
         public virtual void Purge()
         {
             ConnectionToWindowIds.Clear();
             WindowToConnectionIds.Clear();
             Communication.Clear();
+        }
+
+        public virtual void StartBackgroundTasks()
+        {
+            Task.Run(() =>
+            {
+                statisticsLogIntervalMiliseconds = HubProvider.Configuration.Backend.StatisticsLogIntervalMinutes * 1000 * 60;
+                logger.LogInformation($"Starting stats logging background task, logging interval: {statisticsLogIntervalMiliseconds} miliseconds...");
+
+                while (true)
+                {
+                    Thread.Sleep(statisticsLogIntervalMiliseconds);
+                    logger.LogInformation($"[Sender stats] @ {DateTime.Now}:\r\n{JsonConvert.SerializeObject(RenderStatistics())}");
+                }
+            });
         }
     }
 }

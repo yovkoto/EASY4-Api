@@ -159,6 +159,11 @@ namespace Light.Easy.Ds.BusinessLogic
                 signStartRequest.Email,
                 getDeepLink = true,
 
+                CustomerAttributes = new
+                {
+                    WorkflowType = this.GetWorkflowType(signStartRequest.CreditDebitType, signStartRequest.CustomerType),
+                },
+
                 // Mobile = "+491711234567",
                 // RedirectURL = new
                 // {
@@ -1173,6 +1178,22 @@ namespace Light.Easy.Ds.BusinessLogic
             }
 
             throw new EasyException(ErrorCodes.PdfSigner.DownloadCallImageForSigningFailed);
+        }
+
+        private string GetWorkflowType(ECreditDebitType creditDebitType, ECustomerType customerType)
+        {
+            if (creditDebitType == ECreditDebitType.prepaid)
+            {
+                return DsWorkflowTypes.Prepaid;
+            }
+
+            return customerType switch
+            {
+                ECustomerType.personal => DsWorkflowTypes.Personal,
+                ECustomerType.soho => DsWorkflowTypes.Soho,
+                ECustomerType.business => DsWorkflowTypes.Business,
+                _ => null
+            };
         }
     }
 
