@@ -4,6 +4,6 @@
 
     public class UIExceptionDto : UIErrorMessageBase
     {
-        public ExpandoObject Exception { get; set; }
+        public object Exception { get; set; }
     }
 }
