@@ -10,6 +10,7 @@
     using Newtonsoft.Json;
     using System;
     using System.Runtime.CompilerServices;
+    using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
 
@@ -183,7 +184,7 @@
             commId.LogError(logger, $"{nackId} NACK source outgoing message:{outgoingMessageLogString}");
 
 
-            commId.LogError(logger, $"{nackId} NACK from client, failure info received:\r\n{JsonConvert.SerializeObject(nack)}");
+            commId.LogError(logger, $"{nackId} NACK from client, failure info received:\r\n{System.Text.Json.JsonSerializer.Serialize(nack)}");
 
 
             StatisticsTracker.TotalNacks.Increment();
