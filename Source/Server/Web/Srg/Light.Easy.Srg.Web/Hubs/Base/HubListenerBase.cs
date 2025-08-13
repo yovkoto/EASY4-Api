@@ -2,18 +2,24 @@
 {
     using Light.Easy.Srg.Domain.Classes.DTO;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming.Errors;
     using Microsoft.AspNetCore.SignalR;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using System;
     using System.Runtime.CompilerServices;
+    using System.Text;
     using System.Threading.Tasks;
 
     public abstract class HubListenerBase<TStatisticsTracker, TStatistics> : Hub
         where TStatisticsTracker : StatisticsTrackerBase<TStatistics>
         where TStatistics : StatisticsBase
     {
-        protected readonly IHubSender<TStatisticsTracker, TStatistics> Sender;
         protected readonly ILogger<HubListenerBase<TStatisticsTracker, TStatistics>> logger;
+
+        protected readonly IHubSender<TStatisticsTracker, TStatistics> Sender;
+        protected string ConnectionId => Context.ConnectionId;
+        protected string WindowId => Sender.GetWindowId(ConnectionId);
 
         public HubListenerBase(ILogger<HubListenerBase<TStatisticsTracker, TStatistics>> logger)
         {
@@ -33,7 +39,7 @@
             {
                 //Is it a ghost disconnect?
                 var isKnownConnection = Sender.HasConnectionId(connectionId);
-                
+
                 if (isKnownConnection)
                 {
                     statisticsTracker.TotalRealInactivityDisconnects.Increment();
@@ -42,7 +48,7 @@
                 else
                 {
                     statisticsTracker.TotalGhostInactivityDisconnects.Increment();
-                    this.logger.LogInformation($"Ghost inactivity disconnet by {connectionId}");                    
+                    this.logger.LogInformation($"Ghost inactivity disconnet by {connectionId}");
                 }
 
                 return;
@@ -71,9 +77,7 @@
 
         public override async Task OnConnectedAsync()
         {
-            var connId = Context.ConnectionId;
-
-            this.logger.LogInformation($"Connection established by {connId}");
+            this.logger.LogInformation($"Connection established by {ConnectionId}");
 
             Sender.OnConnect();
 
@@ -82,7 +86,7 @@
 
         public override async Task OnDisconnectedAsync(Exception exception)
         {
-            var connId = Context.ConnectionId;
+            var connId = ConnectionId;
 
             if (exception != null)
             {
@@ -100,35 +104,51 @@
 
         public void Identify(IdenitifiactionRequest idenitifiactionRequest)
         {
-            Sender.Identify(idenitifiactionRequest.WindowId, this.Context.ConnectionId);
+            Sender.Identify(idenitifiactionRequest.WindowId, ConnectionId);
         }
 
         public void AckReceived(string communicationChainId)
         {
-            var windowId = Sender.GetWindowId(Context.ConnectionId);
-
-            var id = new CommunicationIdentifier(windowId, communicationChainId);
+            var id = new CommunicationIdentifier(WindowId, communicationChainId);
 
             Sender.HandleAckReceived(id);
         }
 
         public void AckSuccess(string communicationChainId)
         {
-            var windowId = Sender.GetWindowId(Context.ConnectionId);
-
-            var id = new CommunicationIdentifier(windowId, communicationChainId);
+            var id = new CommunicationIdentifier(WindowId, communicationChainId);
 
             Sender.HandleAckSuccess(id);
         }
 
         public void NackFailure(Nack nack)
         {
-            var windowId = Sender.GetWindowId(Context.ConnectionId);
             var communicationChainId = nack.CommunicationChainId;
 
-            var id = new CommunicationIdentifier(windowId, communicationChainId);
+            var id = new CommunicationIdentifier(WindowId, communicationChainId);
 
             Sender.HandleNackFailure(id, nack);
+        }
+
+        public void HandleUIException(UIExceptionDto uIExceptionDto)
+        {
+            var ex = uIExceptionDto.Exception;
+            var payload = uIExceptionDto.Payload;
+
+            var sb = new StringBuilder($"{ConnectionId}/{WindowId}: UI Exception received.");
+            if (ex != null)
+            {
+                sb.Append("Exception:");
+                sb.AppendLine(JsonConvert.SerializeObject(ex));
+            }
+
+            if (payload != null)
+            {
+                sb.Append("Auxiliary payload:");
+                sb.AppendLine(JsonConvert.SerializeObject(payload));
+            }
+
+            this.logger.LogError(sb.ToString());
         }
     }
 }

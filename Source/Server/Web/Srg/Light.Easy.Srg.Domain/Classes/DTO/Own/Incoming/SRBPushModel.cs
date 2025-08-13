@@ -21,7 +21,7 @@
                 Mode = Mode
             };
 
-            var payload = new
+            var payload = new SRGOutgoingMessagePayload()
             {
                 RawData = JsonConvert.DeserializeObject<ExpandoObject>(Data),
                 Legacy = legacyInfo
