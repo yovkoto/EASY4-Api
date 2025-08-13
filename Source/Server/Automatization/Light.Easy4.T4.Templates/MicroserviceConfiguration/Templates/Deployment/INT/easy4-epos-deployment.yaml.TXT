@@ -87,24 +87,6 @@ spec:
           #   capabilities:
           #     add:
           #       - NET_ADMIN
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: [[[PORT]]]
-            successThreshold: 1
-            failureThreshold: 3
-            periodSeconds: 5
-            timeoutSeconds: 1
-            initialDelaySeconds: 5
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: [[[PORT]]]
-            successThreshold: 1
-            failureThreshold: 2
-            periodSeconds: 5
-            timeoutSeconds: 1
-            initialDelaySeconds: 2
           volumeMounts:
             # Dot NET
             - name: static-data

@@ -39,37 +39,7 @@ spec:
               value: http://+:[[[PORT]]]
 
           image: lightds.azurecr.io/easy4-[[[CONTAINER NAME]]]:latest
-          imagePullPolicy: Always
-          # securityContext:
-          #   privileged: true
-          #   capabilities:
-          #     add:
-          #       - NET_ADMIN
-          # livenessProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: [[[PORT]]]
-          #     failureThreshold: 3
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 60
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: [[[PORT]]]
-            successThreshold: 1
-            failureThreshold: [[[READINESS FAILURE THRESHOLD]]]
-            periodSeconds: 5
-            timeoutSeconds: [[[READINESS TIMEOUT SECONDS]]]
-            initialDelaySeconds: 2
-          # startupProbe:
-          #     httpGet:
-          #       path: /health
-          #       port: [[[PORT]]]
-          #     failureThreshold: 30
-          #     periodSeconds: 10
-          #     timeoutSeconds: 1
-          #     initialDelaySeconds: 60
+          imagePullPolicy: Always 
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared
