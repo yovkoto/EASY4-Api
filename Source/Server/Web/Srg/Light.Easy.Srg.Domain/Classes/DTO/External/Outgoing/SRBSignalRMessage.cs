@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.External.Outgoing
 {
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
-    using Newtonsoft.Json;
     using System;
+    using System.Text.Json;
 
     public class SRBSignalRMessage : SRBDTOBase
     {
@@ -45,7 +45,7 @@
                 //NOTE: Do NOT change the serializer to Newtonsoft.Json.
                 //The serializer fails miserably when trying to serialize a dynamic that was
                 //itself deserialized from json.
-                Data = JsonConvert.SerializeObject(payload)
+                Data = JsonSerializer.Serialize(payload)
             };
 
             return result;
