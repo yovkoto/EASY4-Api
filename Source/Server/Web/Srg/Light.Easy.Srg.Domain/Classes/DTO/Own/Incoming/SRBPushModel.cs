@@ -5,6 +5,7 @@
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
     using Newtonsoft.Json;
     using System.Collections.Generic;
+    using System.Dynamic;
 
     public class SRBPushModel : SRBDTOBase
     {
@@ -22,7 +23,7 @@
 
             var payload = new
             {
-                RawData = JsonConvert.DeserializeObject<Dictionary<string, object>>(Data),
+                RawData = JsonConvert.DeserializeObject<ExpandoObject>(Data),
                 Legacy = legacyInfo
             };
 
