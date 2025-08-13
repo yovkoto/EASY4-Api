@@ -7,6 +7,6 @@
         public string CommunicationChainId { get; set; }
         public ERequestType Type { get; set; }
 
-        public dynamic Payload { get; set; }
+        public object Payload { get; set; }
     }
 }
