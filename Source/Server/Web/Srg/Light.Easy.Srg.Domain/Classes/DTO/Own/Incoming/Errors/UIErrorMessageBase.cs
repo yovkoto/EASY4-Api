@@ -6,6 +6,6 @@
     {
         public string Description { get; set; }
 
-        public object Payload { get; set; }
+        public ExpandoObject Payload { get; set; }
     }
 }
