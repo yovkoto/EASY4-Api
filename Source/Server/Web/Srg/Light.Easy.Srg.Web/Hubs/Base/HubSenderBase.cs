@@ -92,7 +92,7 @@
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool HasConnectionId(string connectionId) => ConnectionToWindowIds.Contains(connectionId);
 
-        public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, OutgoingMessage message)
+        public async Task SendMessage(CommunicationIdentifier commId, ERequestType communicationType, SRGOutgoingMessage message)
         {
             var connectionId = this.GetConnectionId(commId.WindowId);
 
@@ -112,7 +112,9 @@
 
             StatisticsTracker.Outgoing.Increment(communicationType);
             StatisticsTracker.TotalOutgoingCount.Increment();
-            StatisticsTracker.TotalOutgoingSize.Increment(message.Data.Length);
+
+            //TODO: Figure out a way to size the dynamic payload property.
+            //StatisticsTracker.TotalOutgoingSize.Increment(message.Data.Length);
         }
 
         public void HandleAckReceived(CommunicationIdentifier commId)
@@ -149,7 +151,7 @@
         {
             var communicationKey = commId.UniqueKey;
 
-            OutgoingMessage outgoingMessage = null;
+            SRGOutgoingMessage outgoingMessage = null;
             var hasOutgoingMessage = false;
 
             Communication.Operate(() =>
@@ -187,14 +189,14 @@
             StatisticsTracker.TotalNacks.Increment();
         }
 
-        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, string data)
+        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, dynamic payload)
         {
             var connectionId = this.GetConnectionId(windowId);
 
-            var message = new OutgoingMessage()
+            var message = new SRGOutgoingMessage()
             {
                 CommunicationChainId = communicationChainId,
-                Data = data
+                Payload = payload
             };
 
             await HubContext.Clients.Client(connectionId).SendAsync("HandleMessage", communicationType, message);

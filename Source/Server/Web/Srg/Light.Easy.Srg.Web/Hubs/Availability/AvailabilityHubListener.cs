@@ -5,6 +5,7 @@
     using Light.Easy.Srg.Web.Hubs.Base;
     using Light.Easy.Srg.Web.Hubs.SRB;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using System.IO;
     using System.Threading.Tasks;
 
@@ -13,7 +14,7 @@
         public AvailabilityHubListener(ILogger<AvailabilityHubListener> logger) : base(logger)
         { }
 
-        public override async Task ProcessMessageInner(SRGMessage request)
+        public override async Task ProcessMessageInner(SRGIncomingMessage request)
         {
             var requestType = request.Type;
 
@@ -26,9 +27,9 @@
             {
                 case ERequestType.checkAvailability:
                     var str = await File.ReadAllTextAsync(Path.Combine("Static", "BFJ.json"));
+                    var deserialized = JsonConvert.DeserializeObject(str);
 
-
-                    await HubProvider.AvailabillitySender.SendMessage(windowId, commChainId, requestType, str);
+                    await HubProvider.AvailabillitySender.SendMessage(windowId, commChainId, requestType, deserialized);
                     break;
 
 

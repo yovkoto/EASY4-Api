@@ -1,19 +1,35 @@
 ﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO.External;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
+    using Newtonsoft.Json;
 
     public class SRBPushModel : SRBDTOBase
     {
+        public EEasyMode Mode { get; set; }
         public string ReceiverId { get; set; }
 
-        public OutgoingMessage ToOutgoingMessage()
+        public SRGOutgoingMessage ToOutgoingMessage()
         {
-            var result = new OutgoingMessage()
+            var legacyInfo = new OutgoingMessageLegacyProperties()
+            {
+                ConnectionId = ConnectionId,
+                ReceiverId = ReceiverId,
+                Mode = Mode
+            };
+
+            var payload = new
+            {
+                RawData = JsonConvert.DeserializeObject(Data),
+                Legacy = legacyInfo
+            };
+
+            var result = new SRGOutgoingMessage()
             {
                 CommunicationChainId = SRBChainId,
                 Type = Type,
-                Data = Data
+                Payload = payload
             };
 
             return result;

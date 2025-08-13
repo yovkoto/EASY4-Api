@@ -7,6 +7,6 @@
         public bool HasAckReceived { get; set; }
         public Action SendAction { get; set; }
 
-        public OutgoingMessage OutgoingMessage { get; set; }
+        public SRGOutgoingMessage OutgoingMessage { get; set; }
     }
 }
