@@ -189,13 +189,14 @@
             StatisticsTracker.TotalNacks.Increment();
         }
 
-        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, dynamic payload)
+        public async Task SendMessage(string windowId, string communicationChainId, ERequestType communicationType, object payload)
         {
             var connectionId = this.GetConnectionId(windowId);
 
             var message = new SRGOutgoingMessage()
             {
                 CommunicationChainId = communicationChainId,
+                Type = communicationType,                
                 Payload = payload
             };
 
