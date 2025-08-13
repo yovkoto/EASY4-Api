@@ -17,7 +17,7 @@
             this.e3SRBClient = e3SRBClient;
         }
 
-        public override async Task ProcessMessageInner(IncomingMessage message)
+        public override async Task ProcessMessageInner(SRGIncomingMessage message)
         {
             var requestType = message.Type;
 

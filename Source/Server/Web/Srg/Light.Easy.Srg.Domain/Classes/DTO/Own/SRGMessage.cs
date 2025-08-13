@@ -1,11 +1,12 @@
-﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing
+﻿namespace Light.Easy.Srg.Domain.Classes.DTO.Own
 {
     using Light.Easy.Domain.Common.Enums;
 
-    public class OutgoingMessage
+    public class SRGMessage
     {
         public string CommunicationChainId { get; set; }
         public ERequestType Type { get; set; }
-        public string Data { get; set; }
+
+        public object Payload { get; set; }
     }
 }

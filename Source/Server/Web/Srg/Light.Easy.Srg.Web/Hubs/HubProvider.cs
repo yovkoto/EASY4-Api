@@ -110,6 +110,12 @@
             DefineHubs();
 
             services.AddSignalR();
+            //MS: Use this to configure the max request size.
+            //The default of 32KB should be enough, though.
+            //services.AddSignalR(options =>
+            //{
+            //    options.MaximumReceiveMessageSize = null;
+            //});
 
             foreach (var pair in hubInfos)
             {

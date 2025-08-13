@@ -8,7 +8,7 @@
     {
         public TValue this[TKey key]
         {
-            get => Retrieve(key);
+            get => RetrieveOrDefault(key);
             set => Set(key, value);
         }
 
@@ -52,15 +52,22 @@
             }
         }
 
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void RemoveUnsafe(TKey key)
+        {
+            if (container.ContainsKey(key))
+            {
+                container.Remove(key);
+            }
+        }
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Remove(TKey key)
         {
             lock (lockObject)
             {
-                if (container.ContainsKey(key))
-                {
-                    container.Remove(key);
-                }
+                RemoveUnsafe(key);
             };
         }
 
@@ -84,14 +91,6 @@
             };
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void RemoveUnsafe(TKey key)
-        {
-            if (container.ContainsKey(key))
-            {
-                container.Remove(key);
-            }
-        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TValue Retrieve(TKey key)
@@ -103,24 +102,30 @@
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TValue RetrieveOrDefault(TKey key)
+        public TValue RetrieveOrDefaultUnsafe(TKey key)
         {
-            lock (lockObject)
+            if (container.ContainsKey(key))
             {
-                if (container.ContainsKey(key))
-                {
-                    return container[key];
-                }
+                return container[key];
             }
 
             return default;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public TValue RetrieveOrDefault(TKey key)
+        {
+            lock (lockObject)
+            {
+                return RetrieveOrDefaultUnsafe(key);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear()
         {
             lock (lockObject)
-            { 
+            {
                 container.Clear();
             };
         }
