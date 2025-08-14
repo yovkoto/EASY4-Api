@@ -71,5 +71,7 @@
     <Build Include="scim\Tables\Membership.sql" />
     <Build Include="dbo\Tables\__EFMigrationsHistory.sql" />
     <Build Include="Security\scim.sql" />
+    <Build Include="scim\Tables\AccountProperties.sql" />
+    <Build Include="scim\Tables\AccountToAccountProperties.sql" />
   </ItemGroup>
 </Project>
