@@ -23,14 +23,14 @@
 
             var commChainId = message.CommunicationChainId;
 
-            var connectionId = Context.ConnectionId;
+            var connectionId = ConnectionId;
 
             Guid windowId;
 
             //The assumption is that we'll be moving away from a simple GUID to a more secure key.
             //But E3 wants a guid
             //So, we'll just send an empty one.
-            var senderWindowId = Sender.GetWindowId(connectionId);
+            var senderWindowId = WindowId;
             if (!Guid.TryParse(senderWindowId, out windowId))
             {
                 windowId = Guid.Empty;

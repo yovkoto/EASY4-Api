@@ -2,11 +2,9 @@
 {
     using Light.Easy.Domain.Common.Enums;
 
-    public class SRGMessage
+    public class SRGMessageBase
     {
         public string CommunicationChainId { get; set; }
         public ERequestType Type { get; set; }
-
-        public object Payload { get; set; }
     }
 }

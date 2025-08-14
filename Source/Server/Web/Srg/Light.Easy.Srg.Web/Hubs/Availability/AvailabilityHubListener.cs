@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Srg.Domain.Classes.DTO.Own.Incoming;
+    using Light.Easy.Srg.Domain.Classes.DTO.Own.Outgoing;
     using Light.Easy.Srg.Web.Hubs.Base;
     using Light.Easy.Srg.Web.Hubs.SRB;
     using Microsoft.Extensions.Logging;
@@ -21,7 +22,7 @@
 
             var commChainId = request.CommunicationChainId;
 
-            var connectionId = base.Context.ConnectionId;
+            var connectionId = base.ConnectionId;
             var windowId = base.Sender.GetWindowId(connectionId);
 
             switch (requestType)
@@ -30,7 +31,12 @@
                     var str = await File.ReadAllTextAsync(Path.Combine("Static", "BFJ.json"));
                     var deserialized = JsonConvert.DeserializeObject<ExpandoObject>(str);
 
-                    await HubProvider.AvailabillitySender.SendMessage(windowId, commChainId, requestType, deserialized);
+                    var payload = new SRGOutgoingMessagePayload()
+                    {
+                        RawData = deserialized
+                    };
+
+                    await HubProvider.AvailabillitySender.SendMessage(windowId, commChainId, requestType, payload);
                     break;
 
 
