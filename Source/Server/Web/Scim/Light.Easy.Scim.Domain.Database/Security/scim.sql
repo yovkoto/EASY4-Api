@@ -1,0 +1,3 @@
+﻿CREATE SCHEMA [scim]
+    AUTHORIZATION [dbo];
+
