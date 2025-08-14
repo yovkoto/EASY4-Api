@@ -73,5 +73,6 @@
     <Build Include="Security\scim.sql" />
     <Build Include="scim\Tables\AccountProperties.sql" />
     <Build Include="scim\Tables\AccountToAccountProperties.sql" />
+    <Build Include="scim\Tables\Versions.sql" />
   </ItemGroup>
 </Project>
