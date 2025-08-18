@@ -4,6 +4,8 @@
 	[AccountId]				INT					NOT NULL,
 	[PropertyId]			INT					NOT NULL,
 	[VersionId]				INT					NOT NULL,
+	[Created]				DATETIME2 (7)		NOT NULL,
+	[Changed]				DATETIME2 (7)		NULL,
 
 	CONSTRAINT	[PK_AccountToAccountProperty]		PRIMARY KEY CLUSTERED ([Id] ASC),
 
