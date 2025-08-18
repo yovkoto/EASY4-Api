@@ -26,6 +26,9 @@
         public DbSet<AccessRight> AccessRight { get; set; }
         public DbSet<ScimAccount> Account { get; set; }
         public DbSet<Membership> Membership { get; set; }
+        public DbSet<ScimDefinitionVersion> Version { get; set; }
+        public DbSet<Property> Property { get; set; }
+        public DbSet<AccountProperty> AccountProperty { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

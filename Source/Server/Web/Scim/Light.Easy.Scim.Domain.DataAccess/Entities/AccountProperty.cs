@@ -26,6 +26,6 @@
         public virtual ScimAccount Account { get; set; }
 
         public virtual Property Property { get; set; }
-        public virtual Version Version { get; set; }
+        public virtual ScimDefinitionVersion Version { get; set; }
     }
 }

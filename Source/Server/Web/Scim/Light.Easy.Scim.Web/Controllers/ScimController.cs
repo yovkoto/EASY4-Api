@@ -132,5 +132,13 @@
             }
         }
 
+        [HttpGet]
+        [Route("Test")]
+        [AllowAnonymous]
+        public async Task Test()
+        {
+            await accountService.TestAsync();
+        }
+
     }
 }

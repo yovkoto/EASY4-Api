@@ -259,4 +259,19 @@ public class AccountService : IAccountService
 
         return result!;
     }
+
+    public async Task<ScimServiceResponse> TestAsync()
+    {
+
+        //var version = new ScimDefinitionVersion()
+        //{
+        //    Name = "Initial",
+        //    Description = "Initial version of the SCIM Properties definition."
+        //};
+
+        //context.Version.Add(version);
+        //await context.SaveChangesAsync();
+
+        return ScimServiceResponse.OkResponse;
+    }
 }

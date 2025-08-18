@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations;
 
-    public class Version : BaseEntityCreatedChanged<int>
+    public class ScimDefinitionVersion : BaseEntityCreatedChanged<int>
     {
         // Id (int) comes from base class
 

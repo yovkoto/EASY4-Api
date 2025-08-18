@@ -22,5 +22,7 @@
         Task<ScimServiceResponse> RevokeAccessRight(string uId, string accessRightName);
 
         Task<ScimServiceResponse> DeleteAccountAsync(string uId);
+
+        Task<ScimServiceResponse> TestAsync();
     }
 }
