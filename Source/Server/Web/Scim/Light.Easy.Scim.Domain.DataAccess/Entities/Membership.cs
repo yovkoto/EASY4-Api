@@ -1,10 +1,10 @@
-﻿using Light.Easy.Domain.Data.Base;
-using Light.Easy.Web.Scim.DataAccess;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-namespace Light.Easy.Scim.Domain.DataAccess.Entities
+﻿namespace Light.Easy.Scim.Domain.DataAccess.Entities
 {
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Web.Scim.DataAccess;
+    using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     public class Membership : BaseEntityCreatedChanged<int>
     {
         private const string ScimAccountTableName = nameof(ScimDbContext.Account);

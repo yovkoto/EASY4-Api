@@ -1,8 +1,8 @@
-﻿CREATE TABLE [scim].[Versions]
+﻿CREATE TABLE [scim].[Version]
 (
 	[Id]				INT				IDENTITY (1, 1) NOT NULL,
 	[Name]				VARCHAR(255)	NOT NULL,
 	[Description]		VARCHAR(MAX)	NOT NULL
 
-	CONSTRAINT [PK_Versions] PRIMARY KEY CLUSTERED ([Id] ASC)
+	CONSTRAINT [PK_Version] PRIMARY KEY CLUSTERED ([Id] ASC)
 )

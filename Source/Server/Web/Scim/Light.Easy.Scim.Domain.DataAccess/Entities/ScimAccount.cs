@@ -1,9 +1,9 @@
-﻿using Light.Easy.Domain.Data.Base;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-
-namespace Light.Easy.Scim.Domain.DataAccess.Entities
+﻿namespace Light.Easy.Scim.Domain.DataAccess.Entities
 {
+    using Light.Easy.Domain.Data.Base;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
+
     public class ScimAccount : BaseEntityCreatedChanged<int>
     {
         [Required]
@@ -75,5 +75,7 @@ namespace Light.Easy.Scim.Domain.DataAccess.Entities
         public string DEPARTMENT { get; set; }
 
         public virtual ICollection<Membership> Memberships { get; set; }
+
+        public virtual ICollection<AccountProperty> Properties { get; set; }
     }
 }
