@@ -407,6 +407,11 @@
 
             foreach (var role in model.Roles ??= new List<string>())
             {
+                if(role == Roles.TemoShopManager)
+                {
+                    await this.AssignToRole(originalUser, Roles.Temo.Dealer);
+                }
+
                 await this.AssignToRole(originalUser, role);
             }
 
@@ -414,6 +419,11 @@
 
             foreach (var r in toremove)
             {
+                if (r == Roles.TemoShopManager)
+                {
+                    await this.UnassignFromRole(originalUser, Roles.Temo.Dealer);
+                }
+
                 await this.UnassignFromRole(originalUser, r);
             }
 
