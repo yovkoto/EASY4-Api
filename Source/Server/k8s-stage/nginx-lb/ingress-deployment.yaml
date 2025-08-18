@@ -1876,6 +1876,17 @@ spec:
                 port:
                   name: web
 
+    - host: basestage.vf-easy.de
+      http:
+        paths:
+          - path: "/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: temo-web
+                port:
+                  name: web
+
     - host: easy4stage.vf-easy.de
       http:
         paths:
