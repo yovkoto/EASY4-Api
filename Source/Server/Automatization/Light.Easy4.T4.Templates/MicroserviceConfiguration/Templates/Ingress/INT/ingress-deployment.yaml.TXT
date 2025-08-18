@@ -1708,11 +1708,11 @@ spec:
         # - easy4-otelo.tradelight.net
         # - easy4-cable.tradelight.net
         - base.tradelight.net
-        # - easy4-ui.tradelight.net
         # - easy4-am.tradelight.net
         # - easy4-io.tradelight.net
         # - easy4-sign.tradelight.net
         - bo3.tradelight.net
+        - easy4.tradelight.net
         # - easy4-tivano.tradelight.net
         # - checkmk-monitoring.tradelight.net
         # - easy4-dsl.tradelight.net

@@ -1696,6 +1696,7 @@ spec:
   # This section is only required if TLS is to be enabled for the Ingress
   tls:
     - hosts:
+        - easy4stage.vf-easy.de
         - easy4stage-ms.vf-easy.de
         # - easy4stage-sso.vf-easy.de
         - basestage.vf-easy.de

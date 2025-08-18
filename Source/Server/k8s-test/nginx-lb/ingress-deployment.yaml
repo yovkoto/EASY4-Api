@@ -1891,17 +1891,6 @@ spec:
                 port:
                   name: web
 
-    - host: easy4.tradelight.net
-      http:
-        paths:
-          - path: "/(.*)"
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-ui-service
-                port:
-                  name: web
-
     - host: base.tradelight.net
       http:
         paths:
@@ -1910,6 +1899,17 @@ spec:
             backend:
               service:
                 name: temo-web
+                port:
+                  name: web
+
+    - host: easy4.tradelight.net
+      http:
+        paths:
+          - path: "/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-ui-service
                 port:
                   name: web
 
