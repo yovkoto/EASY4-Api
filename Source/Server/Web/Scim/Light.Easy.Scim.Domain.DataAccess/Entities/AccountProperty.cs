@@ -23,6 +23,9 @@
         [ForeignKey(nameof(Version))]
         public int VersionId { get; set; }
 
+        [Required]
+        public string Value { get; set; }
+
         public virtual ScimAccount Account { get; set; }
 
         public virtual Property Property { get; set; }

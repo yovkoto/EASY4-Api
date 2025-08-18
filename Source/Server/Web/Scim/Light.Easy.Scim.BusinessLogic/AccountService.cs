@@ -262,6 +262,24 @@ public class AccountService : IAccountService
 
     public async Task<ScimServiceResponse> TestAsync()
     {
+        var version = context.Version.First();
+        var property = new Property { Name = "TestProperty 2" };
+        context.Property.Add(property);
+
+        var account = context.Account.First();
+
+        var accountProp = new AccountProperty()
+        {
+            Account = account,
+            Property = property,
+            Version = version,
+            Value = "Test value 2"
+        };
+
+        context.AccountProperty.Add(accountProp);
+
+        await context.SaveChangesAsync();
+
 
         //var version = new ScimDefinitionVersion()
         //{
