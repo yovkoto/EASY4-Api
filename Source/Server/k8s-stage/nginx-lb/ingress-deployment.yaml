@@ -1876,14 +1876,14 @@ spec:
                 port:
                   name: web
 
-    - host: bo-stage.vf-easy.de
+    - host: basestage.vf-easy.de
       http:
         paths:
           - path: "/(.*)"
             pathType: Prefix
             backend:
               service:
-                name: bo-service
+                name: temo-web
                 port:
                   name: web
 
