@@ -1887,9 +1887,21 @@ spec:
                 port:
                   name: web
 
+    - host: easy4stage.vf-easy.de
+      http:
+        paths:
+          - path: "/(.*)"
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-ui-service
+                port:
+                  name: web
+
   # This section is only required if TLS is to be enabled for the Ingress
   tls:
     - hosts:
+        - easy4stage.vf-easy.de
         - easy4stage-ms.vf-easy.de
         # - easy4stage-sso.vf-easy.de
         - basestage.vf-easy.de

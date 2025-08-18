@@ -94,6 +94,7 @@ SSO.--->sso--->--->PROD
 Customer service.--->cv--->--->ALL
 Back office.--->bo--->--->ALL
 Temo--->base--->--->ALL
+New UI--->easy4-ui-service--->--->ALL
 
 =======================================================================================
 WILL APPLY CONFIGURATIONS
@@ -125,6 +126,7 @@ No project.->kibana->5601
 Customer service.->cv->
 Back office.->bo->
 Temo->base->
+New UI->easy4-ui-service->
 END OF LOCAL ENVIRONMENT
 =======================================================================================
 
@@ -155,6 +157,7 @@ No project.->kibana->5601
 Customer service.->cv->
 Back office.->bo->
 Temo->base->
+New UI->easy4-ui-service->
 END OF INT ENVIRONMENT
 =======================================================================================
 
@@ -185,6 +188,7 @@ No project.->kibana->5601
 Customer service.->cv->
 Back office.->bo->
 Temo->base->
+New UI->easy4-ui-service->
 END OF STG ENVIRONMENT
 =======================================================================================
 
@@ -216,6 +220,7 @@ SSO.->sso->
 Customer service.->cv->
 Back office.->bo->
 Temo->base->
+New UI->easy4-ui-service->
 END OF PROD ENVIRONMENT
 =======================================================================================
 
