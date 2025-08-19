@@ -43,7 +43,7 @@ public static class Internals
     public const string DockerComposeTemplate = "docker-compose.yml.TXT";
 
     public const string IngressDeploymentMicroserviceSectionTemplate = "ingress-deployment-[container].yaml.TXT";
-    public const string IngressDeploymentHostSectionTemplate = "ingress-deployment- host section.yaml.TXT";
+    public const string IngressDeploymentHostSectionTemplate = "ingress-deployment-host section.yaml.TXT";
     public const string IngressDeploymentTemplate = "ingress-deployment.yaml.TXT";
 
     public const string ContainersMicroserviceTemplate = "containers-[container].json.TXT";
