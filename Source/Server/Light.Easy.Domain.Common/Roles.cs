@@ -22,7 +22,7 @@
 
         public static List<string> SelectableRoles = new List<string>
         {
-            UserManager, E3User, ProductOrder, TemoShopManager
+            UserManager, E3User, ProductOrder, TemoShopManager, Temo.Dealer
         };
 
         public static class Temo
