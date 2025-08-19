@@ -140,5 +140,14 @@
             await accountService.TestAsync();
         }
 
+
+        [HttpGet]
+        [Route("TestGETALLLLLLLL")]
+        [AllowAnonymous]
+        public async Task<IActionResult> TestGETALL()
+        {
+            return Ok(await accountService.TESTRETRIEVE());
+        }
+
     }
 }

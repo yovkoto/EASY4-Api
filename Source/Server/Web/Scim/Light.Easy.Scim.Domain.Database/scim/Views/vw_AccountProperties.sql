@@ -6,8 +6,10 @@ SELECT
 	A.[Id]			AS [AccountId],
 	A.[UniqueId]	AS [UniqueId],
 	A.[ExternalId]	AS [ExternalId],
+	P.[Id]			AS [PropertyId],
 	P.[Name]		AS [PropertyName],
-	AP.[Value]		AS [Value]
+	AP.[Value]		AS [Value],
+	V.[Id]			AS [VersionId]
 FROM [scim].[Property] P
 INNER JOIN [scim].[AccountProperty] AP ON AP.PropertyId = P.Id
 INNER JOIN [scim].[Version] V ON AP.VersionId = V.Id

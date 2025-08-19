@@ -260,6 +260,11 @@ public class AccountService : IAccountService
         return result!;
     }
 
+    public async Task<object> TESTRETRIEVE()
+    {
+        return await context.TEST.ToListAsync();
+    }
+
     public async Task<ScimServiceResponse> TestAsync()
     {
         var version = context.Version.First();

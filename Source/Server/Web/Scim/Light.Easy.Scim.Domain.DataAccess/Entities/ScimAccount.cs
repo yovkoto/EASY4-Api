@@ -77,5 +77,6 @@
         public virtual ICollection<Membership> Memberships { get; set; }
 
         public virtual ICollection<AccountProperty> Properties { get; set; }
+        public virtual ICollection<ViewSPROCTest> TEST { get; set; }
     }
 }

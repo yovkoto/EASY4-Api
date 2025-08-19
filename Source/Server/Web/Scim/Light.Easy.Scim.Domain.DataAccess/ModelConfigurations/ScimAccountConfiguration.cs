@@ -21,6 +21,10 @@
             builder.
                 HasMany(x => x.Properties)
                 .WithOne(x => x.Account);
+
+            builder.
+                HasMany(x => x.TEST)
+                .WithOne(x => x.Account);
         }
     }
 }

@@ -10,7 +10,7 @@ BEGIN
 			
 			IF @AccountId IS NULL
 			BEGIN
-				RAISERROR('External account Id doesn''t exist. ', 16, 1);
+				RAISERROR('External account Id doesn''t exist.', 16, 1);
 			END
 
 			DECLARE @TimeStamp DATETIME2(7) = CURRENT_TIMESTAMP;

@@ -24,5 +24,7 @@
         Task<ScimServiceResponse> DeleteAccountAsync(string uId);
 
         Task<ScimServiceResponse> TestAsync();
+
+        Task<object> TESTRETRIEVE();
     }
 }
