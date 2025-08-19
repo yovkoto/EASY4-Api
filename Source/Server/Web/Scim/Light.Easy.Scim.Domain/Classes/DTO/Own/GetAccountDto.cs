@@ -8,6 +8,9 @@
     {
         [JsonPropertyName("id")]
         public string Id { get; set; }
+
+        public object WRAPPEDTEST { get; set; }
+
         public List<string> Groups { get; set; }
     }
 }

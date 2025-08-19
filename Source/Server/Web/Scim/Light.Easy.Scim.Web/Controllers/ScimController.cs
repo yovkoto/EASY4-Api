@@ -34,6 +34,7 @@
             this.logger = logger;
         }
 
+        [AllowAnonymous]
         [SwaggerOperation("Retrieve all accounts.", Tags = [RetrievalTag])]
         [HttpGet]
         public async Task<IActionResult> GetAllAccounts()

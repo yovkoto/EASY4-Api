@@ -34,21 +34,21 @@ public class PropertySetter
 
         switch (property)
         {
-            case AccountProperties.Password:
-                dto.PASSWORD = value;
-                break;
+            //case AccountProperties.Password:
+            //    dto.PASSWORD = value;
+            //    break;
 
-            case AccountProperties.Active:
-                dto.ACTIVE  = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
-                break;
+            //case AccountProperties.Active:
+            //    dto.ACTIVE  = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+            //    break;
 
-            case AccountProperties.Locked:
-                dto.LOCKED  = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
-                break;
+            //case AccountProperties.Locked:
+            //    dto.LOCKED  = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+            //    break;
 
-            case AccountProperties.Deleted:
-                dto.DELETED  = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
-                break;
+            //case AccountProperties.Deleted:
+            //    dto.DELETED  = string.IsNullOrWhiteSpace(value) ? false : Convert.ToBoolean(value);
+            //    break;
 
         }
     }
