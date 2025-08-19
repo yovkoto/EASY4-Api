@@ -4,8 +4,8 @@ AS
 SELECT
 	AP.[Id]			AS [Id],
 	A.[Id]			AS [AccountId],
-	A.[U_ID]		AS [UniqueId],
-	A.[EXTERNAL_ID] AS [ExternalId],
+	A.[UniqueId]	AS [UniqueId],
+	A.[ExternalId]	AS [ExternalId],
 	P.[Name]		AS [PropertyName],
 	AP.[Value]		AS [Value]
 FROM [scim].[Property] P

@@ -1,7 +1,7 @@
 ﻿CREATE TABLE [scim].[Property]
 (
 	[Id]		INT				IDENTITY (1, 1) NOT NULL,
-	[Name]		VARCHAR(MAX),
+	[Name]		NVARCHAR(MAX),
 	[Created]	DATETIME2 (7)	NOT NULL,
 	[Changed]	DATETIME2 (7)	NULL,
 

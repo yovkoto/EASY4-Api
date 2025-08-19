@@ -4,7 +4,7 @@
 	[AccountId]				INT					NOT NULL,
 	[PropertyId]			INT					NOT NULL,
 	[VersionId]				INT					NOT NULL,
-	[Value]					VARCHAR(MAX)		NOT NULL,
+	[Value]					NVARCHAR(MAX)		NOT NULL,
 	[Created]				DATETIME2 (7)		NOT NULL,
 	[Changed]				DATETIME2 (7)		NULL,
 

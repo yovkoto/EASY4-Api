@@ -10,6 +10,6 @@
     CONSTRAINT [FK_Membership_AccessRight_AR_ID] FOREIGN KEY ([M_AR_ID]) REFERENCES [scim].[AccessRight] ([AR_ID]),
     CONSTRAINT [FK_Membership_AccessRight_Id_Int] FOREIGN KEY ([AccessRightId]) REFERENCES [scim].[AccessRight] ([Id]) ON DELETE CASCADE,
     CONSTRAINT [FK_Membership_Account_Id_Int] FOREIGN KEY ([AccountId]) REFERENCES [scim].[Account] ([Id]) ON DELETE CASCADE,
-    CONSTRAINT [FK_Membership_Account_U_ID] FOREIGN KEY ([M_U_ID]) REFERENCES [scim].[Account] ([U_ID])
+    CONSTRAINT [FK_Membership_Account_U_ID] FOREIGN KEY ([M_U_ID]) REFERENCES [scim].[Account] ([UniqueId])
 );
 
