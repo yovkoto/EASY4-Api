@@ -81,6 +81,7 @@
     <Build Include="scim\Types\UDTTPropertyValues.sql" />
     <Build Include="scim\Procedures\sp_CreateAccount.sql" />
     <Build Include="scim\Procedures\sp_DeleteAccount.sql" />
+    <Build Include="scim\Procedures\sp_UpdateAccount.sql" />
   </ItemGroup>
   <ItemGroup>
     <RefactorLog Include="Light.Easy.Scim.Domain.Database.refactorlog" />
