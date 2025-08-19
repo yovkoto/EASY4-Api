@@ -424,8 +424,15 @@ namespace Light.Easy.Ds.BusinessLogic
                     order.Data.Contract = new ContractDTO() { };
                 }
 
-                order.Data.Contract.ContractId = "x";
-                order.Data.Contract.RemoteCustomerId = "x";
+                if (string.IsNullOrEmpty(order.Data.Contract.ContractId))
+                {
+                    order.Data.Contract.ContractId = "x";
+                }
+
+                if (string.IsNullOrEmpty(order.Data.Contract.RemoteCustomerId))
+                {
+                    order.Data.Contract.RemoteCustomerId = "x";
+                }
             }
 
             if (!order.Ok)
