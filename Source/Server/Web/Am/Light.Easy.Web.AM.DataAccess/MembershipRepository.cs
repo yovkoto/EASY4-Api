@@ -28,6 +28,7 @@
             if (roleList.Contains(Roles.TemoShopManager) && !roleList.Contains(Roles.Temo.Dealer))
             {
                 roleList.Add(Roles.Temo.Dealer);
+                roleList.Remove(Roles.TemoShopManager);
             }
 
             var ctx = this.dbContext as AmDbContext;

@@ -407,12 +407,14 @@
 
             foreach (var role in model.Roles ??= new List<string>())
             {
-                if(role == Roles.TemoShopManager)
+                if (role == Roles.TemoShopManager)
                 {
                     await this.AssignToRole(originalUser, Roles.Temo.Dealer);
                 }
-
-                await this.AssignToRole(originalUser, role);
+                else
+                {
+                    await this.AssignToRole(originalUser, role);
+                }
             }
 
             var toremove = originalUser.Memberships.Where(x => Roles.SelectableRoles.Contains(x.Role.Name)).Select(x => x.Role.Name).Where(x => !model.Roles.Contains(x)).ToList();
@@ -423,8 +425,10 @@
                 {
                     await this.UnassignFromRole(originalUser, Roles.Temo.Dealer);
                 }
-
-                await this.UnassignFromRole(originalUser, r);
+                else
+                {
+                    await this.UnassignFromRole(originalUser, r);
+                }
             }
 
             await this.mainRepository.Update(originalUser, newUser, typeof(UserRequestResponse));
