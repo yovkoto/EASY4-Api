@@ -80,6 +80,7 @@
     <Build Include="scim\Views\vw_AccountProperties.sql" />
     <Build Include="scim\Types\UDTTPropertyValues.sql" />
     <Build Include="scim\Procedures\sp_CreateAccount.sql" />
+    <Build Include="scim\Procedures\sp_DeleteAccount.sql" />
   </ItemGroup>
   <ItemGroup>
     <RefactorLog Include="Light.Easy.Scim.Domain.Database.refactorlog" />
