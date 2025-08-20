@@ -77,7 +77,7 @@ BEGIN
 		END
 		
 		PRINT CONCAT('Version Id: ', @VersionId);		
-
+				
 		-- Drill down to the indifidual fields & unify the required/optional structures
 		DECLARE @SemiProcessed TABLE
 		(
@@ -137,6 +137,45 @@ BEGIN
 				[PreviouslyKnownAs]		NVARCHAR(MAX) AS JSON
 			 );
 		
+		-- Insert missing version fields
+		INSERT INTO [scim].[VersionFields]
+		(
+			[VersionId],
+			[Name],
+			[IsRequired],
+			[IsDisabledForCreate],
+			[IsDisabledForUpdate],
+			[Created]
+		)
+		SELECT
+			@VersionId,
+			SP.[Name],
+			SP.[IsRequired],
+			SP.[IsDisabledForCreate],
+			SP.[IsDisabledForUpdate],
+			CURRENT_TIMESTAMP
+		FROM
+			@SemiProcessed SP
+		LEFT JOIN [scim].[VersionFields] VF 
+			ON VF.VersionId = @VersionId AND VF.[Name] = SP.[Name]
+		WHERE 
+			VF.[Id] IS NULL;
+		
+		-- Create fields, that are not yet present in DB
+		INSERT INTO [scim].[Fields]
+		(
+			[Name],
+			[Created]
+		)
+		SELECT
+			SP.[Name],
+			CURRENT_TIMESTAMP
+		FROM
+			@SemiProcessed SP
+		LEFT JOIN [scim].[Fields] F ON F.[Name] = SP.[Name]
+		WHERE 
+			F.[Id] IS NULL;
+
 		-- Fully expand the structure
 
 		DECLARE @Processed TABLE
