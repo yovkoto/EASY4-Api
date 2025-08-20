@@ -9,11 +9,12 @@ SELECT
 	P.[Id]			AS [PropertyId],
 	P.[Name]		AS [PropertyName],
 	AP.[Value]		AS [Value],
-	V.[Id]			AS [VersionId]
-FROM [scim].[Property] P
-INNER JOIN [scim].[AccountProperty] AP ON AP.PropertyId = P.Id
-INNER JOIN [scim].[Version] V ON AP.VersionId = V.Id
-INNER JOIN [scim].[Account] A ON AP.AccountId = A.Id
+	V.[Id]			AS [VersionId],
+	V.[Number]		AS [VersionNumber]
+FROM [scim].[Properties] P
+INNER JOIN [scim].[AccountProperties] AP ON AP.PropertyId = P.Id
+INNER JOIN [scim].[Versions] V ON AP.VersionId = V.Id
+INNER JOIN [scim].[Accounts] A ON AP.AccountId = A.Id
 
 GO;
 

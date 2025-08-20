@@ -69,19 +69,21 @@
     <Folder Include="scim\Procedures" />
   </ItemGroup>
   <ItemGroup>
-    <Build Include="scim\Tables\Account.sql" />
-    <Build Include="scim\Tables\AccessRight.sql" />
-    <Build Include="scim\Tables\Membership.sql" />
+    <Build Include="scim\Tables\Accounts.sql" />
+    <Build Include="scim\Tables\AccessRights.sql" />
+    <Build Include="scim\Tables\Memberships.sql" />
     <Build Include="dbo\Tables\__EFMigrationsHistory.sql" />
     <Build Include="Security\scim.sql" />
-    <Build Include="scim\Tables\Property.sql" />
-    <Build Include="scim\Tables\AccountProperty.sql" />
-    <Build Include="scim\Tables\Version.sql" />
+    <Build Include="scim\Tables\Properties.sql" />
+    <Build Include="scim\Tables\AccountProperties.sql" />
+    <Build Include="scim\Tables\Versions.sql" />
     <Build Include="scim\Views\vw_AccountProperties.sql" />
     <Build Include="scim\Types\UDTTPropertyValues.sql" />
     <Build Include="scim\Procedures\sp_CreateAccount.sql" />
     <Build Include="scim\Procedures\sp_DeleteAccount.sql" />
     <Build Include="scim\Procedures\sp_UpdateAccount.sql" />
+    <Build Include="scim\Tables\VersionFields.sql" />
+    <Build Include="scim\Tables\VersionFieldsValueRestrictions.sql" />
   </ItemGroup>
   <ItemGroup>
     <RefactorLog Include="Light.Easy.Scim.Domain.Database.refactorlog" />

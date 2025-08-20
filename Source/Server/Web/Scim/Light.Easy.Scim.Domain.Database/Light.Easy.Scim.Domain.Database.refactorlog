@@ -7,4 +7,11 @@
     <Property Name="ParentElementType" Value="SqlTable" />
     <Property Name="NewName" Value="PropertyId" />
   </Operation>
+  <Operation Name="Rename Refactor" Key="5cdb27c6-a687-4e29-bd8e-a9b7a3c89324" ChangeDateTime="08/20/2025 06:23:41">
+    <Property Name="ElementName" Value="[scim].[Version]" />
+    <Property Name="ElementType" Value="SqlTable" />
+    <Property Name="ParentElementName" Value="[scim]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[Versions]" />
+  </Operation>
 </Operations>

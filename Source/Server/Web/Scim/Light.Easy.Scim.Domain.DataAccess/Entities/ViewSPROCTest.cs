@@ -1,18 +1,17 @@
 ﻿namespace Light.Easy.Scim.Domain.DataAccess.Entities
 {
     using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Web.Scim.DataAccess;
+    using Light.Easy.Scim.Domain.DataAccess.DBObjects;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
 
     public class ViewSPROCTest : BaseEntity<int> // inherit base entity for common props
     {
-        private const string ScimAccountTableName = nameof(ScimDbContext.Account);
 
         // Id (int) comes from base class
 
         [Required]
-        [ForeignKey(ScimAccountTableName)]
+        [ForeignKey(Tables.Account)]
         public int AccountId { get; set; }
 
         [Required]
@@ -30,7 +29,7 @@
         public string Value { get; set; }
 
         [Required]
-        [ForeignKey(nameof(Version))]
+        [ForeignKey(Tables.Version)]
         public int VersionId { get; set; }
 
         public virtual ScimAccount Account { get; set; }

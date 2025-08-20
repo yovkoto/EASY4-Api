@@ -1,26 +1,23 @@
 ﻿namespace Light.Easy.Scim.Domain.DataAccess.Entities
 {
     using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Web.Scim.DataAccess;
+    using Light.Easy.Scim.Domain.DataAccess.DBObjects;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
 
     public class AccountProperty : BaseEntityCreatedChanged<int>
     {
-        private const string ScimAccountTableName = nameof(ScimDbContext.Account);
-
         // Id (int) comes from base class
-
         [Required]
-        [ForeignKey(ScimAccountTableName)]
+        [ForeignKey(Tables.Account)]
         public int AccountId { get; set; }
 
         [Required]
-        [ForeignKey(nameof(Entities.Property))]
+        [ForeignKey(Tables.Property)]
         public int PropertyId { get; set; }
 
         [Required]
-        [ForeignKey(nameof(Version))]
+        [ForeignKey(Tables.Version)]
         public int VersionId { get; set; }
 
         [Required]

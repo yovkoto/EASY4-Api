@@ -9,7 +9,7 @@
     {
         public void Configure(EntityTypeBuilder<ScimAccount> builder)
         {
-            builder.ToTable(nameof(ScimDbContext.Account), ScimDbContext.DefaultSchema).HasKey(x => x.Id);
+            builder.ToTable(DBObjects.Tables.Account, ScimDbContext.DefaultSchema).HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

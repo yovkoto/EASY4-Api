@@ -1,9 +1,9 @@
-﻿CREATE TABLE [scim].[Property]
+﻿CREATE TABLE [scim].[Properties]
 (
 	[Id]		INT				IDENTITY (1, 1) NOT NULL,
 	[Name]		NVARCHAR(255)	UNIQUE NOT NULL,
 	[Created]	DATETIME2 (7)	NOT NULL,
 	[Changed]	DATETIME2 (7)	NULL,
 
-	CONSTRAINT	[PK_Property]	PRIMARY KEY CLUSTERED ([Id] ASC)
+	CONSTRAINT	[PK_Properties]	PRIMARY KEY CLUSTERED ([Id] ASC)
 )

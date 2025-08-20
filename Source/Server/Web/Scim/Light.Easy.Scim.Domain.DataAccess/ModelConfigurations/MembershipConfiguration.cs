@@ -9,7 +9,7 @@
     {
         public void Configure(EntityTypeBuilder<Membership> builder)
         {
-            builder.ToTable(nameof(ScimDbContext.Membership), ScimDbContext.DefaultSchema).HasKey(x => x.Id);
+            builder.ToTable(DBObjects.Tables.Membership, ScimDbContext.DefaultSchema).HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

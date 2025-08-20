@@ -9,7 +9,7 @@
     {
         public void Configure(EntityTypeBuilder<ViewSPROCTest> builder)
         {
-            builder.ToView("vw_AccountProperties", ScimDbContext.DefaultSchema).HasKey(x => x.Id);
+            builder.ToView(DBObjects.Views.AccountProperties, ScimDbContext.DefaultSchema).HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

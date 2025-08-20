@@ -1,4 +1,4 @@
-﻿CREATE TABLE [scim].[AccountProperty]
+﻿CREATE TABLE [scim].[AccountProperties]
 (
 	[Id]					INT					IDENTITY (1, 1) NOT NULL,
 	[AccountId]				INT					NOT NULL,
@@ -8,17 +8,17 @@
 	[Created]				DATETIME2 (7)		NOT NULL,
 	[Changed]				DATETIME2 (7)		NULL,
 
-	CONSTRAINT	[PK_AccountProperty]	PRIMARY KEY CLUSTERED ([Id] ASC),
+	CONSTRAINT	[PK_AccountProperties]	PRIMARY KEY CLUSTERED ([Id] ASC),
 
-	CONSTRAINT	[FK_AccountProperty_AccountId_Account_Id]
+	CONSTRAINT	[FK_AccountProperties_AccountId___Accounts_Id]
 	FOREIGN KEY	([AccountId])
-	REFERENCES	[scim].[Account] ([Id]),
+	REFERENCES	[scim].[Accounts] ([Id]),
 
-	CONSTRAINT	[FK_AccountProperty_PropertyId_Property_Id]
+	CONSTRAINT	[FK_AccountProperties_PropertyId___Properties_Id]
 	FOREIGN KEY	([PropertyId])
-	REFERENCES	[scim].[Property] ([Id]),
+	REFERENCES	[scim].[Properties] ([Id]),
 
 	CONSTRAINT	[FK_AccountProperty_VersionId_Version_Id]
 	FOREIGN KEY	([VersionId])
-	REFERENCES	[scim].[Version] ([Id])
+	REFERENCES	[scim].[Versions] ([Id])
 )
