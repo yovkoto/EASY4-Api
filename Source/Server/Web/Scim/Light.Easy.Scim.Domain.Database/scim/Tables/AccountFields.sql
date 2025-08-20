@@ -1,4 +1,4 @@
-﻿CREATE TABLE [scim].[AccountProperties]
+﻿CREATE TABLE [scim].[AccountFields]
 (
 	[Id]					INT					IDENTITY (1, 1) NOT NULL,
 	[AccountId]				INT					NOT NULL,
@@ -16,7 +16,7 @@
 
 	CONSTRAINT	[FK_AccountProperties_PropertyId___Properties_Id]
 	FOREIGN KEY	([PropertyId])
-	REFERENCES	[scim].[Properties] ([Id]),
+	REFERENCES	[scim].[Fields] ([Id]),
 
 	CONSTRAINT	[FK_AccountProperty_VersionId_Version_Id]
 	FOREIGN KEY	([VersionId])

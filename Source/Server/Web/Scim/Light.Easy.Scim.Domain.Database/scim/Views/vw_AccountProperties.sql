@@ -11,8 +11,8 @@ SELECT
 	AP.[Value]		AS [Value],
 	V.[Id]			AS [VersionId],
 	V.[Number]		AS [VersionNumber]
-FROM [scim].[Properties] P
-INNER JOIN [scim].[AccountProperties] AP ON AP.PropertyId = P.Id
+FROM [scim].[Fields] P
+INNER JOIN [scim].[AccountFields] AP ON AP.PropertyId = P.Id
 INNER JOIN [scim].[Versions] V ON AP.VersionId = V.Id
 INNER JOIN [scim].[Accounts] A ON AP.AccountId = A.Id
 

@@ -5,7 +5,7 @@
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class AccountProperty : BaseEntityCreatedChanged<int>
+    public class AccountField : BaseEntityCreatedChanged<int>
     {
         // Id (int) comes from base class
         [Required]
@@ -13,7 +13,7 @@
         public int AccountId { get; set; }
 
         [Required]
-        [ForeignKey(Tables.Property)]
+        [ForeignKey(Tables.Field)]
         public int PropertyId { get; set; }
 
         [Required]
@@ -25,7 +25,7 @@
 
         public virtual ScimAccount Account { get; set; }
 
-        public virtual Property Property { get; set; }
+        public virtual Field Property { get; set; }
         public virtual ScimDefinitionVersion Version { get; set; }
     }
 }

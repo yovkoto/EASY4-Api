@@ -74,8 +74,8 @@
     <Build Include="scim\Tables\Memberships.sql" />
     <Build Include="dbo\Tables\__EFMigrationsHistory.sql" />
     <Build Include="Security\scim.sql" />
-    <Build Include="scim\Tables\Properties.sql" />
-    <Build Include="scim\Tables\AccountProperties.sql" />
+    <Build Include="scim\Tables\Fields.sql" />
+    <Build Include="scim\Tables\AccountFields.sql" />
     <Build Include="scim\Tables\Versions.sql" />
     <Build Include="scim\Views\vw_AccountProperties.sql" />
     <Build Include="scim\Types\UDTTPropertyValues.sql" />

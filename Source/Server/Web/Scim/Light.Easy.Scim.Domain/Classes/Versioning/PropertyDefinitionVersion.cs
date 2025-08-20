@@ -5,6 +5,8 @@
     public class PropertyDefinitionVersion
     {
         public int Version { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }
         
         public PropertyDefinition[] Required { get; set; }
         public PropertyDefinition[] Optional { get; set; }

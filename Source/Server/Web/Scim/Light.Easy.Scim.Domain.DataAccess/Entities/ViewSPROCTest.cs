@@ -34,7 +34,7 @@
 
         public virtual ScimAccount Account { get; set; }
 
-        public virtual Property Property { get; set; }
+        public virtual Field Property { get; set; }
         public virtual ScimDefinitionVersion Version { get; set; }
     }
 }

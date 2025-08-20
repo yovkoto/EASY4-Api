@@ -1,4 +1,4 @@
-﻿CREATE TABLE [scim].[Properties]
+﻿CREATE TABLE [scim].[Fields]
 (
 	[Id]		INT				IDENTITY (1, 1) NOT NULL,
 	[Name]		NVARCHAR(255)	UNIQUE NOT NULL,

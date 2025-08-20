@@ -27,8 +27,8 @@
         public DbSet<ScimAccount> Account { get; set; }
         public DbSet<Membership> Membership { get; set; }
         public DbSet<ScimDefinitionVersion> Version { get; set; }
-        public DbSet<Property> Property { get; set; }
-        public DbSet<AccountProperty> AccountProperty { get; set; }
+        public DbSet<Field> Property { get; set; }
+        public DbSet<AccountField> AccountProperty { get; set; }
         public DbSet<ViewSPROCTest> TEST { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

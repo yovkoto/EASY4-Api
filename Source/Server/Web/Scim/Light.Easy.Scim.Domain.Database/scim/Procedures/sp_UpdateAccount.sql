@@ -6,7 +6,7 @@ AS
 BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION TrnUpdateAccount
-			DECLARE @AccountId INT = (SELECT TOP 1 Id FROM [scim].Account WHERE ExternalId = @ExternalId);
+			DECLARE @AccountId INT = (SELECT TOP 1 Id FROM [scim].Accounts WHERE ExternalId = @ExternalId);
 			
 			IF @AccountId IS NULL
 			BEGIN
@@ -14,27 +14,12 @@ BEGIN
 			END
 
 			DECLARE @TimeStamp DATETIME2(7) = CURRENT_TIMESTAMP;
-
-			-- Create properties, that are not yet present in DB
-			INSERT INTO [scim].Property
-			(
-				[Name],
-				[Created]
-			)
-			SELECT
-				PARAMProperties.[Name],
-				@TimeStamp
-			FROM
-				@Properties PARAMProperties
-			LEFT JOIN [scim].[Property] P ON P.[Name] = PARAMProperties.[Name]
-			WHERE 
-				P.[Id] IS NULL;
-
+						
 			-- Delete properties that are not supplied / NULL
 			DELETE AP
 			FROM
-				[scim].AccountProperty AP
-			INNER JOIN [scim].Property P ON AP.PropertyId = P.Id
+				[scim].[AccountFields] AP
+			INNER JOIN [scim].[Fields] P ON AP.PropertyId = P.Id
 			LEFT JOIN @Properties PARAMProperties ON P.[Name] = PARAMProperties.[Name]
 			WHERE
 				AP.AccountId = @AccountId
@@ -46,14 +31,14 @@ BEGIN
 				AP.[Value] = PARAMProperties.[Value],
 				AP.[Changed] = @TimeStamp
 			FROM
-				[scim].AccountProperty AP
-			INNER JOIN [scim].Property P ON AP.PropertyId = P.Id
+				[scim].[AccountFields] AP
+			INNER JOIN [scim].[Fields] P ON AP.PropertyId = P.Id
 			INNER JOIN @Properties PARAMProperties ON P.[Name] = PARAMProperties.[Name]
 			WHERE
 				AP.AccountId = @AccountId
 
 			-- Create missing (new) properties
-			INSERT INTO [scim].AccountProperty
+			INSERT INTO [scim].[AccountFields]
 			(
 				[AccountId],
 				[PropertyId],
@@ -69,13 +54,13 @@ BEGIN
 				@TimeStamp
 			FROM 
 				@Properties PARAMProperties
-			INNER JOIN [scim].Property P ON PARAMProperties.[Name] = P.[Name]			
-			LEFT JOIN [scim].AccountProperty APP 
-				ON APP.AccountId = @AccountId AND APP.PropertyId = P.[Id]
+			INNER JOIN [scim].[Fields] P ON PARAMProperties.[Name] = P.[Name]			
+			LEFT JOIN [scim].[AccountFields] AP 
+				ON AP.AccountId = @AccountId AND AP.PropertyId = P.[Id]
 			WHERE
-				APP.[Id] IS NULL
+				AP.[Id] IS NULL
 
-			SELECT * FROM [scim].Account;
+			SELECT * FROM [scim].Accounts;
 
 			SELECT * FROM [scim].vw_AccountProperties;
 

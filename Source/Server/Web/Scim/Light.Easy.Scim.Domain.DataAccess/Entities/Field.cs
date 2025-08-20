@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations;
 
-    public class Property : BaseEntityCreatedChanged<int>
+    public class Field : BaseEntityCreatedChanged<int>
     {
         // Id (int) comes from base class
 

@@ -6,11 +6,11 @@ BEGIN
 		BEGIN TRANSACTION TrnDeleteAccount
 		
 		-- Delete the account properties
-		DELETE FROM [scim].AccountProperty
+		DELETE FROM [scim].[AccountFields]
 		WHERE AccountId = @Id;
 
 		-- Delete the account
-		DELETE FROM [scim].Account
+		DELETE FROM [scim].Accounts
 		WHERE Id = @Id;
 
 		COMMIT TRANSACTION TrnDeleteAccount

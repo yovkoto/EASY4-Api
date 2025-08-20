@@ -5,11 +5,11 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-    public class AccountPropertyConfiguration : IEntityTypeConfiguration<AccountProperty>
+    public class AccountPropertyConfiguration : IEntityTypeConfiguration<AccountField>
     {
-        public void Configure(EntityTypeBuilder<AccountProperty> builder)
+        public void Configure(EntityTypeBuilder<AccountField> builder)
         {
-            builder.ToTable(DBObjects.Tables.AccountProperty, ScimDbContext.DefaultSchema).HasKey(x => x.Id);
+            builder.ToTable(DBObjects.Tables.AccountField, ScimDbContext.DefaultSchema).HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

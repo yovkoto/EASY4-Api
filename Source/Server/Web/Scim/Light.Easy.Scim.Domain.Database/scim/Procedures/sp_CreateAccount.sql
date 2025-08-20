@@ -13,7 +13,7 @@ BEGIN
 
 			-- Create the account
 
-			INSERT INTO [scim].Account
+			INSERT INTO [scim].Accounts
 			(
 				UniqueId, 
 				ExternalId, 
@@ -30,7 +30,7 @@ BEGIN
 			DECLARE @AccountId INT = (SELECT TOP 1 Id FROM @AccountIdT);
 
 			-- Create properties, that are not yet present in DB
-			INSERT INTO [scim].Property
+			INSERT INTO [scim].[Fields]
 			(
 				[Name],
 				[Created]
@@ -40,12 +40,12 @@ BEGIN
 				@TimeStamp
 			FROM
 				@Properties PARAMProperties
-			LEFT JOIN [scim].[Property] P ON P.[Name] = PARAMProperties.[Name]
+			LEFT JOIN [scim].[Fields] P ON P.[Name] = PARAMProperties.[Name]
 			WHERE 
 				P.[Id] IS NULL;
 
 			-- Create the account properties
-			INSERT INTO [scim].AccountProperty
+			INSERT INTO [scim].[AccountFields]
 			(
 				[AccountId],
 				[PropertyId],
@@ -61,9 +61,9 @@ BEGIN
 				@TimeStamp
 			FROM 
 				@Properties PARAMProperties
-			INNER JOIN [scim].Property P ON PARAMProperties.[Name] = P.[Name]
+			INNER JOIN [scim].[Fields] P ON PARAMProperties.[Name] = P.[Name]
 
-			SELECT * FROM [scim].Account;
+			SELECT * FROM [scim].Accounts;
 
 			SELECT * FROM [scim].vw_AccountProperties;
 

@@ -270,12 +270,12 @@ public class AccountService : IAccountService
     public async Task<ScimServiceResponse> TestAsync()
     {
         var version = context.Version.First();
-        var property = new Property { Name = "TestProperty 3" };
+        var property = new Field { Name = "TestProperty 3" };
         context.Property.Add(property);
 
         var account = context.Account.First(x => x.Id == context.Account.Max(y => y.Id));
 
-        var accountProp = new AccountProperty()
+        var accountProp = new AccountField()
         {
             Account = account,
             Property = property,
