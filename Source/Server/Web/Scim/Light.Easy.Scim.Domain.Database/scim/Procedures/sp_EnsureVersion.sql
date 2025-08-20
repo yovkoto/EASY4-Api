@@ -1,6 +1,5 @@
 ﻿CREATE PROCEDURE [scim].[sp_EnsureVersion]
 	@VersionDefinition NVARCHAR(MAX)
-AS
 BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION TrnEnsureVersion
@@ -31,10 +30,29 @@ BEGIN
 			RAISERROR('Required or optional fields not found.', 16, 1);
 		END
 
-		SELECT @Version;
-		SELECT @Required;
-		SELECT @Optional;
+		-- Drill down to the indifidual fields & unify the required/optional structures
+		DECLARE @SemiParsed TABLE
+		(
+			[RowNr]					INT IDENTITY  NOT NULL,
+			[Name]					NVARCHAR(MAX),	
+			[IsRequired]			BIT,
+			[IsDisabledForCreate]	BIT,
+			[IsDisabledForUpdate]	BIT,
+			[IsRestrictedToValues]	NVARCHAR(MAX),
+			[AlsoKnownAs]			NVARCHAR(MAX),
+			[PreviouslyKnownAs]		NVARCHAR(MAX)
+		);
 
+		INSERT INTO @SemiParsed
+		(
+			[Name],
+			[IsRequired],
+			[IsDisabledForCreate],
+			[IsDisabledForUpdate],	
+			[IsRestrictedToValues],	
+			[AlsoKnownAs],
+			[PreviouslyKnownAs]
+		)
 		SELECT 
 			[Name],
 			1									AS [IsRequired],
@@ -45,12 +63,12 @@ BEGIN
 			[PreviouslyKnownAs]
 		FROM OPENJSON(@Required)
 		WITH (
-				[Name] NVARCHAR(MAX),	
-				[IsDisabledForCreate]	 BIT,
-				[IsDisabledForUpdate]	 BIT,
+				[Name]					NVARCHAR(MAX),	
+				[IsDisabledForCreate]	BIT,
+				[IsDisabledForUpdate]	BIT,
 				[IsRestrictedToValues]	NVARCHAR(MAX) AS JSON,
 				[AlsoKnownAs]			NVARCHAR(MAX) AS JSON,
-				[PreviouslyKnownAs]		NVARCHAR(MAX)  AS JSON
+				[PreviouslyKnownAs]		NVARCHAR(MAX) AS JSON
 			 )
 		UNION ALL
 		SELECT 
@@ -63,16 +81,35 @@ BEGIN
 			[PreviouslyKnownAs]
 		FROM OPENJSON(@Optional)
 		WITH (
-				[Name] NVARCHAR(MAX),	
-				[IsDisabledForCreate]	 BIT,
-				[IsDisabledForUpdate]	 BIT,
+				[Name]					NVARCHAR(MAX),	
+				[IsDisabledForCreate]	BIT,
+				[IsDisabledForUpdate]	BIT,
 				[IsRestrictedToValues]	NVARCHAR(MAX) AS JSON,
 				[AlsoKnownAs]			NVARCHAR(MAX) AS JSON,
-				[PreviouslyKnownAs]		NVARCHAR(MAX)  AS JSON
-				)
+				[PreviouslyKnownAs]		NVARCHAR(MAX) AS JSON
+			 );
 		
-		SELECT * FROM OPENJSON(@Optional);
-
+		SELECT
+			[RowNr],
+			[Name],				
+			[IsDisabledForCreate],
+			[IsDisabledForUpdate],
+			irtv.[IsRestrictedToValues],
+			aka.[AlsoKnownAs]
+			--pka.[PreviouslyKnownAs]
+		FROM @SemiParsed sp
+		OUTER APPLY
+			OPENJSON(COALESCE(sp.[IsRestrictedToValues], '[]'))
+			WITH ([IsRestrictedToValues] NVARCHAR(MAX) '$') 
+		AS irtv
+		OUTER APPLY
+			OPENJSON(COALESCE(sp.[AlsoKnownAs], '[]'))
+			WITH ([AlsoKnownAs] NVARCHAR(MAX) '$') 
+		AS aka
+		OUTER APPLY
+			OPENJSON(COALESCE(sp.[PreviouslyKnownAs], '[]'))
+			WITH ([PreviouslyKnownAs] NVARCHAR(MAX) '$') 
+		AS pka;
 
 
 		COMMIT TRANSACTION TrnEnsureVersion
