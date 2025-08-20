@@ -9,7 +9,7 @@
 
 	CONSTRAINT [PK_VersionFieldsValueRestrictions] PRIMARY KEY CLUSTERED ([Id] ASC),
 
-	CONSTRAINT	[FK_VersionFieldsValueRestrictions_VersionId__VersionFields_Id]
+	CONSTRAINT	[FK_VersionFieldsValueRestrictions_VersionFieldId__VersionFields_Id]
 	FOREIGN KEY	([VersionFieldId])
 	REFERENCES	[scim].[VersionFields] ([Id])
 )

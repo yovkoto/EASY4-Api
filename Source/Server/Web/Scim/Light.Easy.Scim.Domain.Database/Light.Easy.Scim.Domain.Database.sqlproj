@@ -84,6 +84,8 @@
     <Build Include="scim\Procedures\sp_UpdateAccount.sql" />
     <Build Include="scim\Tables\VersionFields.sql" />
     <Build Include="scim\Tables\VersionFieldsValueRestrictions.sql" />
+    <Build Include="scim\Tables\VersionFieldsAlsoKnownAs.sql" />
+    <Build Include="scim\Tables\VersionFieldsPreviouslyKnownAs.sql" />
   </ItemGroup>
   <ItemGroup>
     <RefactorLog Include="Light.Easy.Scim.Domain.Database.refactorlog" />

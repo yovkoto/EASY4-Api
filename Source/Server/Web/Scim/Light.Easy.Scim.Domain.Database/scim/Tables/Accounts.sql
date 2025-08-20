@@ -3,7 +3,7 @@
     [UniqueId]      NVARCHAR (255) NOT NULL,
     [ExternalId]    NVARCHAR (255) NOT NULL,
     [Created]       DATETIME2 (7)  NOT NULL,
-    [Changed]       DATETIME2 (7)  NULL
+    [Changed]       DATETIME2 (7)  NULL,
 
     CONSTRAINT [PK_Accounts]             PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [AK_Accounts_ExternalId]  UNIQUE NONCLUSTERED ([ExternalId] ASC),
