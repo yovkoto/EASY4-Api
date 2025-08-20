@@ -1032,7 +1032,7 @@
                             ProductId = product.Id,
 
                             // OrderId = oo.Id,
-                            HardwareId = product.Children[0].Id,
+                            HardwareId = product.Children != null && product.Children.Count > 0 ? product.Children[0].Id : string.Empty, // g.p. In some cases there are no products, e.g. Vodafone TV Connect
                             Options = new List<Option>()
                         };
 

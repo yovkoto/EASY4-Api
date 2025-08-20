@@ -411,6 +411,7 @@ namespace Light.Easy.Ds.BusinessLogic
         /// </summary>
         /// <param name="orderId">The orderId which is being processed.</param>
         /// <param name="archive">Wil lcontain the stored information about this DS process <see cref="DigitalSignArchiveDTO"/>.</param>
+        /// <param name="isFetch">If true archive will be not loaded completely.</param>
         /// <returns><see cref="Archive"/>.</returns>
         /// <exception cref="EasyException"><see cref="EasyException"/>.</exception>
         public async Task<Archive> PrepareArchive(
@@ -420,6 +421,7 @@ namespace Light.Easy.Ds.BusinessLogic
         {
             var order = await this.easyService.GetOrder(Guid.Parse(orderId));
 
+            // 2025-08-19 sm: prior having functioning TM we need to simulate and add dummy values in the fields below in order to get working archive object.
             if (isFetch)
             {
                 if (order.Data.Contract == null)
@@ -427,7 +429,15 @@ namespace Light.Easy.Ds.BusinessLogic
                     order.Data.Contract = new ContractDTO() { };
                 }
 
-                order.Data.Contract.RemoteCustomerId = "x";
+                if (string.IsNullOrEmpty(order.Data.Contract.ContractId))
+                {
+                    order.Data.Contract.ContractId = "x";
+                }
+
+                if (string.IsNullOrEmpty(order.Data.Contract.RemoteCustomerId))
+                {
+                    order.Data.Contract.RemoteCustomerId = "x";
+                }
             }
 
             if (!order.Ok)
