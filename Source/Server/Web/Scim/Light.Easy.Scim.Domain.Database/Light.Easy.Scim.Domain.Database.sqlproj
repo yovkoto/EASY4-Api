@@ -83,7 +83,7 @@
     <Build Include="scim\Procedures\sp_DeleteAccount.sql" />
     <Build Include="scim\Procedures\sp_UpdateAccount.sql" />
     <Build Include="scim\Tables\VersionFields.sql" />
-    <Build Include="scim\Tables\VersionFieldsValueRestrictions.sql" />
+    <Build Include="scim\Tables\VersionFieldsAllowedValues.sql" />
     <Build Include="scim\Tables\VersionFieldsAlsoKnownAs.sql" />
     <Build Include="scim\Tables\VersionFieldsPreviouslyKnownAs.sql" />
     <Build Include="scim\Procedures\sp_EnsureVersion.sql" />

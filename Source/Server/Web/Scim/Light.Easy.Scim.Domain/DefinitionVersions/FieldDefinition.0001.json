@@ -35,7 +35,7 @@
         },
         {
             "Name": "userTypeId",
-            "IsRestrictedToValues": [
+            "AllowedValues": [
                 "1",
                 "2",
                 "both"
@@ -52,14 +52,14 @@
         },
         {
             "Name": "active",
-            "IsRestrictedToValues": [
+            "AllowedValues": [
                 "true",
                 "false"
             ]
         },
         {
             "Name": "anrede",
-            "IsRestrictedToValues": [
+            "AllowedValues": [
                 "Frau",
                 "Herr"
             ],

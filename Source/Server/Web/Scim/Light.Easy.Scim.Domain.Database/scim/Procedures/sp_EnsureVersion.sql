@@ -81,12 +81,12 @@ BEGIN
 		-- Drill down to the indifidual fields & unify the required/optional structures
 		DECLARE @SemiProcessed TABLE
 		(
-			[FieldNr]			INT IDENTITY  NOT NULL,
+			[FieldNr]				INT IDENTITY  NOT NULL,
 			[Name]					NVARCHAR(MAX),	
 			[IsRequired]			BIT,
 			[IsDisabledForCreate]	BIT,
 			[IsDisabledForUpdate]	BIT,
-			[IsRestrictedToValues]	NVARCHAR(MAX),
+			[AllowedValues]			NVARCHAR(MAX),
 			[AlsoKnownAs]			NVARCHAR(MAX),
 			[PreviouslyKnownAs]		NVARCHAR(MAX)
 		);
@@ -97,7 +97,7 @@ BEGIN
 			[IsRequired],
 			[IsDisabledForCreate],
 			[IsDisabledForUpdate],	
-			[IsRestrictedToValues],	
+			[AllowedValues],	
 			[AlsoKnownAs],
 			[PreviouslyKnownAs]
 		)
@@ -106,7 +106,7 @@ BEGIN
 			1									AS [IsRequired],
 			COALESCE([IsDisabledForCreate], 0)	AS [IsDisabledForCreate],
 			COALESCE([IsDisabledForUpdate], 0)	AS [IsDisabledForUpdate],
-			[IsRestrictedToValues],
+			[AllowedValues],
 			[AlsoKnownAs],
 			[PreviouslyKnownAs]
 		FROM OPENJSON(@Required)
@@ -114,7 +114,7 @@ BEGIN
 				[Name]					NVARCHAR(MAX),	
 				[IsDisabledForCreate]	BIT,
 				[IsDisabledForUpdate]	BIT,
-				[IsRestrictedToValues]	NVARCHAR(MAX) AS JSON,
+				[AllowedValues]			NVARCHAR(MAX) AS JSON,
 				[AlsoKnownAs]			NVARCHAR(MAX) AS JSON,
 				[PreviouslyKnownAs]		NVARCHAR(MAX) AS JSON
 			 )
@@ -124,7 +124,7 @@ BEGIN
 			0									AS [IsRequired],
 			COALESCE([IsDisabledForCreate], 0)	AS [IsDisabledForCreate],
 			COALESCE([IsDisabledForUpdate], 0)	AS [IsDisabledForUpdate],
-			[IsRestrictedToValues],
+			[AllowedValues],
 			[AlsoKnownAs],
 			[PreviouslyKnownAs]
 		FROM OPENJSON(@Optional)
@@ -132,7 +132,7 @@ BEGIN
 				[Name]					NVARCHAR(MAX),	
 				[IsDisabledForCreate]	BIT,
 				[IsDisabledForUpdate]	BIT,
-				[IsRestrictedToValues]	NVARCHAR(MAX) AS JSON,
+				[AllowedValues]	NVARCHAR(MAX) AS JSON,
 				[AlsoKnownAs]			NVARCHAR(MAX) AS JSON,
 				[PreviouslyKnownAs]		NVARCHAR(MAX) AS JSON
 			 );
@@ -165,10 +165,12 @@ BEGIN
 		INSERT INTO [scim].[Fields]
 		(
 			[Name],
+			[CreatedByVersionId],
 			[Created]
 		)
 		SELECT
 			SP.[Name],
+			@VersionId,
 			CURRENT_TIMESTAMP
 		FROM
 			@SemiProcessed SP
@@ -182,34 +184,34 @@ BEGIN
 		(
 			[FieldNr]				INT,
 			[VersionFieldId]		INT,
-			[Name]					NVARCHAR(MAX),				
-			[IsRestrictedToValues]	NVARCHAR(MAX),
+			[Name]					NVARCHAR(MAX),	
+			[AllowedValues]			NVARCHAR(MAX),
 			[AlsoKnownAs]			NVARCHAR(MAX),
 			[PreviouslyKnownAs]		NVARCHAR(MAX)
 		)
 
 		INSERT INTO @Processed
 		SELECT
-			sp.[FieldNr],
+			SP.[FieldNr],
 			VF.[Id],
 			VF.[Name],			
-			irtv.[IsRestrictedToValues],
-			aka.[AlsoKnownAs],
-			pka.[PreviouslyKnownAs]
-		FROM @SemiProcessed sp
+			AV.[AllowedValues],
+			AKA.[AlsoKnownAs],
+			PKA.[PreviouslyKnownAs]
+		FROM @SemiProcessed SP
 		INNER JOIN [scim].VersionFields VF ON VF.VersionId = @VersionId AND sp.Name = VF.Name
 		OUTER APPLY
-			OPENJSON(COALESCE(sp.[IsRestrictedToValues], '[]'))
-			WITH ([IsRestrictedToValues] NVARCHAR(MAX) '$') 
-		AS irtv
+			OPENJSON(COALESCE(sp.[AllowedValues], '[]'))
+			WITH ([AllowedValues] NVARCHAR(MAX) '$') 
+		AS AV
 		OUTER APPLY
 			OPENJSON(COALESCE(sp.[AlsoKnownAs], '[]'))
 			WITH ([AlsoKnownAs] NVARCHAR(MAX) '$') 
-		AS aka
+		AS AKA
 		OUTER APPLY
 			OPENJSON(COALESCE(sp.[PreviouslyKnownAs], '[]'))
 			WITH ([PreviouslyKnownAs] NVARCHAR(MAX) '$') 
-		AS pka;
+		AS PKA;
 
 		--Insert missing field specifics
 		DECLARE @CurrentFieldNr INT = 0;
@@ -222,36 +224,71 @@ BEGIN
 			SET @CurrentFieldId = (SELECT DISTINCT VersionFieldId FROM @Processed WHERE FieldNr = @CurrentFieldNr);
 			PRINT CONCAT(@CurrentFieldNr, ' => ', @CurrentFieldId);
 
+			DECLARE @TimeStamp DATETIME2(7) = CURRENT_TIMESTAMP;
+
+			-- AllowedValues
+
+			DELETE FROM [scim].VersionFieldsAllowedValues
+			WHERE VersionFieldId = @CurrentFieldId;
+
+			INSERT INTO [scim].VersionFieldsAllowedValues
+			(
+				[VersionFieldId],
+				[AllowedValue],
+				[Created]
+			)
+			SELECT DISTINCT 
+				[VersionFieldId], 
+				[AllowedValues],
+				@TimeStamp
+			FROM 
+				@Processed
+			WHERE
+				FieldNr = @CurrentFieldNr
+			AND AllowedValues IS NOT NULL
+
+			-- AlsoKnownAs
+
 			DELETE FROM [scim].VersionFieldsAlsoKnownAs
 			WHERE VersionFieldId = @CurrentFieldId;
 
-				INSERT INTO [scim].VersionFieldsAlsoKnownAs
-				(
-					[VersionFieldId],
-					[AlsoKnownAs],
-					[Created]
-				)
-				SELECT
-					AKA.[VersionFieldId],
-					AKA.[AlsoKnownAs],
-					CURRENT_TIMESTAMP
-				FROM
-					(
-						SELECT DISTINCT 
-							[VersionFieldId], 
-							[AlsoKnownAs]
-						FROM 
-							@Processed
-						WHERE
-							FieldNr = @CurrentFieldNr
-						AND AlsoKnownAs IS NOT NULL
-					) AS AKA	
-			
-			--SELECT DISTINCT [AlsoKnownAs] FROM @Processed
-			--WHERE FieldNr = @CurrentFieldNr;
+			INSERT INTO [scim].VersionFieldsAlsoKnownAs
+			(
+				[VersionFieldId],
+				[AlsoKnownAs],
+				[Created]
+			)
+			SELECT DISTINCT 
+				[VersionFieldId], 
+				[AlsoKnownAs],
+				@TimeStamp
+			FROM 
+				@Processed
+			WHERE
+				FieldNr = @CurrentFieldNr
+			AND AlsoKnownAs IS NOT NULL			
 
-			--SELECT DISTINCT [PreviouslyKnownAs] FROM @Processed
-			--WHERE FieldNr = @CurrentFieldNr;
+			-- PreviouslyKnownAs
+
+			DELETE FROM [scim].VersionFieldsPreviouslyKnownAs
+			WHERE VersionFieldId = @CurrentFieldId;
+
+			INSERT INTO [scim].VersionFieldsPreviouslyKnownAs
+			(
+				[VersionFieldId],
+				[PreviouslyKnownAs],
+				[Created]
+			)			
+			SELECT DISTINCT 
+				[VersionFieldId], 
+				[PreviouslyKnownAs],
+				@TimeStamp
+			FROM 
+				@Processed
+			WHERE
+				FieldNr = @CurrentFieldNr
+			AND PreviouslyKnownAs IS NOT NULL
+
 		END;
 
 		SELECT * FROM @Processed

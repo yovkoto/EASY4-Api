@@ -28,4 +28,18 @@
     <Property Name="ParentElementType" Value="SqlSchema" />
     <Property Name="NewName" Value="[AccountFields]" />
   </Operation>
+  <Operation Name="Rename Refactor" Key="fb26c7db-c070-4283-8b75-3244643ac2d9" ChangeDateTime="08/21/2025 07:06:05">
+    <Property Name="ElementName" Value="[scim].[VersionFieldsValueRestrictions]" />
+    <Property Name="ElementType" Value="SqlTable" />
+    <Property Name="ParentElementName" Value="[scim]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[AllowedValues]" />
+  </Operation>
+  <Operation Name="Rename Refactor" Key="1ed2c0a0-2691-4e74-8c43-2ad4682468c7" ChangeDateTime="08/21/2025 07:10:08">
+    <Property Name="ElementName" Value="[scim].[AllowedValues]" />
+    <Property Name="ElementType" Value="SqlTable" />
+    <Property Name="ParentElementName" Value="[scim]" />
+    <Property Name="ParentElementType" Value="SqlSchema" />
+    <Property Name="NewName" Value="[VersionFieldsAllowedValues]" />
+  </Operation>
 </Operations>
