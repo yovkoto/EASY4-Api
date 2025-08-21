@@ -1,99 +1,101 @@
 {
-  "Version": 1,
-  "Required": [
-    {
-      "Name": "externalId",
-      "AlsoKnownAs": [
-        "external_id"
-      ]
-    },
-    {
-      "Name": "username"
-    },
-    {
-      "Name": "password",
-      "IsDisabledForUpdate": true
-    },
-    {
-      "Name": "firstName"
-    },
-    {
-      "Name": "surname",
-      "AlsoKnownAs": [
-        "lastName"
-      ]
-    },
-    {
-      "Name": "email"
-    }
-  ],
-  "Optional": [
-    {
-      "Name": "middleName"
-    },
-    {
-      "Name": "userTypeId",
-      "IsRestrictedToValues": [
-        "1",
-        "2",
-        "both"
-      ],
-      "AlsoKnownAs": [
-        "user_type_id"
-      ]
-    },
-    {
-      "Name": "betreiberId",
-      "AlsoKnownAs": [
-        "betreiber_id"
-      ]
-    },
-    {
-      "Name": "active",
-      "IsRestrictedToValues": [
-        "true",
-        "false"
-      ]
-    },
-    {
-      "Name": "anrede",
-      "IsRestrictedToValues": [
-        "Frau",
-        "Herr"
-      ],
-      "AlsoKnownAs": [
-        "salutation"
-      ]
-    },
-    {
-      "Name": "phoneNumber",
-      "PreviouslyKnownAs": [
-        "phone"
-      ]
-    },
-    {
-      "Name": "manager"
-    },
-    {
-      "Name": "partnerManager"
-    },
-    {
-      "Name": "ouShort"
-    },
-    {
-      "Name": "ouLong"
-    },
-    {
-      "Name": "jobTitle"
-    },
-    {
-      "Name": "division"
-    },
-    {
-      "Name": "organization"
-    },
-    {
-      "Name": "department"
-    }
-  ]
+    "Version": 1,
+    "Name": "Initial version",
+    "Description": "As of 2025/08/20",
+    "Required": [
+        {
+            "Name": "externalId",
+            "AlsoKnownAs": [
+                "external_id"
+            ]
+        },
+        {
+            "Name": "username"
+        },
+        {
+            "Name": "password",
+            "IsDisabledForUpdate": true
+        },
+        {
+            "Name": "firstName"
+        },
+        {
+            "Name": "surname",
+            "AlsoKnownAs": [
+                "lastName"
+            ]
+        },
+        {
+            "Name": "email"
+        }
+    ],
+    "Optional": [
+        {
+            "Name": "middleName"
+        },
+        {
+            "Name": "userTypeId",
+            "IsRestrictedToValues": [
+                "1",
+                "2",
+                "both"
+            ],
+            "AlsoKnownAs": [
+                "user_type_id"
+            ]
+        },
+        {
+            "Name": "betreiberId",
+            "AlsoKnownAs": [
+                "betreiber_id"
+            ]
+        },
+        {
+            "Name": "active",
+            "IsRestrictedToValues": [
+                "true",
+                "false"
+            ]
+        },
+        {
+            "Name": "anrede",
+            "IsRestrictedToValues": [
+                "Frau",
+                "Herr"
+            ],
+            "AlsoKnownAs": [
+                "salutation"
+            ]
+        },
+        {
+            "Name": "phoneNumber",
+            "PreviouslyKnownAs": [
+                "phone"
+            ]
+        },
+        {
+            "Name": "manager"
+        },
+        {
+            "Name": "partnerManager"
+        },
+        {
+            "Name": "ouShort"
+        },
+        {
+            "Name": "ouLong"
+        },
+        {
+            "Name": "jobTitle"
+        },
+        {
+            "Name": "division"
+        },
+        {
+            "Name": "organization"
+        },
+        {
+            "Name": "department"
+        }
+    ]
 }

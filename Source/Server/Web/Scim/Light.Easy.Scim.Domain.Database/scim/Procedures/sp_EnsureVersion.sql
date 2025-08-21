@@ -81,7 +81,7 @@ BEGIN
 		-- Drill down to the indifidual fields & unify the required/optional structures
 		DECLARE @SemiProcessed TABLE
 		(
-			[PropertyNr]			INT IDENTITY  NOT NULL,
+			[FieldNr]			INT IDENTITY  NOT NULL,
 			[Name]					NVARCHAR(MAX),	
 			[IsRequired]			BIT,
 			[IsDisabledForCreate]	BIT,
@@ -180,11 +180,9 @@ BEGIN
 
 		DECLARE @Processed TABLE
 		(
-			[PropertyNr]			INT,
-			[Name]					NVARCHAR(MAX),	
-			[IsRequired]			BIT,
-			[IsDisabledForCreate]	BIT,
-			[IsDisabledForUpdate]	BIT,
+			[FieldNr]				INT,
+			[VersionFieldId]		INT,
+			[Name]					NVARCHAR(MAX),				
 			[IsRestrictedToValues]	NVARCHAR(MAX),
 			[AlsoKnownAs]			NVARCHAR(MAX),
 			[PreviouslyKnownAs]		NVARCHAR(MAX)
@@ -192,15 +190,14 @@ BEGIN
 
 		INSERT INTO @Processed
 		SELECT
-			[PropertyNr],
-			[Name],		
-			[IsRequired],
-			[IsDisabledForCreate],
-			[IsDisabledForUpdate],
+			sp.[FieldNr],
+			VF.[Id],
+			VF.[Name],			
 			irtv.[IsRestrictedToValues],
 			aka.[AlsoKnownAs],
 			pka.[PreviouslyKnownAs]
 		FROM @SemiProcessed sp
+		INNER JOIN [scim].VersionFields VF ON VF.VersionId = @VersionId AND sp.Name = VF.Name
 		OUTER APPLY
 			OPENJSON(COALESCE(sp.[IsRestrictedToValues], '[]'))
 			WITH ([IsRestrictedToValues] NVARCHAR(MAX) '$') 
@@ -214,23 +211,47 @@ BEGIN
 			WITH ([PreviouslyKnownAs] NVARCHAR(MAX) '$') 
 		AS pka;
 
-		--Handle all the properties
-		DECLARE @CurrentPropertyNr INT = 0;
-		DECLARE @MaxPropertyNr INT = (SELECT MAX(PropertyNr) FROM @SemiProcessed);
-
-		WHILE @CurrentPropertyNr < @MaxPropertyNr
+		--Insert missing field specifics
+		DECLARE @CurrentFieldNr INT = 0;
+		DECLARE @CurrentFieldId INT = 0;
+		DECLARE @MaxPropertyNr INT = (SELECT MAX(FieldNr) FROM @SemiProcessed);
+		
+		WHILE @CurrentFieldNr < @MaxPropertyNr
 		BEGIN
-			SET @CurrentPropertyNr = @CurrentPropertyNr + 1;
-			PRINT @CurrentPropertyNr;
+			SET @CurrentFieldNr = @CurrentFieldNr + 1;
+			SET @CurrentFieldId = (SELECT DISTINCT VersionFieldId FROM @Processed WHERE FieldNr = @CurrentFieldNr);
+			PRINT CONCAT(@CurrentFieldNr, ' => ', @CurrentFieldId);
 
-			SELECT DISTINCT [IsRestrictedToValues] FROM @Processed
-			WHERE PropertyNr = @CurrentPropertyNr;
+			DELETE FROM [scim].VersionFieldsAlsoKnownAs
+			WHERE VersionFieldId = @CurrentFieldId;
 
-			SELECT DISTINCT [AlsoKnownAs] FROM @Processed
-			WHERE PropertyNr = @CurrentPropertyNr;
+				INSERT INTO [scim].VersionFieldsAlsoKnownAs
+				(
+					[VersionFieldId],
+					[AlsoKnownAs],
+					[Created]
+				)
+				SELECT
+					AKA.[VersionFieldId],
+					AKA.[AlsoKnownAs],
+					CURRENT_TIMESTAMP
+				FROM
+					(
+						SELECT DISTINCT 
+							[VersionFieldId], 
+							[AlsoKnownAs]
+						FROM 
+							@Processed
+						WHERE
+							FieldNr = @CurrentFieldNr
+						AND AlsoKnownAs IS NOT NULL
+					) AS AKA	
+			
+			--SELECT DISTINCT [AlsoKnownAs] FROM @Processed
+			--WHERE FieldNr = @CurrentFieldNr;
 
-			SELECT DISTINCT [PreviouslyKnownAs] FROM @Processed
-			WHERE PropertyNr = @CurrentPropertyNr;
+			--SELECT DISTINCT [PreviouslyKnownAs] FROM @Processed
+			--WHERE FieldNr = @CurrentFieldNr;
 		END;
 
 		SELECT * FROM @Processed
